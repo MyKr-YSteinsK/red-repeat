@@ -220,6 +220,9 @@ describe('SongEditionPage 学唱入口', () => {
 
     fireEvent.click(image)
     expect(screen.getByRole('dialog', { name: 'First Light封面预览' })).toBeInTheDocument()
+    fireEvent.error(image)
+    expect(image).not.toBeVisible()
+    expect(dialog.querySelector('.cover-viewer-placeholder')).toHaveAttribute('src', '/app/library-runtime/cover.webp')
 
     fireEvent.click(dialog)
     expect(screen.queryByRole('dialog', { name: 'First Light封面预览' })).not.toBeInTheDocument()
@@ -331,6 +334,8 @@ describe('SongEditionPage 学唱入口', () => {
     fireEvent.click(screen.getByRole('button', { name: '暂停' }))
     await waitFor(() => expect(media.paused).toBe(true))
     const playCountBeforeExplain = media.play.mock.calls.length
+    const offscreen = container.querySelector<HTMLElement>('.full-song-occurrence.is-selected')!
+    vi.spyOn(offscreen, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, -720, 320, 100))
     fireEvent.click(screen.getByRole('button', { name: '看相关讲解' }))
 
     expect(await screen.findByRole('region', { name: '讲解工作台' })).toBeInTheDocument()
@@ -341,7 +346,20 @@ describe('SongEditionPage 学唱入口', () => {
       .toHaveAttribute('data-selected-occurrence-id', 'o001')
     expect(media.play).toHaveBeenCalledTimes(playCountBeforeExplain)
 
-    fireEvent.click(screen.getByRole('button', { name: '返回来源位置' }))
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const original = HTMLElement.prototype.getBoundingClientRect
+    const readRect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains('full-song-occurrence')) return new DOMRect(0, 360, 320, 100)
+      if (this.classList.contains('full-song-original')) return new DOMRect(0, 370, 320, 44)
+      return original.call(this)
+    })
+    try {
+      fireEvent.click(screen.getByRole('button', { name: '返回来源位置' }))
+      expect(scroll).toHaveBeenCalledWith({ top: 358, behavior: 'auto' })
+    } finally {
+      readRect.mockRestore()
+      scroll.mockRestore()
+    }
     expect(await screen.findByRole('region', { name: '全曲歌词' })).toBeInTheDocument()
     expect(container.querySelector('.full-song-workspace'))
       .toHaveAttribute('data-selected-occurrence-id', 'o001')

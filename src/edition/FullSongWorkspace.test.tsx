@@ -648,6 +648,28 @@ describe('FullSongWorkspace', () => {
     expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'smooth' }))
   })
 
+  it('clears the expanded player only when it covers the lyric just tapped', async () => {
+    const { engine } = renderWorkspace({ createTimingDebuggerHref: id => `/timing/${id}` })
+    await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())
+    const player = screen.getByRole('complementary', { name: '全曲播放器' })
+    player.style.position = 'fixed'
+    vi.spyOn(player, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 348, 393, 222))
+    const target = screen.getByRole('button', { name: '从这里连续播放：Stay near' })
+    vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(new DOMRect(12, 368, 320, 44))
+    const next = screen.getByRole('button', { name: '从这里连续播放：Counterpoint line' })
+    vi.spyOn(next, 'getBoundingClientRect').mockReturnValue(new DOMRect(12, 210, 320, 44))
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    scroll.mockClear()
+    try {
+      fireEvent.click(target)
+      expect(scroll).toHaveBeenCalledExactlyOnceWith({ top: 76, behavior: 'auto' })
+      fireEvent.click(next)
+      expect(scroll).toHaveBeenCalledTimes(1)
+    } finally {
+      scroll.mockRestore()
+    }
+  })
+
   it('reveals a resumed line once without seeking or starting playback', async () => {
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     scrollTo.mockClear()

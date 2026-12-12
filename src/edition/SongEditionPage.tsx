@@ -23,6 +23,7 @@ import {
   RuntimeClient,
   RuntimeClientError,
 } from '../runtime/runtime-client'
+import { visibleLyricTop } from './lyric-viewport'
 import { FullSongWorkspace } from './FullSongWorkspace'
 import { PracticeWorkspace } from './PracticeWorkspace'
 import { ExplainWorkspace } from './ExplainWorkspace'
@@ -269,11 +270,16 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
     const anchor = pendingSourceReturn.current
     pendingSourceReturn.current = undefined
     const row = anchor ? findReadingRow(pageRef.current, anchor.occurrenceId) : undefined
-    const top = row && anchor
-      ? Math.max(0, window.scrollY + row.getBoundingClientRect().top - anchor.top)
-      : scrollByMode.current.get(tab) ?? 0
+    const target = row?.querySelector<HTMLElement>('.full-song-original, .practice-original')
+    let top = scrollByMode.current.get(tab) ?? 0
+    if (row && anchor) {
+      const rowTop = row.getBoundingClientRect().top
+      const rect = (target ?? row).getBoundingClientRect()
+      const wanted = anchor.top + (rect.top - rowTop)
+      top = Math.max(0, window.scrollY + rect.top - visibleLyricTop(rect, wanted))
+    }
     if (Math.abs(window.scrollY - top) > 0.5) window.scrollTo({ top, behavior: 'auto' })
-    row?.querySelector<HTMLElement>('.full-song-original, .practice-original')?.focus({ preventScroll: true })
+    target?.focus({ preventScroll: true })
   }, [tab])
   const song = core.edition.song
   const album = song.album === song.title ? undefined : song.album
@@ -419,6 +425,7 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
               }}
             >
               <div className="cover-viewer">
+                <img className="cover-viewer-placeholder" alt="" src={runtimeClient.resolveAsset(core.edition.artwork.coverSmallUrl)} />
                 <button
                   type="button"
                   className="cover-viewer-close"
@@ -427,6 +434,7 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
                 >×</button>
                 <img
                   className="cover-viewer-image"
+                  onError={(event) => { event.currentTarget.hidden = true }}
                   src={runtimeClient.resolveAsset(core.edition.artwork.coverLargeUrl)}
                   alt={`${song.title}封面大图`}
                 />

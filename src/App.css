@@ -1031,11 +1031,16 @@
 
 .cover-viewer {
   position: relative;
-  max-width: 100%;
+  width: min(100%, 72rem, 100dvh - max(1.25rem, env(safe-area-inset-top)) - max(1.25rem, env(safe-area-inset-bottom)));
+  aspect-ratio: 1;
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: 0 1.5rem 4rem color-mix(in srgb, var(--color-ink) 35%, transparent);
 }
 
 .cover-viewer-close {
   position: absolute;
+  z-index: 1;
   top: .6rem;
   right: .6rem;
   width: var(--touch-target);
@@ -1048,17 +1053,15 @@
   cursor: pointer;
 }
 
-.cover-viewer-image {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: min(100%, 72rem);
-  max-height: min(100dvh - 2.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom), 72rem);
-  border-radius: 1rem;
+.cover-viewer-placeholder, .cover-viewer-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
   object-fit: contain;
-  background: var(--color-surface);
-  box-shadow: 0 1.5rem 4rem color-mix(in srgb, var(--color-ink) 35%, transparent);
 }
+.cover-viewer-image { color: transparent; }
 
 .practice-page-tools {
   position: sticky;

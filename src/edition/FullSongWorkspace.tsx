@@ -29,6 +29,7 @@ import {
 } from '../practice/practice-rate'
 import { useAudioProgress } from './use-audio-progress'
 import { LyricText } from './LyricText'
+import { getReadableViewport, visibleLyricTop } from './lyric-viewport'
 import { useSongEditionPlayback } from './use-song-edition-playback'
 import { useSessionViewState } from './song-playback-context'
 import type { SongPlaybackSession } from './song-playback-session'
@@ -119,8 +120,20 @@ export function FullSongWorkspace({
     [model.practice, model.timeline],
   )
   const { playOccurrenceContinuously } = playback
+  // The first tap can add an action row to the bottom player. Only compensate
+  // if it covers the tapped lyric. Playback ticks and manual browsing stay free.
+  const tappedLyric = useRef<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    const target = tappedLyric.current
+    if (!target) return
+    tappedLyric.current = null
+    const rect = target.getBoundingClientRect()
+    const delta = rect.top - visibleLyricTop(rect, rect.top)
+    if (Math.abs(delta) > .5) window.scrollTo({ top: Math.max(0, window.scrollY + delta), behavior: 'auto' })
+  })
   const handleSelectOccurrence = useCallback(
-    (assembledOccurrence: AssembledOccurrence): void => {
+    (assembledOccurrence: AssembledOccurrence, target: HTMLButtonElement): void => {
+      tappedLyric.current = target
       setSelectedOccurrenceId(assembledOccurrence.occurrence.id)
       onResumeOccurrence?.(assembledOccurrence.occurrence.id)
       setSelectedSectionId(undefined)
@@ -458,7 +471,7 @@ interface FullSongLyricsProps {
   suppressAutoFollowOccurrenceId?: string
   translationVisible: boolean
   romajiVisible: boolean
-  onSelectOccurrence: (occurrence: AssembledOccurrence) => void
+  onSelectOccurrence: (occurrence: AssembledOccurrence, target: HTMLButtonElement) => void
   onSelectSection: (section: Section) => void
 }
 
@@ -581,7 +594,7 @@ const FullSongOccurrence = memo(function FullSongOccurrence({
   translationVisible: boolean
   romajiVisible: boolean
   registerRow: (id: string, element: HTMLElement | null) => void
-  onSelect: (occurrence: AssembledOccurrence) => void
+  onSelect: (occurrence: AssembledOccurrence, target: HTMLButtonElement) => void
 }) {
   const { occurrence, segment } = assembledOccurrence
   const visibleLayers = visibleLyricLayers(segment.layers, romajiVisible)
@@ -613,7 +626,7 @@ const FullSongOccurrence = memo(function FullSongOccurrence({
           className="full-song-original"
           type="button"
           aria-label={`从这里连续播放：${segment.lyrics}`}
-          onClick={() => onSelect(assembledOccurrence)}
+          onClick={(event) => onSelect(assembledOccurrence, event.currentTarget)}
         >
           <LyricText segment={segment} />
         </button>
@@ -841,32 +854,6 @@ function revealLyricRow(element: HTMLElement, behavior: ScrollBehavior): void {
     top: Math.max(0, window.scrollY + rect.top - desiredTop),
     behavior,
   })
-}
-
-function getReadableViewport(lyric: DOMRect): { top: number; bottom: number } {
-  const visualTop = window.visualViewport?.offsetTop ?? 0
-  const visualBottom = Math.min(
-    window.innerHeight,
-    visualTop + (window.visualViewport?.height ?? window.innerHeight),
-  )
-  let top = visualTop
-  const nav = document.querySelector<HTMLElement>('.practice-page-tools')
-  if (nav) {
-    const rect = nav.getBoundingClientRect()
-    const style = getComputedStyle(nav)
-    const stickyTop = Number.parseFloat(style.top) || 0
-    if (style.position === 'sticky') top = Math.max(top, stickyTop + rect.height)
-  }
-
-  let bottom = visualBottom
-  const player = document.querySelector<HTMLElement>('.full-song-player')
-  if (player && getComputedStyle(player).position === 'fixed') {
-    const rect = player.getBoundingClientRect()
-    if (rect.left < lyric.right && rect.right > lyric.left) {
-      bottom = Math.min(bottom, rect.top)
-    }
-  }
-  return { top, bottom: Math.max(top, bottom) }
 }
 
 function formatPlayerTime(timeMs: number): string {
