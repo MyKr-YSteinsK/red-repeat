@@ -191,12 +191,13 @@ describe('TimingDebuggerPage', () => {
     })
   })
 
-  it('previews the same effective range shown after edit, undo and redo', async () => {
+  it('keeps a paused lyric distinct from playback and previews the displayed range through undo and redo', async () => {
     const audioState = {
-      status: 'idle' as const,
+      status: 'paused' as const,
       intent: 'continuous' as const,
       playbackRate: 1,
-      currentTimeMs: 0,
+      currentTimeMs: 100,
+      sourceUrl: edition.audio.url,
     }
     const audioEngine = {
       getState: vi.fn(() => audioState),
@@ -222,6 +223,8 @@ describe('TimingDebuggerPage', () => {
     )
 
     await screen.findByRole('heading', { name: '播放切口调试' })
+    expect(screen.queryByText('当前播放')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /首句/ })).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(screen.getAllByRole('button', { name: '+20ms' })[0])
     expect(screen.getByText('70 ms')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '试听' }))

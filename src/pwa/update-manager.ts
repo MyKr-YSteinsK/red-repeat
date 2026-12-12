@@ -50,15 +50,20 @@ export function describeUpdateStatus(snapshot: UpdateSnapshot): string {
   if (snapshot.status === 'checking') {
     return '正在后台检查…'
   }
-  if (snapshot.status === 'installing') {
-    return snapshot.remote?.version
-      ? `发现新版本 ${snapshot.remote.version}，正在后台准备…`
-      : '发现新版本，正在后台准备…'
-  }
-  if (snapshot.status === 'ready-next-launch') {
-    return snapshot.remote?.version
-      ? `新版本 ${snapshot.remote.version} 已准备，下次重新打开后生效`
-      : '新版本已准备，下次重新打开后生效'
+  if (snapshot.status === 'installing' || snapshot.status === 'ready-next-launch') {
+    const { remote } = snapshot
+    const ready = snapshot.status === 'ready-next-launch'
+    if (remote && compareSemVer(remote.version, buildInfo.version) > 0) {
+      return ready
+        ? `新版本 ${remote.version} 已准备，下次重新打开后生效`
+        : `发现新版本 ${remote.version}，正在后台准备…`
+    }
+    if (remote?.version === buildInfo.version && remote.commit !== buildInfo.commit) {
+      return ready
+        ? '新构建已准备，下次重新打开后生效'
+        : '发现同版本的新构建，正在后台准备…'
+    }
+    return ready ? '更新已准备，下次重新打开后生效' : '正在后台准备更新…'
   }
   if (snapshot.status === 'error') {
     return '检查失败（当前 App 不受影响）'

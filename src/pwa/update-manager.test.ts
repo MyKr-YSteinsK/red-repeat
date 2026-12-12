@@ -55,6 +55,8 @@ describe('PWA update manager', () => {
       remote: { version: newerVersion },
     })
     expect(describeUpdateStatus(newer.getSnapshot())).toContain('正在后台准备')
+    expect(describeUpdateStatus({ ...newer.getSnapshot(), status: 'ready-next-launch' }))
+      .toBe(`新版本 ${newerVersion} 已准备，下次重新打开后生效`)
 
     const rebuilt = createUpdateManager({
       fetchImpl: probeFetch(buildInfo.version, 'different123'),
@@ -65,6 +67,9 @@ describe('PWA update manager', () => {
       status: 'installing',
       remote: { version: buildInfo.version, commit: 'different123' },
     })
+    expect(describeUpdateStatus(rebuilt.getSnapshot())).toBe('发现同版本的新构建，正在后台准备…')
+    expect(describeUpdateStatus({ ...rebuilt.getSnapshot(), status: 'ready-next-launch' }))
+      .toBe('新构建已准备，下次重新打开后生效')
   })
 
   it('exposes a waiting worker as ready for the next launch without skipWaiting or reload', () => {
@@ -84,7 +89,7 @@ describe('PWA update manager', () => {
 
     expect(manager.getSnapshot()).toMatchObject({ status: 'ready-next-launch' })
     expect(describeUpdateStatus(manager.getSnapshot())).toBe(
-      '新版本已准备，下次重新打开后生效',
+      '更新已准备，下次重新打开后生效',
     )
     expect(updateServiceWorker).not.toHaveBeenCalled()
   })

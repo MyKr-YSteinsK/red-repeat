@@ -1,13 +1,15 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Catalog, CatalogEdition, RuntimeEdition } from '../library/runtime-schema'
 import type { LyricsDocument, PracticeDocument, TimelineDocument } from '../library/schema'
 import { buildInfo } from '../release/build-info'
+import { RELEASES } from '../release/releases'
 import { createUpdateManager } from '../pwa/update-manager'
 import type { RuntimeClient } from '../runtime/runtime-client'
 import { getPracticeRateStorageKey } from '../practice/practice-rate'
 import { getTimingOverridesStorageKey } from '../practice/practice-timing-overrides'
 import { SettingsPage } from './SettingsPage'
+import { ReleaseHistory } from './ReleaseHistory'
 
 const newerVersion = nextPatchVersion(buildInfo.version)
 
@@ -85,7 +87,7 @@ function runtimeClient(): RuntimeClient {
 }
 
 describe('SettingsPage', () => {
-  it('shows system information, timing entry, and the permanent changelog', () => {
+  it('shows system information, timing entry, and the permanent changelog', async () => {
     render(
       <SettingsPage
         catalogState={{ status: 'ready', catalog }}
@@ -110,17 +112,37 @@ describe('SettingsPage', () => {
     const milestones = [...document.querySelectorAll<HTMLDetailsElement>('[data-release-milestone]')]
     expect(milestones.length).toBeGreaterThan(1)
     expect(milestones.every((milestone) => !milestone.open)).toBe(true)
-    const onePointZero = milestones.find(
-      (milestone) => milestone.querySelector('summary')?.textContent?.includes('1.0'),
-    )
-    expect(onePointZero).toBeDefined()
-    if (!onePointZero) {
-      return
-    }
-    fireEvent.click(onePointZero.querySelector('summary') as HTMLElement)
+    const summary = screen.getByText('1.0.0').closest('summary')!
+    const onePointZero = summary.closest('details')!
+    fireEvent.click(summary)
     expect(onePointZero.open).toBe(true)
     expect(onePointZero.querySelectorAll('[data-release-milestone]').length).toBe(0)
-    expect(onePointZero.querySelectorAll('[data-release-entry]').length).toBe(2)
+    await waitFor(() => expect(onePointZero.querySelectorAll('[data-release-entry]')).toHaveLength(2))
+    fireEvent.click(summary)
+    await waitFor(() => expect(onePointZero.querySelectorAll('[data-release-entry]')).toHaveLength(0))
+  })
+
+  it('lists every version while collapsed and loads the complete original notes on demand', async () => {
+    const { container } = render(<ReleaseHistory />)
+    const summaries = [...container.querySelectorAll('summary')]
+    const versions = [...container.querySelectorAll('summary span:first-child, summary small')].flatMap(
+      (label) => label.textContent?.match(/\d+\.\d+\.\d+/g) ?? [],
+    )
+    expect(versions.sort()).toEqual(RELEASES.map(({ version }) => version).sort())
+    expect(container).not.toHaveTextContent('开发中的小版本')
+    expect(container.querySelectorAll('[data-release-entry]')).toHaveLength(0)
+    for (const summary of summaries) fireEvent.click(summary)
+    await waitFor(() => expect(container.querySelectorAll('[data-release-entry]')).toHaveLength(RELEASES.length))
+    const entries = new Map([...container.querySelectorAll('article')].map((entry) => [
+      entry.querySelector('h3')?.textContent, entry,
+    ]))
+    for (const release of RELEASES) {
+      const entry = entries.get(release.version)!
+      expect(entry.querySelector('strong')?.textContent).toBe(release.title)
+      expect(entry.querySelector('header p')?.textContent).toBe(release.date)
+      expect(entry.querySelector(':scope > p')?.textContent).toBe(release.summary)
+      expect([...entry.querySelectorAll('li')].map((item) => item.textContent)).toEqual(release.changes)
+    }
   })
 
   it('shows and exports an old identity record independently of the current Edition', async () => {
@@ -233,15 +255,15 @@ describe('SettingsPage', () => {
     await screen.findByRole('heading', { name: '导入预览' })
 
     fireEvent.click(screen.getByLabelText(/^播放速度/))
-    fireEvent.click(screen.getByRole('button', { name: '确认导入所选数据域' }))
+    fireEvent.click(screen.getByRole('button', { name: '确认导入所选内容' }))
     expect(screen.getByText(/没有可写入的已选择条目/)).toBeInTheDocument()
-    fireEvent.click(screen.getByLabelText('明确覆盖该域中身份相同的已有值'))
+    fireEvent.click(screen.getByLabelText('用备份覆盖这类数据中匹配的本机记录'))
     expect(screen.queryByText(/没有可写入的已选择条目/)).not.toBeInTheDocument()
     fireEvent.click(screen.getByLabelText(/^播放速度/))
     fireEvent.click(screen.getByLabelText(/^播放速度/))
-    expect(screen.getByLabelText('明确覆盖该域中身份相同的已有值')).not.toBeChecked()
-    fireEvent.click(screen.getByLabelText('明确覆盖该域中身份相同的已有值'))
-    const confirm = screen.getByRole('button', { name: '确认导入所选数据域' })
+    expect(screen.getByLabelText('用备份覆盖这类数据中匹配的本机记录')).not.toBeChecked()
+    fireEvent.click(screen.getByLabelText('用备份覆盖这类数据中匹配的本机记录'))
+    const confirm = screen.getByRole('button', { name: '确认导入所选内容' })
     expect(confirm).toBeEnabled()
     expect(screen.getByText(/确认后会新增 0 项、覆盖 1 项/)).toBeInTheDocument()
     expect(window.localStorage.getItem(rateKey)).toBe('1')
@@ -284,6 +306,31 @@ describe('SettingsPage', () => {
     expect(screen.queryByRole('button', { name: '立即更新' })).not.toBeInTheDocument()
   })
 
+  it('treats a new build of this version as a background change without repeating product notes', async () => {
+    const updateManager = createUpdateManager({
+      fetchImpl: async () => Response.json({
+        version: buildInfo.version,
+        commit: 'different123',
+        builtAt: '2026-08-24T00:00:00.000Z',
+        release: { ...RELEASES[0], version: buildInfo.version, title: '相同版本的说明' },
+      }),
+    })
+    render(
+      <SettingsPage
+        catalogState={{ status: 'ready', catalog }}
+        runtimeClient={runtimeClient()}
+        homeHref="/red-repeat/"
+        onRetryCatalog={vi.fn()}
+        updateManager={updateManager}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: '检查更新' }))
+    expect(await screen.findByText('发现同版本的新构建，正在后台准备…')).toBeInTheDocument()
+    expect(screen.getByText('different123')).toBeInTheDocument()
+    expect(screen.queryByText('相同版本的说明')).not.toBeInTheDocument()
+    expect(screen.queryByText(/发现新版本/)).not.toBeInTheDocument()
+  })
+
   it('shows remote release notes without replacing the local changelog', async () => {
     const updateManager = createUpdateManager({
       fetchImpl: vi.fn(async () => new Response(JSON.stringify({
@@ -323,7 +370,9 @@ describe('SettingsPage', () => {
 
   it('does not report the current build as latest after a failed manual check', async () => {
     const updateManager = createUpdateManager({
-      fetchImpl: vi.fn(async () => new Response('offline', { status: 503 })),
+      fetchImpl: vi.fn<typeof fetch>()
+        .mockResolvedValueOnce(new Response('offline', { status: 503 }))
+        .mockResolvedValueOnce(Response.json({ ...buildInfo, builtAt: '2026-08-24T00:00:00.000Z' })),
       locationHref: () => 'https://example.test/red-repeat/#settings',
     })
 
@@ -340,8 +389,15 @@ describe('SettingsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: '检查更新' }))
 
     expect(await screen.findByText('检查失败（当前 App 不受影响）')).toBeInTheDocument()
-    expect(screen.queryByText('已是最新版本')).not.toBeInTheDocument()
+    expect(screen.queryByText('当前已是最新版本')).not.toBeInTheDocument()
     expect(screen.queryByText('线上版本')).not.toBeInTheDocument()
+    const diagnostic = screen.getByText(/HTTP 503/)
+    expect(diagnostic).not.toBeVisible()
+    fireEvent.click(screen.getByText('查看错误详情'))
+    expect(diagnostic).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: '重试检查' }))
+    expect(await screen.findByText('当前已是最新版本')).toBeInTheDocument()
+    expect(diagnostic).not.toBeInTheDocument()
   })
 
   it('opens the milestone containing the requested release from the global update entry', () => {
@@ -361,6 +417,22 @@ describe('SettingsPage', () => {
     expect(highlighted).toBeDefined()
     expect(highlighted?.open).toBe(true)
     expect(highlighted?.textContent).toContain('移动曲库卡片紧凑重排')
+    expect(highlighted?.querySelector('article[aria-current] h3')).toHaveTextContent('1.2.1')
+    expect(highlighted?.querySelector('article[aria-current]')).toHaveFocus()
+  })
+
+  it('targets only the exact patch or milestone on changes and never substitutes an unknown version', () => {
+    const { container, rerender } = render(<ReleaseHistory />)
+    for (const version of ['1.32.1', '1.2.3', '1.3.0', '1.2.6', '0.1.0']) {
+      rerender(<ReleaseHistory highlightVersion={version} />)
+      expect(container.querySelectorAll('details[open]')).toHaveLength(1)
+      expect(container.querySelectorAll('article[data-release-highlighted]')).toHaveLength(1)
+      const current = container.querySelector('details[open] article[aria-current]')
+      expect(current?.querySelector('h3')?.textContent).toBe(version)
+      expect(current).toHaveFocus()
+    }
+    rerender(<ReleaseHistory highlightVersion="99.9.9" />)
+    expect(container.querySelector('details[open], [data-release-highlighted]')).toBeNull()
   })
 })
 
