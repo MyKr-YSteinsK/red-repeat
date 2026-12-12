@@ -13,9 +13,9 @@
 | [Plan-101](https://github.com/MyKr-YSteinsK/red-repeat/issues/15) | `5b3df40` | 三模式阅读、当前句、跨页操作、封面与焦点 |
 | [Plan-102](https://github.com/MyKr-YSteinsK/red-repeat/issues/16) | `90bfd8e` | 更新日志、备份提示、微调与导出 |
 | [Plan-103](https://github.com/MyKr-YSteinsK/red-repeat/issues/17) | `a1e9db4`、`a74d861` | 排版、横屏、动效、封面占位与返回歌词的可见性 |
-| [Plan-104](https://github.com/MyKr-YSteinsK/red-repeat/issues/19) | `b5b768b` | 列表未到时先搜索，慢进歌可取消，失败重试，复用缩略图和校正滚动 |
+| [Plan-104](https://github.com/MyKr-YSteinsK/red-repeat/issues/19) | `b5b768b`、`627cb72` | 列表未到时先搜索，慢进歌可取消，失败重试，复用缩略图和校正滚动。讲解引用首帧选中指定位置 |
 
-主要交互改变按 MINOR 合批。Plan-103 的版本账本 `3593efa` 指向产品提交 `a74d861`。[六页对照与录像](../plan103/README.md)记录首轮候选。Plan-104 将同一候选的账本与浏览器实测构建更新到 `14d646c96566`，对应产品 `b5b768b`。最终开发分支和 CI 见[Plan-104 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/19)和[草稿 PR #18](https://github.com/MyKr-YSteinsK/red-repeat/pull/18)。未执行生产发布。
+主要交互改变按 MINOR 合批。Plan-103 的版本账本 `3593efa` 指向产品提交 `a74d861`。[六页对照与录像](../plan103/README.md)记录首轮候选。Plan-104 以 `14d646c96566` 测量启动，首次 CI 发现讲解引用首帧偶发选错重复句。修复后同一候选的账本更新到 `b45185f79451`，对应产品 `627cb72`。最终开发分支和 CI 见[Plan-104 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/19)和[草稿 PR #18](https://github.com/MyKr-YSteinsK/red-repeat/pull/18)。未执行生产发布。
 
 [启动与进歌实测](../plan104/README.md)中，输入框在六对样本里均更早可用。封面与首句同帧可见，首开歌词耗时仍有波动。接续先核对在途 Issue，优先查首句排版与冷启动开销，再推进声音与高亮的交接。常规开发不设人工验收阶段。
 
