@@ -132,10 +132,10 @@
   background: var(--color-surface);
   touch-action: pan-y;
   transition: transform 180ms ease;
-  will-change: transform;
 }
 
 .catalog-entry-surface[data-swipe-dragging='true'] {
+  will-change: transform;
   transition: none;
 }
 
@@ -377,12 +377,6 @@
 
 .song-edition {
   flex: 1;
-  --edition-bg: #f4f1ea;
-  --edition-surface: #fbfaf6;
-  --edition-ink: #171717;
-  --edition-muted: #716f6a;
-  --edition-line: #d8d2c8;
-  --edition-signal: #c81d25;
   --edition-max-reading: 65rem;
   --edition-section-space: clamp(2rem, 5vw, 4.5rem);
   --lyric-original-size: clamp(1.18rem, 2vw, 1.5rem);
@@ -392,14 +386,8 @@
   --lyric-reading-size: clamp(0.82rem, 1.15vw, 0.96rem);
   --lyric-reading-line-height: 1.5;
   --lyric-layer-gap: 0.45rem;
-  --color-paper: var(--edition-bg);
-  --color-surface: var(--edition-surface);
-  --color-ink: var(--edition-ink);
-  --color-muted: var(--edition-muted);
-  --color-line: var(--edition-line);
-  --color-red: var(--edition-signal);
-  background: var(--edition-bg);
-  color: var(--edition-ink);
+  background: var(--color-paper);
+  color: var(--color-ink);
   padding: clamp(2.5rem, 7vh, 6rem) 0 clamp(4rem, 10vh, 8rem);
 }
 
@@ -1055,7 +1043,7 @@
   justify-content: flex-end;
   margin-top: 0.35rem;
   padding: 0.35rem 0;
-  background: var(--edition-bg);
+  background: var(--color-paper);
 }
 
 .edition-task-nav {

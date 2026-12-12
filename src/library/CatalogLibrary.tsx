@@ -353,7 +353,7 @@ export function CatalogLibrary({
 
   return (
     <main className="library library-populated" aria-labelledby="library-title">
-      <header className="library-heading" data-searching={Boolean(query.trim())}>
+      <header className="library-heading">
         <div className="collection-jacket">
           <div>
             <h1 id="library-title">曲库</h1>
@@ -376,7 +376,7 @@ export function CatalogLibrary({
             type="search"
             enterKeyHint="search"
             value={query}
-            placeholder="搜索歌曲、歌手、专辑或罗马字"
+            placeholder="搜歌名、歌手、专辑或罗马字"
             onChange={(event) => changeQuery(event.currentTarget.value)}
           />
           {query && <button type="button" aria-label="清除搜索" onClick={() => {

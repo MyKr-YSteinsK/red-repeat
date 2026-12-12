@@ -137,27 +137,15 @@ function CatalogDownloadSlot({
   const runningDownload = task?.kind === 'download' && task.status === 'running'
     ? task
     : undefined
-  const isRemovingTask = task?.kind === 'remove' && task.status === 'running'
+  const removing = isRemoving || task?.kind === 'remove'
   const taskResult = task?.kind === 'download' && task.status !== 'running'
     ? task.resultState
     : undefined
   const currentDownload = taskResult ?? download
   const isInstalled = currentDownload.status === 'installed'
-  const label = currentDownload.status === 'failed' ||
-    (task?.kind === 'download' && task.status === 'failed')
-    ? '重试'
-    : '下载'
+  const failed = currentDownload.status === 'failed' || task?.status === 'failed'
   const progressMessage = runningDownload
     ? downloadProgressMessage(runningDownload)
-    : undefined
-  const taskMessage = task?.kind === 'download' && task.status !== 'running'
-    ? task.status === 'cancelled'
-      ? task.resultState.status === 'installed'
-        ? '已取消更新，原离线版本仍可用。'
-        : '下载已取消。'
-      : task.status === 'failed'
-        ? task.message ?? '下载失败，请检查网络后重试。'
-        : undefined
     : undefined
   const canRetryUpdate = Boolean(
     task?.kind === 'download' &&
@@ -165,101 +153,83 @@ function CatalogDownloadSlot({
       task.resultState.status === 'installed' &&
       task.resultState.editionUrl !== task.editionUrl,
   )
-  const announcement = isRemovingTask || isRemoving
+  const action = canRetryUpdate
+    ? failed ? '重试更新' : '下载更新'
+    : failed ? '重试' : '下载'
+  let feedback = currentDownload.errorMessage
+  if (task?.status === 'cancelled') {
+    feedback = isInstalled ? '已取消更新，原离线版本仍可用。' : '下载已取消。'
+  } else if (task?.status === 'failed') {
+    feedback = task.message ?? '下载失败，请检查网络后重试。'
+  }
+  const announcement = removing
     ? '正在移除离线歌曲'
     : runningDownload
       ? downloadProgressAnnouncement(runningDownload.phase)
-      : taskMessage ?? currentDownload.errorMessage ?? ''
+      : task?.status === 'completed' && isInstalled
+        ? '下载完成，已可离线播放。'
+        : feedback
 
   return (
-    <div className="catalog-download-slot">
-      {runningDownload ? (
-        <>
-          <span className="catalog-download-state" aria-live="off">
-            {isInstalled ? `已下载 · ${progressMessage}` : progressMessage}
-          </span>
-          {runningDownload.totalResources !== undefined ? (
-            <progress
-              className="catalog-download-progress"
-              aria-label={`下载 ${edition.title} 的资源核验进度`}
-              value={runningDownload.completedResources}
-              max={runningDownload.totalResources}
-            />
-          ) : (
-            <progress
-              className="catalog-download-progress"
-              aria-label={`正在准备 ${edition.title} 的下载资源`}
-            />
-          )}
-          <button
-            className="catalog-download-button"
-            type="button"
-            aria-label={`取消下载 ${edition.title}`}
-            onClick={(event) => {
-              event.stopPropagation()
-              onCancelDownload(edition.songId)
-            }}
-          >
-            取消
-          </button>
-        </>
-      ) : isRemovingTask || isRemoving ? (
-        <span className="catalog-download-state">正在移除…</span>
-      ) : isInstalled ? (
-        <>
+    <>
+      <div className="catalog-download-slot">
+        {removing ? (
+          <span className="catalog-download-state">正在移除…</span>
+        ) : isInstalled && !runningDownload && !canRetryUpdate ? (
           <span
             className="catalog-download-state"
+            data-installed
             aria-label={`已下载 ${edition.title}`}
           >
             已下载
           </span>
-          {canRetryUpdate ? (
-            <button
-              className="catalog-download-button"
-              type="button"
-              aria-label={`${task?.status === 'failed' ? '重试更新' : '下载更新'} ${downloadEdition.title}`}
-              onClick={(event) => {
-                event.stopPropagation()
-                onDownload(downloadEdition)
-              }}
-            >
-              {task?.status === 'failed' ? '重试更新' : '下载更新'}
-            </button>
-          ) : null}
-        </>
-      ) : isDownloadAvailable ? (
-        <button
-          className="catalog-download-button"
-          type="button"
-          disabled={isRemoving}
-          aria-label={`${label} ${edition.title}`}
-          onClick={(event) => {
-            event.stopPropagation()
-            onDownload(downloadEdition)
-          }}
-        >
-          {label}
-        </button>
-      ) : (
-        <span className="catalog-download-state" aria-label="当前环境不支持离线下载">
-          离线下载不可用
-        </span>
-      )}
-      {taskMessage || currentDownload.errorMessage ? (
-        <span className="catalog-download-error">
-          {taskMessage ?? currentDownload.errorMessage}
-        </span>
-      ) : null}
-      {announcement ? (
+        ) : runningDownload || isDownloadAvailable || canRetryUpdate ? (
+          <button
+            className="catalog-download-button"
+            type="button"
+            aria-label={runningDownload
+              ? `取消下载 ${edition.title}`
+              : `${action} ${downloadEdition.title}`}
+            onClick={(event) => {
+              event.stopPropagation()
+              if (runningDownload) onCancelDownload(edition.songId)
+              else onDownload(downloadEdition)
+            }}
+          >
+            {runningDownload ? '取消' : action}
+          </button>
+        ) : (
+          <span className="catalog-download-state" aria-label="当前环境不支持离线下载">
+            离线下载不可用
+          </span>
+        )}
+      </div>
+      {runningDownload ? (
+        <div className="catalog-download-feedback">
+          <span>{isInstalled ? `已下载 · ${progressMessage}` : progressMessage}</span>
+          <progress
+            className="catalog-download-progress"
+            aria-label={runningDownload.totalResources === undefined
+              ? `正在准备 ${edition.title} 的下载资源`
+              : `下载 ${edition.title} 的资源核验进度`}
+            value={runningDownload.totalResources === undefined
+              ? undefined
+              : runningDownload.completedResources}
+            max={runningDownload.totalResources}
+          />
+        </div>
+      ) : feedback && !removing ? (
         <span
-          className="catalog-download-announcement"
-          aria-live="polite"
-          aria-atomic="true"
+          className="catalog-download-feedback catalog-download-error"
+          data-cancelled={task?.status === 'cancelled' || undefined}
         >
-          {announcement}
+          {feedback}
         </span>
       ) : null}
-    </div>
+      <span className="catalog-download-announcement" aria-live="polite" aria-atomic="true">
+        {announcement ? `${edition.title}，${announcement}` : ''}
+      </span>
+    </>
   )
 }
 

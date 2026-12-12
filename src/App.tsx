@@ -77,20 +77,34 @@ function App({
   const [catalogOfflineOnly, setCatalogOfflineOnly] = useState(false)
   const [downloadTasks] = useState(() => new SongDownloadTaskManager())
   const [preparedEntry, setPreparedEntry] = useState<PreparedSongEditionLoad>()
+  const [openingTitle, setOpeningTitle] = useState<string>()
+  const openingRequestRef = useRef<AbortController | undefined>(undefined)
   const handledHrefRef = useRef(window.location.href)
   const catalogViewportRef = useRef<CatalogViewportState>({
     hasPosition: false,
     scrollY: 0,
   })
 
+  const cancelCatalogEntry = (): void => {
+    const request = openingRequestRef.current
+    if (!request || window.location.href !== handledHrefRef.current) return
+    request.abort()
+    openingRequestRef.current = undefined
+    setOpeningTitle(undefined)
+    // The hash changed before the manifest check. Keep the current Catalog
+    // mounted and replace only this abandoned history entry.
+    window.history.replaceState(window.history.state, '', createLibraryHref(window.location))
+    handledHrefRef.current = window.location.href
+  }
+
   useEffect(() => {
-    let active = true
-    let controller: AbortController | undefined
     const updateRoute = (): void => {
       const href = window.location.href
       if (handledHrefRef.current === href) return
       handledHrefRef.current = href
-      controller?.abort()
+      openingRequestRef.current?.abort()
+      openingRequestRef.current = undefined
+      setOpeningTitle(undefined)
       const nextRoute = parseAppRoute(window.location)
       const edition = nextRoute.kind === 'edition' && catalogState.status === 'ready'
         ? catalogState.catalog.editions.find(candidate => candidate.songId === nextRoute.songId)
@@ -100,9 +114,12 @@ function App({
         // Keep the mounted Catalog while checking the manifest. Only this
         // entry's resolved result may seed the destination's first render.
         const requestController = new AbortController()
-        controller = requestController
+        openingRequestRef.current = requestController
+        setOpeningTitle(edition.title)
         const finish = (state: PreparedSongEditionLoad['state']): void => {
-          if (!active || requestController.signal.aborted || window.location.href !== href) return
+          if (requestController.signal.aborted || window.location.href !== href) return
+          openingRequestRef.current = undefined
+          setOpeningTitle(undefined)
           setPreparedEntry({ songId: edition.songId, editionUrl: edition.editionUrl, state })
           setRoute(nextRoute)
         }
@@ -122,8 +139,8 @@ function App({
     window.addEventListener('hashchange', updateRoute)
     window.addEventListener('popstate', updateRoute)
     return () => {
-      active = false
-      controller?.abort()
+      openingRequestRef.current?.abort()
+      openingRequestRef.current = undefined
       window.removeEventListener('hashchange', updateRoute)
       window.removeEventListener('popstate', updateRoute)
     }
@@ -164,15 +181,22 @@ function App({
   return (
     <div className="app-shell">
       <SiteHeader homeHref={homeHref} settingsHref={settingsHref} routeKind={route.kind} />
+      {openingTitle && <div className="catalog-opening" role="status">正在打开《{openingTitle}》…</div>}
       {route.kind === 'library' ? (
         <LibraryRoute
           state={catalogState}
           runtimeClient={runtimeClient}
           onRetry={retryCatalog}
           query={catalogQuery}
-          onQueryChange={setCatalogQuery}
+          onQueryChange={(query) => {
+            cancelCatalogEntry()
+            setCatalogQuery(query)
+          }}
           offlineOnly={catalogOfflineOnly}
-          onOfflineOnlyChange={setCatalogOfflineOnly}
+          onOfflineOnlyChange={(offlineOnly) => {
+            cancelCatalogEntry()
+            setCatalogOfflineOnly(offlineOnly)
+          }}
           viewportRef={catalogViewportRef}
           downloadTasks={downloadTasks}
         />

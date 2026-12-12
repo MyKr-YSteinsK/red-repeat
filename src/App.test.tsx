@@ -828,22 +828,29 @@ describe('App Library consumer', () => {
     })
   })
 
-  it('keeps the mounted Catalog until a warm entry has confirmed its manifest', async () => {
+  async function returnToWarmCatalog() {
     const client = warmClientForApp()
     render(<App runtimeClient={client} />)
     fireEvent.click(await screen.findByRole('link', { name: '打开 First Light' }))
     await screen.findByRole('heading', { name: 'First Light' })
     fireEvent.click(within(screen.getByRole('main')).getByRole('link', { name: '返回曲库' }))
     await screen.findByRole('heading', { name: '曲库' })
+    return client
+  }
+
+  it('keeps the mounted Catalog until a warm entry has confirmed its manifest', async () => {
+    const client = await returnToWarmCatalog()
     const catalogMain = screen.getByRole('main')
     const delayed = delayManifestRead()
     try {
       fireEvent.click(screen.getByRole('link', { name: '打开 First Light' }))
       await waitFor(() => expect(delayed.open).toHaveBeenCalled())
       expect(screen.getByRole('main')).toBe(catalogMain)
+      expect(screen.getByText('正在打开《First Light》…')).toHaveAttribute('role', 'status')
       expect(screen.queryByRole('heading', { name: '正在打开歌曲…' })).not.toBeInTheDocument()
       await act(async () => delayed.resolve())
       await screen.findByRole('heading', { name: 'First Light' })
+      expect(screen.queryByText('正在打开《First Light》…')).not.toBeInTheDocument()
       expect(client.loadEdition).toHaveBeenCalledOnce()
       expect(client.loadLyrics).toHaveBeenCalledOnce()
       expect(client.loadTimeline).toHaveBeenCalledOnce()
@@ -853,13 +860,42 @@ describe('App Library consumer', () => {
     }
   })
 
+  it.each(['search', 'clear', 'filter'])('respects a newer %s while warming a song', async (action) => {
+    window.history.replaceState({}, '', '/red-repeat/?test=1#library')
+    await returnToWarmCatalog()
+    const search = screen.getByRole('searchbox')
+    const filter = screen.getByRole('checkbox', { name: '仅显示离线可用' })
+    fireEvent.change(search, { target: { value: 'first' } })
+    const delayed = delayManifestRead()
+    try {
+      fireEvent.click(screen.getByRole('link', { name: '打开 First Light' }))
+      await waitFor(() => expect(delayed.open).toHaveBeenCalled())
+      if (action === 'search') {
+        fireEvent.change(search, { target: { value: 'second' } })
+      } else if (action === 'clear') {
+        fireEvent.click(screen.getByRole('button', { name: '清除搜索' }))
+      } else {
+        fireEvent.click(filter)
+      }
+      expect(screen.queryByText('正在打开《First Light》…')).not.toBeInTheDocument()
+      await act(async () => delayed.resolve())
+      expect(screen.getByRole('searchbox')).toBe(search)
+      expect(window.location.href).toMatch(/\/red-repeat\/\?test=1#library$/)
+      if (action === 'filter') {
+        expect(filter).toBeChecked()
+        expect(search).toHaveValue('first')
+      } else {
+        expect(search).toHaveValue(action === 'clear' ? '' : 'second')
+        expect(screen.getByRole('link', { name: '打开 Second Signal' })).toBeInTheDocument()
+        if (action === 'clear') expect(search).toHaveFocus()
+      }
+    } finally {
+      delayed.restore()
+    }
+  })
+
   it('discards a cancelled warm entry before opening another song', async () => {
-    const client = warmClientForApp()
-    render(<App runtimeClient={client} />)
-    fireEvent.click(await screen.findByRole('link', { name: '打开 First Light' }))
-    await screen.findByRole('heading', { name: 'First Light' })
-    fireEvent.click(within(screen.getByRole('main')).getByRole('link', { name: '返回曲库' }))
-    await screen.findByRole('heading', { name: '曲库' })
+    await returnToWarmCatalog()
     const delayed = delayManifestRead()
     try {
       fireEvent.click(screen.getByRole('link', { name: '打开 First Light' }))
