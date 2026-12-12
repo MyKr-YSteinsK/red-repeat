@@ -1,3 +1,4 @@
+import { Profiler } from 'react'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -98,6 +99,21 @@ describe('ExplainLyricQuote', () => {
         endMs: 300,
       })
     })
+  })
+
+  it('shows the requested occurrence on first commit and still accepts a manual change', () => {
+    const selections: (string | null | undefined)[] = []
+    render(
+      <Profiler id="quote" onRender={() => {
+        selections.push(document.querySelector('.explain-lyric-quote')?.getAttribute('data-selected-occurrence-id'))
+      }}>
+        <ExplainLyricQuote model={model} segmentId="s021" preferredOccurrenceId="o002" />
+      </Profiler>,
+    )
+    expect(selections[0]).toBe('o002')
+    const position = screen.getByRole('combobox', { name: '选择出现位置' })
+    fireEvent.change(position, { target: { value: 'o001' } })
+    expect(position).toHaveValue('o001')
   })
 
   it('defaults to the chronological first occurrence and lets the selector choose the second', async () => {

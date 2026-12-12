@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { AudioEngine } from '../audio/audio-engine'
 import type { AssembledOccurrence, AssembledSongEdition } from '../runtime/song-edition'
 import { LyricText } from './LyricText'
@@ -30,18 +30,22 @@ export function ExplainLyricQuote({
     : null, [audioEngine, model.edition.audio.url, model.edition.contentHash, playbackSession])
   const session = playbackSession ?? localSession
   const previewOwner = useMemo(() => ({}), [])
-  const [selectedOccurrenceId, setSelectedOccurrenceId] = useSessionViewState(`quote.${segmentId}`,
-    occurrences[0]?.occurrence.id,
+  const preferred = preferredOccurrenceId && occurrences.some(({ occurrence }) => occurrence.id === preferredOccurrenceId)
+    ? preferredOccurrenceId
+    : undefined
+  const [selectedOccurrenceId, setSelectedOccurrenceId] = useSessionViewState(
+    `quote.${segmentId}`,
+    preferred ?? occurrences[0]?.occurrence.id,
   )
   const [message, setMessage] = useState<string>()
   const [playingOccurrenceId, setPlayingOccurrenceId] = useState<string>()
   const operationRef = useRef(0)
 
-  useEffect(() => {
-    if (preferredOccurrenceId && occurrences.some(({ occurrence }) => occurrence.id === preferredOccurrenceId)) {
-      setSelectedOccurrenceId(preferredOccurrenceId)
-    }
-  }, [occurrences, preferredOccurrenceId, setSelectedOccurrenceId])
+  // A previous visit can have saved another take. Apply a new navigation
+  // before paint, then let manual selection own the control.
+  useLayoutEffect(() => {
+    if (preferred) setSelectedOccurrenceId(preferred)
+  }, [preferred, setSelectedOccurrenceId])
 
   useEffect(() => {
     localSession?.activate()
