@@ -368,8 +368,12 @@
 }
 
 @media (max-width: 640px) and (max-height: 680px) {
-  .app-shell:has(.song-edition[data-mode]) {
-    padding-inline: max(.65rem, env(safe-area-inset-left)) max(.65rem, env(safe-area-inset-right));
+  /* Extend only the reader. Changing the shell width can rewrap catalog
+     titles for one frame while the browser restores the previous route. */
+  .song-edition[data-mode] {
+    margin-inline:
+      clamp(-.35rem, env(safe-area-inset-left) - 1rem, 0px)
+      clamp(-.35rem, env(safe-area-inset-right) - 1rem, 0px);
   }
   [data-mode] .practice-page-identity {
     gap: .4rem;
