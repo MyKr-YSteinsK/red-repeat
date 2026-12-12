@@ -53,12 +53,6 @@
   background: transparent;
 }
 
-.full-song-workspace .lyric-display-preferences summary {
-  min-height: 44px;
-  font: 600 .85rem/1.5 var(--font-sans);
-  white-space: nowrap;
-}
-
 .full-song-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(15rem, 18rem);
@@ -162,12 +156,6 @@
 
 .full-song-reading p {
   margin: 0;
-}
-
-.full-song-reading span {
-  margin-inline-end: .5em;
-  color: var(--color-accent-ink);
-  font-weight: 600;
 }
 
 .full-song-quick-actions {
@@ -445,10 +433,28 @@
 }
 
 @media (min-width: 641px) and (max-height: 480px) {
+  .full-song-layout {
+    grid-template-columns: minmax(0, 1fr) min(54%, 18rem);
+    gap: .8rem;
+  }
+
   .full-song-player {
-    top: calc(3.75rem + env(safe-area-inset-top));
-    max-height: calc(100dvh - 4.5rem - env(safe-area-inset-top));
+    top: var(--reader-rail-top);
+    max-height: var(--reader-rail-height);
+    padding: .5rem;
     overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .full-song-player-speed {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.25fr);
+    gap: .2rem;
+  }
+
+  .full-song-player-toggle {
+    padding-inline: 0;
+    gap: .15rem;
+    white-space: nowrap;
   }
 }
 

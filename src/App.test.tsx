@@ -934,7 +934,9 @@ describe('App Library consumer', () => {
 
     expect(await screen.findByRole('heading', { name: '曲库' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '打开 First Light' })).toBeInTheDocument()
-    expect(screen.getByText('学唱 · o002')).toBeInTheDocument()
+    const resume = screen.getByRole('region', { name: '继续上次学习' })
+    expect(resume).toHaveTextContent('上次学唱')
+    expect(resume).not.toHaveTextContent('o002')
     expect(screen.getByRole('link', { name: '继续上次 →' })).toBeInTheDocument()
     expect(screen.queryByText('开始学唱')).not.toBeInTheDocument()
     expect(screen.queryByText('继续学唱')).not.toBeInTheDocument()

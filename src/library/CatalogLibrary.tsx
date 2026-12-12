@@ -475,10 +475,10 @@ export function CatalogLibrary({
       </CatalogSection>
       {lastContext && lastEdition ? (
         <section className="catalog-continue" aria-label="继续上次学习">
+          <img src={runtimeClient.resolveAsset(lastEdition.coverUrl)} alt="" loading="lazy" />
           <div>
-            <p className="eyebrow">最近学习</p>
-            <h2>继续上次：{lastEdition.title}</h2>
-            <p>{resumeModeLabel(lastContext.mode)} · {lastContext.occurrenceId ?? '恢复到安全位置'}</p>
+            <p>上次{resumeModeLabel(lastContext.mode)}</p>
+            <h2>{lastEdition.title}</h2>
           </div>
           <a
             className="catalog-continue-link"
@@ -500,7 +500,7 @@ export function CatalogLibrary({
 }
 
 function resumeModeLabel(mode: 'practice' | 'all' | 'explain'): string {
-  return mode === 'practice' ? '学唱' : mode === 'all' ? '全曲' : '讲解'
+  return mode === 'practice' ? '学唱' : mode === 'all' ? '听全曲' : '读讲解'
 }
 
 function CatalogSection({

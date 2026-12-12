@@ -1186,20 +1186,41 @@
 }
 
 .lyric-display-preferences > summary {
-  min-height: 2.75rem;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-control-sm);
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: var(--touch-target);
+  padding: .35rem .75rem;
+  border-radius: var(--radius-control-md);
   color: var(--color-ink);
-  background: var(--color-surface);
+  background: #ebebed;
   cursor: pointer;
-  list-style-position: inside;
+  list-style: none;
+  font: 600 .84rem/1.4 var(--font-sans);
   white-space: nowrap;
+}
+
+.lyric-display-preferences > summary::-webkit-details-marker {
+  display: none;
+}
+
+.lyric-display-preferences > summary::after {
+  content: '';
+  width: .4rem;
+  height: .4rem;
+  border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0;
+  transform: translateY(-.12rem) rotate(45deg);
+  transition: transform var(--motion-quick) var(--ease-out);
+}
+
+.lyric-display-preferences[open] > summary::after {
+  transform: translateY(.12rem) rotate(225deg);
 }
 
 .lyric-display-preferences > summary:hover,
 .lyric-display-preferences > summary:focus-visible {
-  border-color: var(--color-red);
+  background: var(--color-selected);
   color: var(--color-red);
 }
 
@@ -1357,8 +1378,20 @@
   margin: 0;
 }
 
-.practice-readings span {
-  color: var(--color-red);
+.practice-readings span, .full-song-reading span {
+  margin-inline-end: .5em;
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+/* One reading needs no repeated label visually. Keep its name for screen readers. */
+:is(.practice-readings, .full-song-reading) p:only-child > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .practice-note {
@@ -2327,58 +2360,9 @@
 }
 
 /* RED-Plan-68: local resume, manual practice queue, and personal backup. */
-.catalog-continue,
-.practice-queue-panel {
-  margin-top: 1.4rem;
-  padding: 1rem 0;
-  border-top: 1px solid var(--color-line);
-  border-bottom: 1px solid var(--color-line);
-}
-
-.catalog-continue {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem;
-}
-
-.catalog-continue .eyebrow,
-.practice-queue-heading .eyebrow {
-  margin: 0 0 0.45rem;
-  color: var(--color-muted);
-}
-
-.catalog-continue h2,
-.practice-queue-heading h2 {
-  margin: 0;
-  color: var(--color-ink);
-  font-family: var(--font-display);
-  font-size: clamp(1.25rem, 2.5vw, 1.8rem);
-  font-weight: 400;
-  letter-spacing: -0.04em;
-  line-height: 1.1;
-}
-
-.catalog-continue p:last-child {
-  margin: 0.45rem 0 0;
-  color: var(--color-muted);
-  font-size: 0.82rem;
-}
-
-.catalog-continue-link,
-.practice-queue-open {
-  flex: 0 0 auto;
-  color: var(--color-red);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
 .practice-queue-panel {
   display: grid;
-  gap: 0.8rem;
+  gap: .8rem;
 }
 
 .practice-queue-heading {
@@ -2388,17 +2372,35 @@
   gap: 1rem;
 }
 
+.practice-queue-heading .eyebrow {
+  margin: 0 0 .45rem;
+  color: var(--color-muted);
+}
+
+.practice-queue-heading h2 {
+  margin: 0;
+}
+
+.practice-queue-open {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--color-accent-ink);
+  font-size: .88rem;
+  text-underline-offset: .2em;
+}
+
 .practice-queue-toggle,
 .practice-queue-entry-actions button {
-  min-height: 2rem;
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
   padding: 0.3rem 0.45rem;
   border: 1px solid var(--color-line);
-  border-radius: 0;
+  border-radius: var(--radius-control-sm);
   color: var(--color-ink);
   background: transparent;
   cursor: pointer;
-  font: inherit;
-  font-size: 0.75rem;
+  font: 600 .825rem var(--font-sans);
 }
 
 .practice-queue-toggle:hover,
@@ -2455,9 +2457,9 @@
 
 .practice-queue-entry-copy span {
   color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  line-height: 1.4;
+  font-size: .83rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .practice-queue-entry-actions {
@@ -2514,11 +2516,6 @@
 }
 
 @media (max-width: 640px) {
-  .catalog-continue {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
   .practice-queue-entry {
     align-items: flex-start;
     flex-direction: column;

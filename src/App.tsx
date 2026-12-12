@@ -291,7 +291,14 @@ function SiteHeader({ homeHref, settingsHref, routeKind }: { homeHref: string; s
       </a>
       <div className="site-header-actions">
         <p className="imprint">Curated by MyKr</p>
-        <a className="site-settings-link" href={settingsHref} aria-current={routeKind === 'settings' ? 'page' : undefined}>设置</a>
+        <a className="site-settings-link" href={settingsHref} aria-current={routeKind === 'settings' ? 'page' : undefined}>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <path d="M3 7h3m6 0h9M3 17h9m6 0h3" />
+            <circle cx="9" cy="7" r="3" />
+            <circle cx="15" cy="17" r="3" />
+          </svg>
+          设置
+        </a>
       </div>
     </header>
   )

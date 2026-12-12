@@ -276,6 +276,7 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
     row?.querySelector<HTMLElement>('.full-song-original, .practice-original')?.focus({ preventScroll: true })
   }, [tab])
   const song = core.edition.song
+  const album = song.album === song.title ? undefined : song.album
   return (
     <SongPlaybackContext.Provider value={context}>
       <LyricDisplayPreferencesProvider>
@@ -297,14 +298,11 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
               </a>
               <div className="practice-page-song">
                 <h1 id="song-title">{song.title}</h1>
-                <p className="practice-page-artist">{song.artist}</p>
-                {song.album || song.year !== undefined ? (
-                  <p className="practice-page-meta">
-                    {song.album ?? ''}
-                    {song.album && song.year !== undefined ? ' / ' : ''}
-                    {song.year ?? ''}
-                  </p>
-                ) : null}
+                <p className="practice-page-artist">
+                  {song.artist}
+                  {song.year !== undefined && <span className="practice-page-year"> · {song.year}</span>}
+                </p>
+                {album && <p className="practice-page-meta">{album}</p>}
               </div>
               <button
                 ref={coverTriggerRef}

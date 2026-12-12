@@ -592,7 +592,7 @@ export function PracticeWorkspace({
           >
             <span>{currentUnit.label}</span>
             <span>{lineCount}</span>
-            <span className="practice-dock-context-chevron" aria-hidden="true">⌃</span>
+            <span className="practice-dock-context-chevron" aria-hidden="true" />
           </button>
           <button
             className="practice-player-button practice-context-navigation"

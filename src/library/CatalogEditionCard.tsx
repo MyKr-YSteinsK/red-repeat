@@ -186,6 +186,7 @@ function CatalogDownloadSlot({
         ) : runningDownload || isDownloadAvailable || canRetryUpdate ? (
           <button
             className="catalog-download-button"
+            title={runningDownload ? undefined : action}
             type="button"
             aria-label={runningDownload
               ? `取消下载 ${edition.title}`
@@ -196,7 +197,11 @@ function CatalogDownloadSlot({
               else onDownload(downloadEdition)
             }}
           >
-            {runningDownload ? '取消' : action}
+            {runningDownload ? '取消' : action === '下载' ? (
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+              </svg>
+            ) : action}
           </button>
         ) : (
           <span className="catalog-download-state" aria-label="当前环境不支持离线下载">
