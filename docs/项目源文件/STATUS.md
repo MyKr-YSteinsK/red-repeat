@@ -14,10 +14,13 @@
 | [Plan-102](https://github.com/MyKr-YSteinsK/red-repeat/issues/16) | `90bfd8e` | 更新日志、备份提示、微调与导出 |
 | [Plan-103](https://github.com/MyKr-YSteinsK/red-repeat/issues/17) | `a1e9db4`、`a74d861` | 排版、横屏、动效、封面占位与返回歌词的可见性 |
 | [Plan-104](https://github.com/MyKr-YSteinsK/red-repeat/issues/19) | `b5b768b`、`627cb72` | 列表未到时先搜索，慢进歌可取消，失败重试，复用缩略图和校正滚动。讲解引用首帧选中指定位置 |
+| [Plan-105](https://github.com/MyKr-YSteinsK/red-repeat/issues/20) | `59cd95b`、`2356411` | 首句与播放键在短屏同屏可见。合并重复字重、对齐读音续行，修正返回曲库一行的偏移 |
 
-主要交互改变按 MINOR 合批。Plan-103 的版本账本 `3593efa` 指向产品提交 `a74d861`。[六页对照与录像](../plan103/README.md)记录首轮候选。Plan-104 以 `14d646c96566` 测量启动，首次 CI 发现讲解引用首帧偶发选错重复句。修复后同一候选的账本更新到 `b45185f79451`，对应产品 `627cb72`。最终开发分支和 CI 见[Plan-104 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/19)和[草稿 PR #18](https://github.com/MyKr-YSteinsK/red-repeat/pull/18)。未执行生产发布。
+主要交互改变按 MINOR 合批。Plan-103 的版本账本 `3593efa` 指向产品提交 `a74d861`。[六页对照与录像](../plan103/README.md)记录首轮候选。Plan-104 以 `14d646c96566` 测量启动，首次 CI 发现讲解引用首帧偶发选错重复句。修复后同一候选的账本更新到 `b45185f79451`，对应产品 `627cb72`。[Plan-104 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/19)留存当时的 CI。
 
-[启动与进歌实测](../plan104/README.md)中，输入框在六对样本里均更早可用。封面与首句同帧可见，首开歌词耗时仍有波动。接续先核对在途 Issue，优先查首句排版与冷启动开销，再推进声音与高亮的交接。常规开发不设人工验收阶段。
+[启动与进歌实测](../plan104/README.md)确认输入框提前可用。[首句与读音实测](../plan105/README.md)记录了冷暖交替计时、字体追踪和三种屏幕。Plan-105 首次测量构建 `affeb7657f9f`，短屏返回修正后，当前候选账本和复跑构建为 `414f8039af61`，对应产品 `2356411`。最终分支与 CI 见 [Plan-105 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/20)及[草稿 PR #18](https://github.com/MyKr-YSteinsK/red-repeat/pull/18)。未执行生产发布。
+
+接续先核对在途 Issue。下一步从全曲播放的声音与歌词高亮交接入手，覆盖重叠句、短间隔和器乐段。常规开发不设人工验收阶段。
 
 ## 生产基线
 

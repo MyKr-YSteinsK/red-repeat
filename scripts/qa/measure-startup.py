@@ -17,6 +17,10 @@ OBSERVE = """() => {
       getComputedStyle(element).visibility === 'visible'
   }
   window.sample = {}
+  window.starts = {}
+  window.tasks = []
+  window.observer = new PerformanceObserver(list => tasks.push(...list.getEntries()))
+  observer.observe({type: 'longtask'})
   function watch(targets, start = 0) {
     function frame() {
       const now = Math.round(performance.now() - start)
@@ -36,7 +40,9 @@ OBSERVE = """() => {
   addEventListener('click', event => {
     if (!event.target.closest('a[aria-label="打开 NIGHT DANCER"]')) return
     const run = count++ ? 'warm' : 'cold'
-    watch({[run+'Lyric']:'.practice-original', [run+'Cover']:'.practice-page-cover'}, performance.now())
+    starts[run] = performance.now()
+    watch({[run+'Lyric']:'.practice-original', [run+'Cover']:'.practice-page-cover',
+           [run+'Play']:'.practice-play-button'}, starts[run])
   }, true)
 }"""
 
@@ -62,10 +68,19 @@ def trial(browser, base, sha):
         page.locator(".library-search input").fill("night")
         for run in ("cold", "warm"):
             page.get_by_role("link", name="打开 NIGHT DANCER", exact=True).click()
-            page.wait_for_function(f"sample.{run}Lyric && sample.{run}Cover")
+            page.wait_for_function(f"sample.{run}Lyric && sample.{run}Cover && sample.{run}Play")
             if run == "cold":
                 page.locator("main").get_by_role("link", name="返回曲库", exact=True).click()
-        return page.evaluate("sample")
+        return page.evaluate("""() => {
+          tasks.push(...observer.takeRecords())
+          for (const [run, start] of Object.entries(starts)) {
+            const end = start + sample[run+'Lyric']
+            const spans = tasks.filter(t => t.startTime < end && t.startTime+t.duration > start)
+              .map(t => Math.min(end,t.startTime+t.duration) - Math.max(start,t.startTime))
+            sample[run+'LongestTaskOverlap'] = Math.round(Math.max(0,...spans))
+          }
+          return sample
+        }""")
     finally:
         context.close()
 
@@ -82,7 +97,8 @@ def main():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=opts.edge)
         builds = [opts.before, opts.after]
-        rows = {build: [] for build in builds}
+        labels = builds if opts.before != opts.after else [f"{opts.before}-{side}" for side in "AB"]
+        rows = {label: [] for label in labels}
         for i in range(-1, opts.pairs):
             for index in ([1, 0] if i % 2 else [0, 1]):
                 url = f"http://127.0.0.1:{opts.ports[index]}/red-repeat/"
@@ -90,7 +106,7 @@ def main():
                 sample = trial(browser, url, build)
                 print(i + 1, build, sample, flush=True)
                 if i >= 0:
-                    rows[build].append(sample)
+                    rows[labels[index]].append(sample)
         medians = {sha: {key: median(row[key] for row in data) for key in data[0]}
                    for sha, data in rows.items()}
         result = {"edge": browser.version, "order": "AB / BA", "ms": rows, "medianMs": medians}

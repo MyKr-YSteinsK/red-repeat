@@ -20,9 +20,15 @@ MOTION = """async () => {
   }
   const width = buttons[0].getBoundingClientRect().width
   const samples = [x()]
+  const clicked = performance.now()
   buttons[1].click()
   const start = await frame()
-  do { await frame(); samples.push(x()) } while (performance.now() - start < 500)
+  const times = [performance.now()]
+  do {
+    await frame()
+    samples.push(x())
+    times.push(performance.now())
+  } while (performance.now() - start < 500)
   const mode = () => nav.closest('[data-mode]').dataset.mode
   const sequence = [mode()]
   for (const i of [0, 2, 0]) {
@@ -32,6 +38,8 @@ MOTION = """async () => {
   }
   await new Promise(resolve => setTimeout(resolve, 400))
   return {
+    firstFrameMs: Math.round(times[0] - clicked),
+    maxFrameGapMs: Math.round(Math.max(...times.slice(1).map((t,i) => t-times[i]))),
     frames: samples.length, intermediate: samples.filter(v => v > 1 && v < width-1).length,
     startX: samples[0], fullX: samples.at(-1), width, endX: x(),
     sequence, mode: mode()
@@ -158,7 +166,7 @@ def journey(browser, url):
         assert motion["sequence"] == ["all", "practice", "explain", "practice"], motion
         assert motion["mode"] == "practice" and abs(motion["endX"]) <= 1, motion
         assert abs(motion["startX"]) <= 1 and abs(motion["fullX"] - motion["width"]) <= 1, motion
-        assert (motion["intermediate"] > 0) == (preference == "no-preference"), motion
+        assert (motion["intermediate"] > 0) == (preference == "no-preference"), (browser.version, preference, motion)
 
     page.get_by_role("button", name="选择学习段：").click()
     page.get_by_role("option").nth(1).click()

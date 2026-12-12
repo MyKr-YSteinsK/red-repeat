@@ -1,0 +1,251 @@
+{
+  "sha": "b45185f79451",
+  "edge": "158.0.4370.61",
+  "variants": {
+    "default": ""
+  },
+  "samples": [
+    {
+      "variant": "default",
+      "cold": {
+        "reads": [
+          [
+            "viewport",
+            1264,
+            1843
+          ],
+          [
+            "dock",
+            3107,
+            1
+          ],
+          [
+            "last",
+            3163,
+            11
+          ]
+        ],
+        "mount": 1256,
+        "frame": 3313,
+        "resources": [
+          [
+            "edition",
+            500,
+            549
+          ],
+          [
+            "lyrics",
+            680,
+            715
+          ],
+          [
+            "timeline",
+            686,
+            720
+          ],
+          [
+            "practice",
+            699,
+            752
+          ]
+        ]
+      },
+      "trace": {
+        "UpdateLayoutTree": {
+          "count": 9,
+          "ms": 286.3
+        },
+        "Layout": {
+          "count": 7,
+          "ms": 2017.2
+        },
+        "fontBytes:974760": {
+          "count": 1,
+          "ms": 24.9
+        },
+        "InlineNode::ShapeTextIncludingFirstLine": {
+          "count": 44,
+          "ms": 1358.2
+        },
+        "fontBytes:17773244": {
+          "count": 3,
+          "ms": 627.7
+        },
+        "fontBytes:960076": {
+          "count": 1,
+          "ms": 43.0
+        },
+        "fontBytes:947364": {
+          "count": 1,
+          "ms": 45.9
+        },
+        "fontBytes:14729372": {
+          "count": 2,
+          "ms": 213.1
+        },
+        "fontBytes:391756": {
+          "count": 1,
+          "ms": 13.7
+        }
+      },
+      "warm": {
+        "reads": [
+          [
+            "viewport",
+            339,
+            53
+          ],
+          [
+            "dock",
+            393,
+            1
+          ],
+          [
+            "last",
+            414,
+            7
+          ]
+        ],
+        "mount": 336,
+        "frame": 496,
+        "resources": []
+      },
+      "fonts": {
+        ".practice-original .lyric-ruby-text": [
+          "YuGothicUI-Semibold"
+        ],
+        ".practice-original ruby": [
+          "YuGothicUI-Semibold"
+        ],
+        ".practice-original rt": [
+          "YuGothicUI-Semibold"
+        ],
+        ".practice-translation": [
+          "Noto-Sans-SC"
+        ],
+        ".practice-readings p": [
+          "SegoeUI-Semibold",
+          "SegoeUI"
+        ],
+        ".practice-unit-heading h2": [
+          "Noto-Sans-SC-Bold",
+          "SegoeUI-Bold"
+        ],
+        ".practice-dock-context": [
+          "SegoeUI-Semibold",
+          "Noto-Sans-SC-Bold",
+          "SegoeUI-Bold"
+        ],
+        ".practice-play-button": [
+          "Noto-Sans-SC-Bold"
+        ]
+      }
+    },
+    {
+      "variant": "default",
+      "cold": {
+        "reads": [
+          [
+            "viewport",
+            967,
+            1420
+          ],
+          [
+            "dock",
+            2387,
+            1
+          ],
+          [
+            "last",
+            2425,
+            6
+          ]
+        ],
+        "mount": 960,
+        "frame": 2513,
+        "resources": [
+          [
+            "edition",
+            427,
+            483
+          ],
+          [
+            "lyrics",
+            580,
+            625
+          ],
+          [
+            "timeline",
+            585,
+            624
+          ],
+          [
+            "practice",
+            594,
+            625
+          ]
+        ]
+      },
+      "trace": {
+        "UpdateLayoutTree": {
+          "count": 9,
+          "ms": 155.3
+        },
+        "Layout": {
+          "count": 7,
+          "ms": 1611.8
+        },
+        "fontBytes:974760": {
+          "count": 1,
+          "ms": 20.2
+        },
+        "InlineNode::ShapeTextIncludingFirstLine": {
+          "count": 44,
+          "ms": 1061.6
+        },
+        "fontBytes:17773244": {
+          "count": 3,
+          "ms": 518.5
+        },
+        "fontBytes:960076": {
+          "count": 1,
+          "ms": 27.2
+        },
+        "fontBytes:947364": {
+          "count": 1,
+          "ms": 32.2
+        },
+        "fontBytes:14729372": {
+          "count": 2,
+          "ms": 185.0
+        },
+        "fontBytes:391756": {
+          "count": 1,
+          "ms": 13.2
+        }
+      },
+      "warm": {
+        "reads": [
+          [
+            "viewport",
+            244,
+            48
+          ],
+          [
+            "dock",
+            293,
+            0
+          ],
+          [
+            "last",
+            310,
+            4
+          ]
+        ],
+        "mount": 241,
+        "frame": 361,
+        "resources": []
+      }
+    }
+  ]
+}

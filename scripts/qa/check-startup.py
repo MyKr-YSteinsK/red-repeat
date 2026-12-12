@@ -116,7 +116,15 @@ def run(browser, opts, engine, width, height):
             assert scroll > 100
         last.click()
         page.locator(".practice-page-cover").wait_for()
-        page.wait_for_function("scrollY < 1")
+        # Very short windows may start at the sleeve instead of the global
+        # wordmark. Neither the back link nor the title may move offscreen.
+        if opts.baseline or width == 393:
+            page.wait_for_function("scrollY < 1")
+        page.wait_for_function("""() => {
+          const header = document.querySelector('.practice-page-identity').getBoundingClientRect()
+          const back = document.querySelector('.practice-page-identity .return-link').getBoundingClientRect()
+          return header.top >= -1 && header.bottom <= innerHeight && back.top >= 0
+        }""")
         shot("another")
         page.go_back()
         last.wait_for()
@@ -125,6 +133,10 @@ def run(browser, opts, engine, width, height):
           const end = document.scrollingElement.scrollHeight - innerHeight
           return Math.abs(scrollY - Math.min(y, end)) < 2
         }""", arg=scroll)
+        # The catalog title must not gain a line a frame after restoration.
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        position, limit = page.evaluate("[scrollY, document.scrollingElement.scrollHeight - innerHeight]")
+        assert abs(position - min(scroll, limit)) < 2, (position, scroll, limit)
         expect(last).to_be_in_viewport()
         if not opts.baseline:
             page.goto(base + "?entry=direct#edition=night-dancer-imase", wait_until="domcontentloaded")
