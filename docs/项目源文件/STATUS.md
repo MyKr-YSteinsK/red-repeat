@@ -1,12 +1,16 @@
 # 当前状态
 
-## 生产版本与真实使用反馈
+## 当前工作
 
-**1.32.1 已正式发布，本阶段整体升级结束。** 2026-11-25，PR #12 将已审阅的 `ed306a18f137` 合入 `main@ebcc348fa5f9`。首次上线回读为 `1.32.1 / ebcc348fa5f9`。线上产品、远端 `v1.32.1` 和版本账本均指向 `7c5521c`，79 条版本及 tag 校验通过。后续文档同步触发的构建身份见 Plan-98 发布回执。[Release](https://github.com/MyKr-YSteinsK/red-repeat/releases/tag/v1.32.1) · [Plan-98](https://github.com/MyKr-YSteinsK/red-repeat/issues/11)
+2026-12-12 起由 Codex 全程负责连续体验升级。按[全站复审与路线](升级审查与路线.md)和[工程约定](GOVERNANCE.md)依次发布 Issue、开发、自动验收、自审与回填。工作分支为 `codex/experience-continuity`。[Plan-99](https://github.com/MyKr-YSteinsK/red-repeat/issues/13)
+
+## 生产基线
+
+**1.32.1 已正式发布，本阶段整体升级结束。** 2026-11-25，PR #12 将已审阅的 `ed306a18f137` 合入 `main@ebcc348fa5f9`。首次上线回读为 `1.32.1 / ebcc348fa5f9`。线上产品、远端 `v1.32.1` 和版本账本均指向 `7c5521c`，79 条版本及 tag 校验通过。文档同步后生产构建为 `74dd7c5df104`。[Release](https://github.com/MyKr-YSteinsK/red-repeat/releases/tag/v1.32.1) · [Plan-98](https://github.com/MyKr-YSteinsK/red-repeat/issues/11)
 
 三阶段生产流程首次执行即通过。质量检查通过 54 个文件、475 项测试和双路径 PWA 检查。上传和部署日志均记录产物 `github-pages-1`（ID `14992057039`），部署请求使用相同 ID，Pages 环境部署 `8048530100` 成功。此前 1.32.0 设置和逐句微调的发布与重试记录保存在 Plan-97。[1.32.1 生产 CI](https://github.com/MyKr-YSteinsK/red-repeat/actions/runs/45547549884) · [1.32.0 发布回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/9#issuecomment-7150439143)
 
-现在进入真实使用反馈阶段。曲库、学唱、全曲、讲解、设置和逐句微调均已上线。iPhone 14 Pro Safari／主屏幕 PWA 的日常阅读、触控和自然启动接管留待使用时记录。后续修正由具体反馈和复现决定。[观察入口](RUNBOOK.md#iphone-体验验收)
+Plan-98 收尾时进入真实使用反馈阶段。曲库、学唱、全曲、讲解、设置和逐句微调均已上线。iPhone 14 Pro Safari／主屏幕 PWA 的日常阅读、触控和自然启动接管留待使用时记录。常规真机观察与当前自动验收分开。[观察入口](RUNBOOK.md#iphone-体验验收)
 
 发布前对照使用浏览器构建 `b314e4899f8d`。393×570 样本的讲解返回栏减少 48 px，微调底栏减少 53 px。十轮密集歌词四次选播和暂停的脚本时间中位数由 174.5 ms 降至 100.3 ms。[截图、测量与复跑入口](../plan98/README.md)
 

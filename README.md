@@ -3,7 +3,7 @@
 以日语歌曲为中心的个人曲库。每首 Song Edition 提供学唱、全曲和讲解三个模式，支持逐句播放、调速、
 本地进度、逐曲离线下载和 Timing 微调。
 
-[项目接手与 GPT Project 源文件](docs/项目源文件/00-START_HERE.md) ·
+[Codex 维护入口与体验路线](docs/项目源文件/00-START_HERE.md) ·
 [运行手册](docs/项目源文件/RUNBOOK.md) ·
 [当前状态](docs/项目源文件/STATUS.md) ·
 [线上曲库](https://mykr-ysteinsk.github.io/red-repeat/)
