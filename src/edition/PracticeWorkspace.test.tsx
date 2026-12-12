@@ -449,7 +449,14 @@ describe('PracticeWorkspace 1.0', () => {
 
   it('bridges same-unit lyric gaps when continuous playback starts in the middle', async () => {
     const engine = createFakeEngine()
-    const { container } = renderWorkspace(engine, { model: gappedModel })
+    const onShowRelatedExplain = vi.fn()
+    const onAddToQueue = vi.fn(() => 'added' as const)
+    const { container } = renderWorkspace(engine, {
+      model: gappedModel,
+      createTimingDebuggerHref: id => `/timing/${id}`,
+      onShowRelatedExplain,
+      onAddToQueue,
+    })
 
     fireEvent.click(screen.getByRole('button', { name: '连续播放' }))
     fireEvent.click(screen.getByRole('button', { name: '播放第 02 句' }))
@@ -460,6 +467,11 @@ describe('PracticeWorkspace 1.0', () => {
       throw new Error('expected Practice workspace')
     }
 
+    const expectCounter = (value: string): void => {
+      expect(workspace.querySelector('.practice-unit-count')).toHaveTextContent(value)
+      expect(workspace.querySelector('.practice-dock-context')).toHaveTextContent(value)
+    }
+    const storedSelection = snapshotLocalStorage()
     const observed: Array<{ timeMs: number; audible?: string; visible?: string }> = []
     const updateAndCapture = async (
       timeMs: number,
@@ -479,9 +491,34 @@ describe('PracticeWorkspace 1.0', () => {
     }
 
     await updateAndCapture(750, 'go003', 'go003')
+    expectCounter('3 / 4 句')
+    const actions = screen.getByRole('group', { name: '第 3 句操作' })
+    expect(actions.closest('.practice-lyric-row')).toBeNull()
+    expect(screen.getByRole('link', { name: '校准这句' })).toHaveAttribute('href', '/timing/go003')
     await updateAndCapture(900, undefined, 'go003')
+    expectCounter('3 / 4 句')
+    fireEvent.click(screen.getByRole('button', { name: '看相关讲解' }))
+    expect(onShowRelatedExplain).toHaveBeenCalledWith('go003', 'g003')
     await updateAndCapture(1050, 'go004', 'go004')
+    expectCounter('4 / 4 句')
+    expect(screen.getByRole('group', { name: '第 4 句操作' })).toBe(actions)
+    fireEvent.click(screen.getByRole('button', { name: '加入待练' }))
+    expect(onAddToQueue).toHaveBeenCalledWith(gappedModel.occurrencesById.go004)
+    expect(screen.getByRole('status')).toHaveTextContent('第 4 句 · 已加入待练。')
     await updateAndCapture(1200, undefined, undefined)
+    expectCounter('— / 4 句')
+    expect(screen.getByRole('button', { name: '加入待练' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '看相关讲解' })).toBeDisabled()
+    expect(screen.queryByRole('link', { name: '校准这句' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: '暂停' }))
+    expect(workspace.dataset.currentOccurrenceId).toBe('go002')
+    expectCounter('2 / 4 句')
+    expect(snapshotLocalStorage()).toEqual(storedSelection)
+
+    fireEvent.click(screen.getByRole('button', { name: '播放第 01 句' }))
+    expect(workspace.dataset.currentOccurrenceId).toBe('go001')
+    expectCounter('1 / 4 句')
 
     expect(observed).toEqual([
       { timeMs: 750, audible: 'go003', visible: 'go003' },
@@ -728,6 +765,7 @@ function renderWorkspace(
     'requestedPracticeUnitId' | 'onRequestedPracticeUnitConsumed' |
     'activeQueueItemId' | 'nextQueueHref'
     | 'createTimingDebuggerHref'
+    | 'onShowRelatedExplain' | 'onAddToQueue'
   > & { model?: AssembledSongEdition } = {},
 ) {
   const runtimeClient = {

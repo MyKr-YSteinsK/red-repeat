@@ -470,9 +470,12 @@ export function PracticeWorkspace({
     followsPlayback
       ? audibleCurrentOccurrenceId ?? playbackGapOccurrenceId
       : currentOccurrence.occurrence.id
-  const currentOccurrenceIndex = currentUnitOccurrences.findIndex(
-    ({ occurrence }) => occurrence.id === currentOccurrence.occurrence.id,
+  const visibleIndex = currentUnitOccurrences.findIndex(
+    ({ occurrence }) => occurrence.id === visibleCurrentOccurrenceId,
   )
+  const visibleOccurrence = currentUnitOccurrences[visibleIndex]
+  const lineNumber = visibleOccurrence ? visibleIndex + 1 : '—'
+  const lineCount = `${lineNumber} / ${currentUnitOccurrences.length} 句`
   const unitIndex = practiceIndex.units.findIndex(({ id }) => id === currentUnit.id)
 
   return (
@@ -497,13 +500,53 @@ export function PracticeWorkspace({
               </div>
               <div className="practice-unit-heading-tools">
                 <p className="practice-unit-count">
-                  {currentOccurrenceIndex + 1} / {currentUnitOccurrences.length} 句
+                  {lineCount}
                 </p>
                 <LyricDisplayPreferencesControls
                   onBeforeChange={preserveLyricAnchor}
                 />
               </div>
             </header>
+            {onShowRelatedExplain || createTimingDebuggerHref || onAddToQueue ? (
+              <div className="practice-current-actions">
+                <div
+                  className="practice-lyric-context-actions"
+                  role="group"
+                  aria-label={visibleOccurrence ? `第 ${lineNumber} 句操作` : '当前无选中句'}
+                  data-occurrence-target={visibleCurrentOccurrenceId}
+                >
+                  <span className="practice-line-index" aria-hidden="true">
+                    {visibleOccurrence ? String(lineNumber).padStart(2, '0') : '—'}
+                  </span>
+                  {onShowRelatedExplain ? (
+                    <button
+                      type="button"
+                      disabled={!visibleOccurrence}
+                      onClick={() => onShowRelatedExplain(visibleOccurrence.occurrence.id, visibleOccurrence.segment.id)}
+                    >
+                      看相关讲解
+                    </button>
+                  ) : null}
+                  {createTimingDebuggerHref ? (
+                    <a
+                      href={visibleOccurrence ? createTimingDebuggerHref(visibleOccurrence.occurrence.id) : undefined}
+                      aria-disabled={!visibleOccurrence}
+                    >
+                      校准这句
+                    </a>
+                  ) : null}
+                  {onAddToQueue ? (
+                    <button
+                      type="button"
+                      disabled={!visibleOccurrence}
+                      onClick={() => setMessage(`第 ${lineNumber} 句 · ${queueResultLabel(onAddToQueue(visibleOccurrence))}`)}
+                    >
+                      加入待练
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
             <ol className="practice-lyric-list">
               {currentUnitOccurrences.map((assembledOccurrence, index) => (
                 <PracticeLyricRow
@@ -514,9 +557,6 @@ export function PracticeWorkspace({
                   translationVisible={preferences.translationVisible}
                   romajiVisible={preferences.romajiVisible}
                   onPlay={() => handleOccurrenceClick(assembledOccurrence.occurrence.id)}
-                  onShowRelatedExplain={onShowRelatedExplain}
-                  createTimingDebuggerHref={createTimingDebuggerHref}
-                  onAddToQueue={onAddToQueue}
                 />
               ))}
             </ol>
@@ -551,7 +591,7 @@ export function PracticeWorkspace({
             onClick={() => setPickerOpen(true)}
           >
             <span>{currentUnit.label}</span>
-            <span>{currentOccurrenceIndex + 1} / {currentUnitOccurrences.length} 句</span>
+            <span>{lineCount}</span>
             <span className="practice-dock-context-chevron" aria-hidden="true">⌃</span>
           </button>
           <button
@@ -671,9 +711,6 @@ function PracticeLyricRow({
   translationVisible,
   romajiVisible,
   onPlay,
-  onShowRelatedExplain,
-  createTimingDebuggerHref,
-  onAddToQueue,
 }: {
   assembledOccurrence: AssembledOccurrence
   lyricNumber: number
@@ -681,13 +718,9 @@ function PracticeLyricRow({
   translationVisible: boolean
   romajiVisible: boolean
   onPlay: () => void
-  onShowRelatedExplain?: (occurrenceId: string, segmentId: string) => void
-  createTimingDebuggerHref?: (occurrenceId: string) => string
-  onAddToQueue?: (occurrence: AssembledOccurrence) => 'added' | 'duplicate' | 'full' | 'unavailable'
 }) {
   const { occurrence, segment } = assembledOccurrence
   const visibleLayers = visibleLyricLayers(segment.layers, romajiVisible)
-  const [queueFeedback, setQueueFeedback] = useState<string>()
   return (
     <li
       className={`practice-lyric-row${isCurrent ? ' is-current' : ''}`}
@@ -730,27 +763,6 @@ function PracticeLyricRow({
             </div>
           </details>
         ) : null}
-        {isCurrent ? (
-          <div className="practice-lyric-context-actions" aria-label="当前句操作">
-            {onShowRelatedExplain ? (
-              <button type="button" onClick={() => onShowRelatedExplain(occurrence.id, segment.id)}>
-                看相关讲解
-              </button>
-            ) : null}
-            {createTimingDebuggerHref ? (
-              <a href={createTimingDebuggerHref(occurrence.id)}>校准这句</a>
-            ) : null}
-            {onAddToQueue ? (
-              <button
-                type="button"
-                onClick={() => setQueueFeedback(queueResultLabel(onAddToQueue(assembledOccurrence)))}
-              >
-                加入待练
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-        {queueFeedback ? <p className="practice-queue-feedback" role="status">{queueFeedback}</p> : null}
       </div>
     </li>
   )

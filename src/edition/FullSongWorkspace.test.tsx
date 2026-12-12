@@ -648,6 +648,48 @@ describe('FullSongWorkspace', () => {
     expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'smooth' }))
   })
 
+  it('reveals a resumed line once without seeking or starting playback', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    scrollTo.mockClear()
+    const originalRect = HTMLElement.prototype.getBoundingClientRect
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.dataset.occurrenceId === 'o004') return new DOMRect(0, 1800, 320, 100)
+      return originalRect.call(this)
+    })
+    try {
+      const { engine } = renderWorkspace({ initialOccurrenceId: 'o004' })
+      await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())
+      expect(scrollTo).toHaveBeenCalledExactlyOnceWith({
+        top: 1800 - (window.innerHeight - 100) / 2,
+        behavior: 'auto',
+      })
+      expect(screen.getByRole('button', { name: '从这里连续播放：One more light' })).toHaveFocus()
+      expect(mediaFor(engine).play).not.toHaveBeenCalled()
+      expect(mediaFor(engine).currentTime).toBe(0)
+    } finally {
+      rect.mockRestore()
+      scrollTo.mockRestore()
+    }
+  })
+
+  it('keeps the lyric stream free of controls as the action target advances', async () => {
+    const { engine, frames } = renderWorkspace({ createTimingDebuggerHref: id => `/timing/${id}` })
+    await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())
+    fireEvent.click(screen.getByRole('button', { name: '从这里连续播放：Stay near' }))
+    await waitFor(() => expect(engine.getState().status).toBe('playing'))
+    const player = screen.getByRole('complementary', { name: '全曲播放器' })
+    const initialAction = within(player).getByRole('link', { name: '校准这句' })
+    expect(initialAction).toHaveAttribute('href', '/timing/o002')
+    await act(async () => {
+      mediaFor(engine).currentTime = 1
+      frames.flush()
+    })
+    expect(initialAction).not.toBeInTheDocument()
+    expect(within(player).getByRole('link', { name: '校准这句' })).toHaveAttribute('href', '/timing/o003')
+    expect(within(player).getByRole('group', { name: '当前句操作：Counterpoint line' })).toBeInTheDocument()
+    expect(document.querySelector('.full-song-lyrics-stream .full-song-quick-actions')).toBeNull()
+  })
+
   it('plays an instrumental section without inventing a lyric occurrence', async () => {
     const { engine } = renderWorkspace()
     await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())
@@ -875,6 +917,7 @@ describe('FullSongWorkspace', () => {
 })
 
 function renderWorkspace(options: {
+  initialOccurrenceId?: string
   onStartPracticeUnit?: (practiceUnitId: string) => void
   createTimingDebuggerHref?: (occurrenceId: string) => string
   model?: typeof model
@@ -892,6 +935,7 @@ function renderWorkspace(options: {
         model={options.model ?? model}
         runtimeClient={runtimeClientFor()}
         audioEngine={engine}
+        initialOccurrenceId={options.initialOccurrenceId}
         onStartPracticeUnit={options.onStartPracticeUnit}
         createTimingDebuggerHref={options.createTimingDebuggerHref}
       />

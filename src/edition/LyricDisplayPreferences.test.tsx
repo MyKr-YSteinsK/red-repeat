@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   DEFAULT_LYRIC_DISPLAY_PREFERENCES,
@@ -11,11 +11,31 @@ import {
 const storageKey = 'red-repeat:lyric-display-preferences:v1'
 
 afterEach(() => {
+  cleanup()
   window.localStorage.clear()
   vi.restoreAllMocks()
 })
 
 describe('lyric display preferences', () => {
+  it('dismisses the menu on Escape or outside intent without stealing the new focus', () => {
+    render(<><LyricDisplayPreferencesControls /><button>继续</button></>)
+    const opener = screen.getByText('歌词显示')
+    fireEvent.click(opener)
+    const toggle = screen.getByRole('checkbox', { name: '显示翻译' })
+    toggle.focus()
+    fireEvent.keyDown(toggle, { key: 'Escape' })
+    expect(opener.closest('details')).not.toHaveAttribute('open')
+    expect(opener).toHaveFocus()
+    fireEvent.click(opener)
+    const next = screen.getByRole('button', { name: '继续' })
+    next.focus()
+    expect(opener.closest('details')).not.toHaveAttribute('open')
+    expect(next).toHaveFocus()
+    fireEvent.click(opener)
+    fireEvent.pointerDown(document.body)
+    expect(opener.closest('details')).not.toHaveAttribute('open')
+  })
+
   it('uses safe defaults for unavailable, malformed, and unknown-version storage', () => {
     expect(readLyricDisplayPreferences({ getItem: () => { throw new Error('blocked') } }))
       .toEqual(DEFAULT_LYRIC_DISPLAY_PREFERENCES)

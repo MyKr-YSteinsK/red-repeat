@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import {
   createAudioEngine,
   type AudioEngine,
@@ -182,7 +182,19 @@ describe('SongEditionPage 学唱入口', () => {
     expect(screen.queryByRole('button', { name: 'Immersive' })).not.toBeInTheDocument()
   })
 
-  it('opens the high-quality cover in a centered backdrop without a close button', async () => {
+  // jsdom has the dialog element but does not implement its top-layer methods.
+  beforeAll(() => {
+    const prototype = HTMLDialogElement.prototype
+    if (typeof prototype.showModal === 'function') return
+    prototype.showModal = function () { this.open = true }
+    prototype.close = function () { this.open = false }
+    return () => {
+      Reflect.deleteProperty(prototype, 'showModal')
+      Reflect.deleteProperty(prototype, 'close')
+    }
+  })
+
+  it('opens the large cover with a close action and dismisses only from the backdrop or controls', async () => {
     render(<SongEditionPage {...propsFor()} />)
 
     await screen.findByRole('heading', { name: 'First Light' })
@@ -202,16 +214,21 @@ describe('SongEditionPage 学唱入口', () => {
       'src',
       '/app/library-runtime/cover-large.webp',
     )
-    expect(dialog.querySelector('button')).toBeNull()
+    expect(dialog).toHaveAttribute('open')
+    expect(screen.getByRole('button', { name: '关闭封面预览' })).toBeInTheDocument()
     expect(document.body.style.overflow).toBe('hidden')
 
     fireEvent.click(image)
     expect(screen.getByRole('dialog', { name: 'First Light封面预览' })).toBeInTheDocument()
 
-    fireEvent.click(dialog.parentElement!)
+    fireEvent.click(dialog)
     expect(screen.queryByRole('dialog', { name: 'First Light封面预览' })).not.toBeInTheDocument()
     expect(document.body.style.overflow).toBe('')
     expect(trigger).toHaveFocus()
+    fireEvent.click(trigger)
+    fireEvent.click(screen.getByRole('button', { name: '关闭封面预览' }))
+    expect(trigger).toHaveFocus()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('closes the cover backdrop with Escape', async () => {

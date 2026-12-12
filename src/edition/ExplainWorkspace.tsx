@@ -150,6 +150,7 @@ export function ExplainWorkspace({
       )
     : undefined
   const topicStartRef = useRef<HTMLDivElement | null>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const pendingTopicNavigationRef = useRef<{
     anchor: ReturnType<typeof captureScrollAnchor>
     policy: TransitionPolicy
@@ -319,6 +320,11 @@ export function ExplainWorkspace({
       topicStartRef.current,
       explainRevealOffset(topicStartRef.current, 96),
     )
+    // The same heading stays mounted while the next article loads. A late
+    // response can update its text without moving focus a second time.
+    if (pendingNavigation.policy === 'reveal-content-start') {
+      titleRef.current?.focus({ preventScroll: true })
+    }
   }, [selectedTopic?.id])
 
   useLayoutEffect(() => {
@@ -384,36 +390,6 @@ export function ExplainWorkspace({
       aria-label="讲解工作台"
       data-current-topic-id={selectedTopic?.id}
     >
-      <header className="explain-workspace-heading">
-        <div>
-          <h2>歌曲讲解</h2>
-          <p className="explain-topic-count">{topics.length} 篇</p>
-        </div>
-        {topics.length > 1 ? (
-          <label className="explain-topic-select">
-            <span>选择主题</span>
-            <select
-              aria-label="选择讲解主题"
-              value={selectedTopic?.id ?? ''}
-              onChange={(event) => {
-                const nextTopicId = event.currentTarget.value
-                if (topics.some(({ id }) => id === nextTopicId)) {
-                  navigateExplainTopic(nextTopicId, 'select')
-                }
-              }}
-            >
-              {topics.map((topic) => (
-                <option key={topic.id} value={topic.id}>
-                  {topic.article?.title ?? descriptorTitle(topic.descriptor.id)}
-                  {topic.status === 'loading' ? '（加载中）' : ''}
-                  {topic.status === 'error' ? '（暂不可用）' : ''}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-      </header>
-
       {activeRelatedLookup?.status === 'loading' ? <p className="explain-related-status" role="status">正在查找引用这句歌词的讲解…</p> : null}
       {activeRelatedLookup?.status === 'not-found' ? <p className="explain-related-status" role="status">暂无引用这句歌词的讲解。</p> : null}
       {activeRelatedLookup?.status === 'unavailable' ? <p className="explain-related-status" role="status">讲解暂时无法核对；学唱和全曲仍可使用。</p> : null}
@@ -432,12 +408,39 @@ export function ExplainWorkspace({
         </nav>
 
         <div className="explain-current-topic" ref={topicStartRef}>
+          <header className="explain-workspace-heading">
+            <p className="explain-reading-position">第 {selectedTopicIndex + 1} 篇 / 共 {topics.length} 篇</p>
+            {topics.length > 1 ? (
+              <label className="explain-topic-select">
+                <span>切换主题</span>
+                <select
+                  aria-label="选择讲解主题"
+                  value={selectedTopic?.id ?? ''}
+                  onChange={(event) => {
+                    const nextTopicId = event.currentTarget.value
+                    if (topics.some(({ id }) => id === nextTopicId)) {
+                      navigateExplainTopic(nextTopicId, 'select')
+                    }
+                  }}
+                >
+                  {topics.map((topic) => (
+                    <option key={topic.id} value={topic.id}>
+                      {topic.article?.title ?? descriptorTitle(topic.descriptor.id)}
+                      {topic.status === 'loading' ? '（加载中）' : ''}
+                      {topic.status === 'error' ? '（暂不可用）' : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+          </header>
+          <h2 id="explain-reading-title" ref={titleRef} tabIndex={-1}>
+            {selectedArticle?.title ?? `第 ${selectedTopicIndex + 1} 篇讲解`}
+          </h2>
           {selectedTopic?.status === 'ready' && selectedTopic.article ? (
             <article className="explain-article" aria-labelledby="explain-reading-title">
-              <p className="explain-reading-position">第 {selectedTopicIndex + 1} 篇 / 共 {topics.length} 篇</p>
-              <h3 id="explain-reading-title">{selectedTopic.article.title}</h3>
               {chapterTargets.length > 0 ? (
-                <details className="explain-chapter-navigation">
+                <details key={selectedTopic.id} className="explain-chapter-navigation">
                   <summary>
                     <span>本篇章节</span>
                     <span className="explain-chapter-count">{chapterTargets.length} 节</span>
@@ -490,6 +493,7 @@ export function ExplainWorkspace({
                 className="text-button"
                 type="button"
                 onClick={() => {
+                  titleRef.current?.focus({ preventScroll: true })
                   const url = selectedTopic.descriptor.url
                   setRetryByUrl((current) => ({
                     ...current,
@@ -517,6 +521,10 @@ export function ExplainWorkspace({
             </button>
             <button className="control-button control-button--quiet explain-scroll-top" type="button" onClick={() => {
               dismissRelatedNavigation()
+              const navigation = topicStartRef.current?.closest('.song-edition')
+                ?.querySelector<HTMLElement>('.edition-task-nav [aria-current="page"]')
+              const target = navigation ?? titleRef.current
+              target?.focus({ preventScroll: true })
               scrollExplainToTop()
             }}>
               回到顶部

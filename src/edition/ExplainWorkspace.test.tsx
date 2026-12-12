@@ -377,6 +377,7 @@ describe('ExplainWorkspace', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '重试加载' }))
     expect(await screen.findByText('Second body.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'History' })).toHaveFocus()
     expect(loadFeature).toHaveBeenCalledTimes(3)
   })
 
@@ -457,10 +458,32 @@ describe('ExplainWorkspace', () => {
       fireEvent.click(screen.getByRole('button', { name: '回到顶部' }))
 
       expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
-      expect(screen.getByRole('heading', { name: 'Context' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Context' })).toHaveFocus()
     } finally {
       scrollTo.mockRestore()
     }
+  })
+
+  it('places focus at the start during paging and respects newer input during a slow read', async () => {
+    let finishRead: (text: string) => void = () => {}
+    const delayedArticle = new Promise<string>((resolve) => { finishRead = resolve })
+    const loadFeature = vi.fn()
+      .mockResolvedValueOnce('# Context\n\nFirst body.')
+      .mockReturnValueOnce(delayedArticle)
+    render(<ExplainWorkspace model={model} runtimeClient={runtimeClientFor(loadFeature)} />)
+    await screen.findByText('First body.')
+    const next = screen.getByRole('button', { name: '下一篇 →' })
+    next.focus()
+    fireEvent.click(next)
+    expect(screen.getByRole('heading', { name: '第 2 篇讲解' })).toHaveFocus()
+    expect(screen.getByText('正在加载这篇讲解…')).toBeInTheDocument()
+    const selector = screen.getByRole('combobox', { name: '选择讲解主题' })
+    selector.focus()
+    await act(async () => { finishRead('# History\n\nSecond body.') })
+    expect(await screen.findByText('Second body.')).toBeInTheDocument()
+    expect(selector).toHaveFocus()
+    fireEvent.click(screen.getByRole('button', { name: '← 上一篇' }))
+    expect(screen.getByRole('heading', { name: 'Context' })).toHaveFocus()
   })
 
   it('keeps directory changes anchored and reveals pager changes at a stable offset', async () => {

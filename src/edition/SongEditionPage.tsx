@@ -145,19 +145,20 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
   const [explainSourceMode, setExplainSourceMode] = useState<Exclude<SongEditionTab, 'explain'> | undefined>()
   const [coverViewerOpen, setCoverViewerOpen] = useState(false)
   const coverTriggerRef = useRef<HTMLButtonElement | null>(null)
-  const coverViewerRef = useRef<HTMLDivElement | null>(null)
+  const coverViewerRef = useRef<HTMLDialogElement | null>(null)
   const coverViewerWasOpenRef = useRef(false)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!coverViewerOpen) {
       if (coverViewerWasOpenRef.current) {
         coverViewerWasOpenRef.current = false
-        coverTriggerRef.current?.focus()
+        coverTriggerRef.current?.focus({ preventScroll: true })
       }
       return
     }
 
     coverViewerWasOpenRef.current = true
+    const dialog = coverViewerRef.current!
     const previousOverflow = document.body.style.overflow
     const closeOnEscape = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
@@ -168,9 +169,10 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
 
     document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', closeOnEscape)
-    coverViewerRef.current?.focus()
+    dialog.showModal()
 
     return () => {
+      dialog.close()
       document.body.style.overflow = previousOverflow
       window.removeEventListener('keydown', closeOnEscape)
     }
@@ -285,11 +287,15 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
         >
           <header className="practice-page-header">
             <div className="practice-page-identity">
+              <img
+                className="edition-cover-wash"
+                alt=""
+                src={runtimeClient.resolveAsset(core.edition.artwork.coverSmallUrl)}
+              />
               <a className="text-link return-link" href={homeHref}>
                 返回曲库
               </a>
               <div className="practice-page-song">
-                <p className="eyebrow">学唱</p>
                 <h1 id="song-title">{song.title}</h1>
                 <p className="practice-page-artist">{song.artist}</p>
                 {song.album || song.year !== undefined ? (
@@ -402,26 +408,32 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
             />
           )}
           {coverViewerOpen ? (
-            <div
+            <dialog
+              ref={coverViewerRef}
               className="cover-viewer-backdrop"
-              onClick={() => setCoverViewerOpen(false)}
+              aria-label={`${song.title}封面预览`}
+              onClick={(event) => {
+                if (event.target === event.currentTarget) setCoverViewerOpen(false)
+              }}
+              onCancel={(event) => {
+                event.preventDefault()
+                setCoverViewerOpen(false)
+              }}
             >
-              <div
-                ref={coverViewerRef}
-                className="cover-viewer"
-                role="dialog"
-                aria-modal="true"
-                aria-label={`${song.title}封面预览`}
-                tabIndex={-1}
-              >
+              <div className="cover-viewer">
+                <button
+                  type="button"
+                  className="cover-viewer-close"
+                  aria-label="关闭封面预览"
+                  onClick={() => setCoverViewerOpen(false)}
+                >×</button>
                 <img
                   className="cover-viewer-image"
                   src={runtimeClient.resolveAsset(core.edition.artwork.coverLargeUrl)}
                   alt={`${song.title}封面大图`}
-                  onClick={(event) => event.stopPropagation()}
                 />
               </div>
-            </div>
+            </dialog>
           ) : null}
         </main>
       </LyricDisplayPreferencesProvider>

@@ -10,7 +10,7 @@
 
 .lyric-ruby-text rt {
   color: var(--color-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-lyric);
   font-size: 0.52em;
   font-weight: 500;
   letter-spacing: 0.02em;

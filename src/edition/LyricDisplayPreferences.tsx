@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -99,13 +100,40 @@ export function LyricDisplayPreferencesControls({
   onBeforeChange?: () => void
 }) {
   const { preferences, update } = useLyricDisplayPreferences()
+  const menuRef = useRef<HTMLDetailsElement>(null)
+  const closeMenu = () => {
+    const menu = menuRef.current!
+    menu.open = false
+    menu.querySelector('summary')?.focus({ preventScroll: true })
+  }
+  useEffect(() => {
+    const menu = menuRef.current!
+    const dismissOutside = (event: Event) => {
+      if (menu.open && event.target instanceof Node && !menu.contains(event.target)) {
+        menu.open = false
+      }
+    }
+    const dismissWithEscape = (event: KeyboardEvent) => {
+      if (!menu.open || event.key !== 'Escape') return
+      event.preventDefault()
+      closeMenu()
+    }
+    document.addEventListener('pointerdown', dismissOutside, true)
+    document.addEventListener('focusin', dismissOutside)
+    document.addEventListener('keydown', dismissWithEscape)
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside, true)
+      document.removeEventListener('focusin', dismissOutside)
+      document.removeEventListener('keydown', dismissWithEscape)
+    }
+  }, [])
   const change = (patch: Partial<Omit<LyricDisplayPreferences, 'version'>>) => {
     onBeforeChange?.()
     update(patch)
   }
 
   return (
-    <details className="lyric-display-preferences">
+    <details ref={menuRef} className="lyric-display-preferences">
       <summary>歌词显示</summary>
       <div className="lyric-display-preferences-panel">
         <label>
@@ -143,6 +171,9 @@ export function LyricDisplayPreferencesControls({
             </label>
           ))}
         </fieldset>
+        <button type="button" className="lyric-display-done" onClick={closeMenu}>
+          完成
+        </button>
       </div>
     </details>
   )
