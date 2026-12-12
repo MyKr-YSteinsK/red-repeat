@@ -1,0 +1,110 @@
+{
+  "edge": "158.0.4370.61",
+  "order": "AB / BA",
+  "ms": {
+    "3593efa67f30": [
+      {
+        "search": 1613,
+        "coldLyric": 1251,
+        "coldCover": 1297,
+        "warmLyric": 184,
+        "warmCover": 184
+      },
+      {
+        "search": 2009,
+        "coldLyric": 1366,
+        "coldCover": 1407,
+        "warmLyric": 169,
+        "warmCover": 169
+      },
+      {
+        "search": 1742,
+        "coldLyric": 1627,
+        "coldCover": 1663,
+        "warmLyric": 195,
+        "warmCover": 195
+      },
+      {
+        "search": 1429,
+        "coldLyric": 1113,
+        "coldCover": 1147,
+        "warmLyric": 148,
+        "warmCover": 148
+      },
+      {
+        "search": 1648,
+        "coldLyric": 1832,
+        "coldCover": 1875,
+        "warmLyric": 241,
+        "warmCover": 241
+      },
+      {
+        "search": 1572,
+        "coldLyric": 1243,
+        "coldCover": 1284,
+        "warmLyric": 162,
+        "warmCover": 162
+      }
+    ],
+    "14d646c96566": [
+      {
+        "search": 1396,
+        "coldLyric": 1502,
+        "coldCover": 1502,
+        "warmLyric": 181,
+        "warmCover": 181
+      },
+      {
+        "search": 923,
+        "coldLyric": 1384,
+        "coldCover": 1384,
+        "warmLyric": 162,
+        "warmCover": 162
+      },
+      {
+        "search": 935,
+        "coldLyric": 1305,
+        "coldCover": 1305,
+        "warmLyric": 114,
+        "warmCover": 114
+      },
+      {
+        "search": 1424,
+        "coldLyric": 1251,
+        "coldCover": 1251,
+        "warmLyric": 122,
+        "warmCover": 122
+      },
+      {
+        "search": 860,
+        "coldLyric": 1284,
+        "coldCover": 1284,
+        "warmLyric": 128,
+        "warmCover": 128
+      },
+      {
+        "search": 1377,
+        "coldLyric": 1532,
+        "coldCover": 1532,
+        "warmLyric": 163,
+        "warmCover": 163
+      }
+    ]
+  },
+  "medianMs": {
+    "3593efa67f30": {
+      "search": 1630.5,
+      "coldLyric": 1308.5,
+      "coldCover": 1352.0,
+      "warmLyric": 176.5,
+      "warmCover": 176.5
+    },
+    "14d646c96566": {
+      "search": 1156.0,
+      "coldLyric": 1344.5,
+      "coldCover": 1344.5,
+      "warmLyric": 145.0,
+      "warmCover": 145.0
+    }
+  }
+}

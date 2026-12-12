@@ -1,0 +1,70 @@
+{
+  "build": {
+    "edge": "158.0.4370.61",
+    "version": "1.33.0",
+    "commit": "14d646c96566",
+    "builtAt": "2026-12-12T08:19:41.764Z"
+  },
+  "snapshot": {
+    "name": "night-dancer-imase",
+    "schema": 2,
+    "resources": 15,
+    "found": 15,
+    "editionMatches": true,
+    "audioBytes": 5166687,
+    "audioMatches": true,
+    "topic": "02-语感蓝调音与副歌钩子",
+    "times": [
+      1.05,
+      4.71,
+      74.61
+    ]
+  },
+  "offline": {
+    "online": false,
+    "worker": "http://127.0.0.1:4299/red-repeat/sw.js",
+    "scope": "http://127.0.0.1:4299/red-repeat/",
+    "entries": 6
+  },
+  "practice": {
+    "target": 1.05,
+    "start": 1.05,
+    "seconds": 1.307274,
+    "count": 1,
+    "src": "http",
+    "online": false,
+    "overflow": 0
+  },
+  "full": {
+    "target": 4.71,
+    "start": 4.728379,
+    "seconds": 5.000419,
+    "count": 1,
+    "src": "http",
+    "online": false,
+    "overflow": 0
+  },
+  "explain": {
+    "target": 74.61,
+    "start": 74.629562,
+    "seconds": 74.891981,
+    "count": 1,
+    "src": "http",
+    "online": false,
+    "overflow": 0
+  },
+  "return": {
+    "query": "NIGHT DANCER",
+    "offlineOnly": true,
+    "deltaY": 0.0,
+    "paused": true,
+    "errors": []
+  },
+  "offlineMedia": [
+    {
+      "status": 206,
+      "worker": true,
+      "contentRange": "bytes 0-5166686/5166687"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "3593efa67f30": {
+    "cold": {
+      "LayoutCount": 9,
+      "RecalcStyleCount": 17,
+      "LayoutDuration": 961,
+      "RecalcStyleDuration": 115,
+      "ScriptDuration": 205,
+      "TaskDuration": 1968,
+      "tasks": [
+        [
+          209,
+          53
+        ],
+        [
+          345,
+          53
+        ],
+        [
+          468,
+          1068
+        ],
+        [
+          1624,
+          101
+        ]
+      ],
+      "resources": [
+        [
+          "favicon.svg",
+          116,
+          39,
+          300
+        ],
+        [
+          "edition.3732e4",
+          147,
+          50,
+          2079
+        ],
+        [
+          "lyrics.0778e4a",
+          276,
+          45,
+          4450
+        ],
+        [
+          "timeline.b8101",
+          279,
+          40,
+          1377
+        ],
+        [
+          "practice.a5fe2",
+          282,
+          38,
+          840
+        ],
+        [
+          "cover-small.57",
+          1536,
+          44,
+          21740
+        ]
+      ]
+    },
+    "warm": {
+      "LayoutCount": 7,
+      "RecalcStyleCount": 12,
+      "LayoutDuration": 58,
+      "RecalcStyleDuration": 50,
+      "ScriptDuration": 81,
+      "TaskDuration": 463,
+      "tasks": [
+        [
+          123,
+          72
+        ]
+      ],
+      "resources": [
+        [
+          "favicon.svg",
+          83,
+          33,
+          300
+        ]
+      ]
+    }
+  },
+  "14d646c96566": {
+    "cold": {
+      "LayoutCount": 9,
+      "RecalcStyleCount": 22,
+      "LayoutDuration": 1248,
+      "RecalcStyleDuration": 118,
+      "ScriptDuration": 267,
+      "TaskDuration": 2349,
+      "tasks": [
+        [
+          548,
+          793
+        ]
+      ],
+      "resources": [
+        [
+          "favicon.svg",
+          243,
+          38,
+          300
+        ],
+        [
+          "edition.3732e4",
+          276,
+          51,
+          2079
+        ],
+        [
+          "lyrics.0778e4a",
+          386,
+          51,
+          4450
+        ],
+        [
+          "timeline.b8101",
+          389,
+          47,
+          1377
+        ],
+        [
+          "practice.a5fe2",
+          392,
+          45,
+          840
+        ]
+      ]
+    },
+    "warm": {
+      "LayoutCount": 7,
+      "RecalcStyleCount": 13,
+      "LayoutDuration": 24,
+      "RecalcStyleDuration": 32,
+      "ScriptDuration": 47,
+      "TaskDuration": 309,
+      "tasks": [
+        [
+          50,
+          69
+        ]
+      ],
+      "resources": [
+        [
+          "favicon.svg",
+          29,
+          40,
+          300
+        ]
+      ]
+    }
+  }
+}
