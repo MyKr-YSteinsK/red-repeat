@@ -35,7 +35,9 @@ npm run dev
 ## iPhone 体验验收
 
 以 iPhone 14 Pro 为设计目标。常规开发用隔离浏览器和代理视口验收，按影响验证焦点、滚动、触控、动效和减少动态效果。以下真机记录供有对应设备证据时使用。
-[曲库和学唱代表操作](../plan95/README.md) · [全曲和讲解代表操作](../plan96/README.md) · [设置和播放切口代表操作](../plan97/README.md) · [跨页与性能测量](../plan98/README.md)
+[六页视觉对照与连续操作回归](../plan103/README.md) · [曲库和学唱代表操作](../plan95/README.md) · [全曲和讲解代表操作](../plan96/README.md) · [设置和播放切口代表操作](../plan97/README.md) · [跨页与性能测量](../plan98/README.md)
+
+检查搜索、选句或导航变化时，在干净浏览器上下文运行 `scripts/qa/check-continuity.py`。它先核对构建 SHA，然后用 Edge 和 WebKit 读取实际控件位置、焦点和模式切换帧。按上方对照页参数运行。首段取第一个正文段落，另记章节标题。选句比较同一歌词的文档坐标，横屏用实际命中点检查播放器与导航。离线流程另开允许 Service Worker 的上下文。
 
 每次记录实际使用入口、iOS 版本与构建号、视口、显示／文字大小、减少动态效果设置与应用 build。
 检查曲库搜索时的键盘、学唱选句与底部控件、长歌词及 Ruby、讲解滚动和返回。覆盖工具栏伸缩、
@@ -75,6 +77,7 @@ npm run dev
   Node 24 的 SQLite 写锁由操作系统在进程结束时释放。相同输出竞争时等待当前任务结束后重试。
   旧 Runtime 保留至完整 staging 通过引用、文件集合和内容校验。两次 rename 之间最终路径可能短时缺失；
   Windows 占用时释放文件句柄，重跑原命令会先恢复上一份备份，再验证输入。请保留事务目录直到恢复完成。
+  若 `public/library-runtime` 重命名为 `previous` 报 EPERM，先核对本轮启动的 Vite 开发服务。Plan-103 在停止本项目开发服务、保留独立 dist 预览后重新编译成功。不要批量终止 Node 进程。
   遇到旧式 `public/library-runtime.tmp-*`，先确认归属并移出 public，再重建；
   `pwa:inspect` 在交付目录重新校验 Runtime。不同输出可以位于不同盘，单个事务的 staging、备份与目标需同文件系统。
 - 若 Pages 上传成功但 `deploy-pages` 报找不到本次名称，先核对 run、尝试编号、上传名称与 ID、实际 `main` SHA、部署状态及线上 `version.json`。1.32.0 的前两次尝试在 REST 已列出正确产物时失败，第三次在同一 SHA 成功。[1.32.0 生产记录](https://github.com/MyKr-YSteinsK/red-repeat/actions/runs/45529735640/attempts/3)

@@ -2,11 +2,25 @@
 
 ## 当前工作
 
-2026-12-12 起由 Codex 全程负责连续体验升级。按[全站复审与路线](升级审查与路线.md)和[工程约定](GOVERNANCE.md)依次发布 Issue、开发、自动验收、自审与回填。工作分支为 `codex/experience-continuity`。[Plan-99](https://github.com/MyKr-YSteinsK/red-repeat/issues/13)
+2026-12-12 起由 Codex 全程负责连续体验升级。按[全站复审与路线](升级审查与路线.md)和[工程约定](GOVERNANCE.md)依次发布 Issue、开发、自动验收、自审与回填。工作分支为 `codex/experience-continuity`。生产版本仍为 1.32.1。
+
+### 1.33.0 候选
+
+| 开发记录 | 对应提交 | 交付内容 |
+| --- | --- | --- |
+| [Plan-99](https://github.com/MyKr-YSteinsK/red-repeat/issues/13) | `649f208` | 全站复审、设计资料与连续开发规则 |
+| [Plan-100](https://github.com/MyKr-YSteinsK/red-repeat/issues/14) | `9ee89b6` | 曲库封套、搜索位置、下载状态与慢请求取消 |
+| [Plan-101](https://github.com/MyKr-YSteinsK/red-repeat/issues/15) | `5b3df40` | 三模式阅读、当前句、跨页操作、封面与焦点 |
+| [Plan-102](https://github.com/MyKr-YSteinsK/red-repeat/issues/16) | `90bfd8e` | 更新日志、备份提示、微调与导出 |
+| [Plan-103](https://github.com/MyKr-YSteinsK/red-repeat/issues/17) | `a1e9db4`、`a74d861` | 排版、横屏、动效、封面占位与返回歌词的可见性 |
+
+主要交互改变按 MINOR 合批。首份元数据 `1867889` 在验证时暴露了封面跳位与短屏返回遮挡，集成修复后的版本账本 `3593efa` 指向产品提交 `a74d861`。不为文档、测试或版本同步另外增加用户版本。实际 PR、最终分支 SHA 和检查结果以 [Plan-103 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/17) 为准，未执行生产发布。
+
+[六页前后图、操作录像与复跑说明](../plan103/README.md)包含触控代理、横屏、键盘、离线重载和减少动态效果验证。常规开发不设人工验收阶段。接续工作先读在途 Issue 和最新回执，优先处理冷启动与长等待时的阅读连续性。
 
 ## 生产基线
 
-**1.32.1 已正式发布，本阶段整体升级结束。** 2026-11-25，PR #12 将已审阅的 `ed306a18f137` 合入 `main@ebcc348fa5f9`。首次上线回读为 `1.32.1 / ebcc348fa5f9`。线上产品、远端 `v1.32.1` 和版本账本均指向 `7c5521c`，79 条版本及 tag 校验通过。文档同步后生产构建为 `74dd7c5df104`。[Release](https://github.com/MyKr-YSteinsK/red-repeat/releases/tag/v1.32.1) · [Plan-98](https://github.com/MyKr-YSteinsK/red-repeat/issues/11)
+**1.32.1 已正式发布。** 2026-11-25，PR #12 将已审阅的 `ed306a18f137` 合入 `main@ebcc348fa5f9`。首次上线回读为 `1.32.1 / ebcc348fa5f9`。线上产品、远端 `v1.32.1` 和版本账本均指向 `7c5521c`，79 条版本及 tag 校验通过。文档同步后生产构建为 `74dd7c5df104`。[Release](https://github.com/MyKr-YSteinsK/red-repeat/releases/tag/v1.32.1) · [Plan-98](https://github.com/MyKr-YSteinsK/red-repeat/issues/11)
 
 三阶段生产流程首次执行即通过。质量检查通过 54 个文件、475 项测试和双路径 PWA 检查。上传和部署日志均记录产物 `github-pages-1`（ID `14992057039`），部署请求使用相同 ID，Pages 环境部署 `8048530100` 成功。此前 1.32.0 设置和逐句微调的发布与重试记录保存在 Plan-97。[1.32.1 生产 CI](https://github.com/MyKr-YSteinsK/red-repeat/actions/runs/45547549884) · [1.32.0 发布回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/9#issuecomment-7150439143)
 
