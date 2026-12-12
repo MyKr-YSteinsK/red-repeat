@@ -36,14 +36,6 @@ const cachedSongEditionsByClient = new WeakMap<
   Map<string, RuntimeSongEditionCore>
 >()
 
-// This is a navigation hint, never an identity decision or a renderable core.
-// A warm entry still resolves the active downloaded manifest asynchronously.
-export function hasWarmSongEditionCore(client: RuntimeClient, songId: string): boolean {
-  return [...(cachedSongEditionsByClient.get(client)?.values() ?? [])].some(
-    (core) => core.catalogEdition.songId === songId,
-  )
-}
-
 export async function loadRuntimeSongEditionCore(
   client: RuntimeClient,
   catalogEdition: CatalogEdition,

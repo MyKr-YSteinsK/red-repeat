@@ -9,6 +9,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import type { RuntimeEdition } from './library/runtime-schema'
 import {
   createRuntimeClient,
   type RuntimeClient,
@@ -113,7 +114,7 @@ const boundaryCatalog = {
   ],
 }
 
-const runtimeEditionForApp = {
+const runtimeEditionForApp: RuntimeEdition = {
   contractVersion: 3,
   contentHash: 'c'.repeat(64),
   song: {
@@ -304,12 +305,33 @@ describe('App Library consumer', () => {
 
     render(<App runtimeClient={client} />)
 
-    expect(screen.getByRole('status')).toHaveTextContent('正在加载…')
+    expect(screen.getByRole('status')).toHaveTextContent('正在读取歌曲…')
     await waitFor(() => expect(fetchImpl).toHaveBeenCalledOnce())
     resolveResponse?.(jsonResponse(emptyCatalog))
     expect(
       await screen.findByRole('heading', { name: '还没有歌曲' }),
     ).toBeInTheDocument()
+  })
+
+  it('keeps the first keystrokes and focus while the catalog arrives', async () => {
+    const client = warmClientForApp()
+    const catalog = await client.loadCatalog()
+    let complete!: () => void
+    vi.mocked(client.loadCatalog).mockImplementationOnce(() => new Promise(resolve => {
+      complete = () => resolve(catalog)
+    }))
+    render(<App runtimeClient={client} />)
+    const search = screen.getByRole('searchbox')
+    search.focus()
+    fireEvent.change(search, { target: { value: 'second' } })
+    expect(screen.getByRole('status')).toHaveTextContent('正在读取歌曲…')
+    expect(screen.queryByText('没有找到歌曲')).not.toBeInTheDocument()
+    await act(async () => complete())
+    expect(screen.getByRole('searchbox')).toBe(search)
+    expect(search).toHaveFocus()
+    expect(search).toHaveValue('second')
+    expect(screen.getByRole('link', { name: '打开 Second Signal' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: '打开 First Light' })).not.toBeInTheDocument()
   })
 
   it('shows a recoverable error and retries the catalog', async () => {
@@ -322,7 +344,7 @@ describe('App Library consumer', () => {
     render(<App runtimeClient={client} />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Runtime network while reading /library-runtime/catalog.json.',
+      '暂时读不到曲库，请检查网络后重试。',
     )
     fireEvent.click(screen.getByRole('button', { name: '重试' }))
 
@@ -346,7 +368,7 @@ describe('App Library consumer', () => {
     expect(
       await screen.findByRole('alert', { name: '歌曲错误' }),
     ).toHaveTextContent(
-      'Runtime network while reading /library-runtime/catalog.json.',
+      '暂时读不到曲库，请检查网络后重试。',
     )
     expect(
       screen.queryByRole('heading', { name: '正在打开歌曲…' }),
@@ -354,8 +376,9 @@ describe('App Library consumer', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '重试' }))
 
+    await screen.findByRole('main', { name: 'First Light' })
     expect(
-      await screen.findByRole('heading', { name: 'First Light' }),
+      screen.getByRole('heading', { name: 'First Light' }),
     ).toBeInTheDocument()
   })
 
@@ -483,7 +506,7 @@ describe('App Library consumer', () => {
       'href',
       '/#settings',
     )
-    expect(await screen.findByRole('heading', { name: '曲库' })).toBeInTheDocument()
+    await screen.findByRole('heading', { name: '全部歌曲' })
     expect(screen.getAllByRole('heading', { name: '曲库' })).toHaveLength(1)
     expect(screen.getByRole('heading', { name: '全部歌曲' })).toBeInTheDocument()
     expect(
@@ -828,6 +851,45 @@ describe('App Library consumer', () => {
     })
   })
 
+  it.each(['cancel', 'search', 'filter', 'another song'])(
+    'ignores the first cold result after %s, even if the loader ignores abort',
+    async action => {
+      const client = warmClientForApp()
+      let complete!: () => void
+      vi.mocked(client.loadEdition).mockImplementationOnce(() => new Promise(resolve => {
+        complete = () => resolve(runtimeEditionForApp)
+      }))
+      render(<App runtimeClient={client} />)
+      const origin = await screen.findByRole('link', { name: '打开 First Light' })
+      fireEvent.click(origin)
+      await waitFor(() => expect(client.loadEdition).toHaveBeenCalledOnce())
+      const signal = vi.mocked(client.loadEdition).mock.calls[0][1]?.signal
+      expect(screen.getByText('正在打开《First Light》…')).toHaveAttribute('role', 'status')
+
+      const search = screen.getByRole('searchbox')
+      if (action === 'search') fireEvent.change(search, { target: { value: 'second' } })
+      if (action === 'filter') fireEvent.click(screen.getByRole('checkbox', { name: '仅显示离线可用' }))
+      if (action === 'cancel') fireEvent.click(screen.getByRole('button', { name: '取消打开' }))
+      if (action === 'another song') {
+        fireEvent.click(screen.getByRole('link', { name: '打开 Second Signal' }))
+        await screen.findByRole('heading', { name: 'Second Signal' })
+      }
+      expect(signal?.aborted).toBe(true)
+      await act(async () => complete())
+      expect(screen.queryByRole('heading', { name: 'First Light' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: '取消打开' })).not.toBeInTheDocument()
+      if (action === 'another song') {
+        expect(screen.getByRole('heading', { name: 'Second Signal' })).toBeInTheDocument()
+      } else {
+        expect(window.location.hash).toBe('#library')
+        expect(screen.getByRole('searchbox')).toBe(search)
+        if (action === 'cancel') expect(origin).toHaveFocus()
+        if (action === 'search') expect(search).toHaveValue('second')
+        if (action === 'filter') expect(screen.getByRole('checkbox', { name: '仅显示离线可用' })).toBeChecked()
+      }
+    },
+  )
+
   async function returnToWarmCatalog() {
     const client = warmClientForApp()
     render(<App runtimeClient={client} />)
@@ -932,8 +994,8 @@ describe('App Library consumer', () => {
 
     render(<App runtimeClient={createRuntimeClient({ fetchImpl })} />)
 
-    expect(await screen.findByRole('heading', { name: '曲库' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '打开 First Light' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: '打开 First Light' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '曲库' })).toBeInTheDocument()
     const resume = screen.getByRole('region', { name: '继续上次学习' })
     expect(resume).toHaveTextContent('上次学唱')
     expect(resume).not.toHaveTextContent('o002')
@@ -1245,6 +1307,8 @@ describe('App Library consumer', () => {
       const timeOrigin = window.performance.timeOrigin
       fireEvent.click(editionLink)
       expect(await screen.findByRole('heading', { name: 'First Light' })).toBeInTheDocument()
+      expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: 'auto', top: 0 })
+      scrollTo.mockClear()
       fireEvent.click(
         within(screen.getByRole('main')).getByRole('link', { name: '返回曲库' }),
       )

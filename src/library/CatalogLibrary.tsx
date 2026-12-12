@@ -30,6 +30,7 @@ export interface CatalogViewportState {
 
 export function CatalogLibrary({
   catalog,
+  failure,
   runtimeClient,
   downloadTasks,
   query,
@@ -38,7 +39,8 @@ export function CatalogLibrary({
   onOfflineOnlyChange,
   viewportRef,
 }: {
-  catalog: Catalog
+  catalog?: Catalog
+  failure?: { message: string; onRetry: () => void }
   runtimeClient: RuntimeClient
   downloadTasks: SongDownloadTaskManager
   query: string
@@ -167,7 +169,7 @@ export function CatalogLibrary({
   useEffect(() => {
     let active = true
 
-    if (typeof caches === 'undefined') {
+    if (!catalog || typeof caches === 'undefined') {
       return () => {
         active = false
       }
@@ -304,6 +306,60 @@ export function CatalogLibrary({
     }
   }
 
+  // The search field stays mounted through the first catalog read and retries.
+  const heading = (
+    <header className="library-heading">
+      <div className="collection-jacket">
+        <div>
+          <h1 id="library-title">曲库</h1>
+          {catalog
+            ? <p>{catalog.editions.length} 首歌曲</p>
+            : failure
+              ? <p>歌曲列表未载入</p>
+              : <p role="status">正在读取歌曲…</p>}
+        </div>
+        <div className="collection-sleeves" aria-hidden="true">
+          {catalog?.editions.slice(0, 3).map((edition) => (
+            <img key={edition.songId} alt="" src={runtimeClient.resolveAsset(edition.coverUrl)} />
+          ))}
+        </div>
+      </div>
+      <form className="library-search" role="search" onSubmit={(event) => {
+        event.preventDefault()
+        searchRef.current?.blur()
+      }}>
+        <span className="search-lens" aria-hidden="true" />
+        <input
+          ref={searchRef}
+          aria-label="搜索歌曲、歌手、专辑或罗马字"
+          type="search"
+          enterKeyHint="search"
+          value={query}
+          placeholder="歌名、歌手、专辑或罗马字"
+          onChange={(event) => changeQuery(event.currentTarget.value)}
+        />
+        {query && <button type="button" aria-label="清除搜索" onClick={() => {
+          changeQuery('')
+          searchRef.current?.focus()
+        }}>×</button>}
+      </form>
+    </header>
+  )
+
+  if (!catalog) {
+    return (
+      <main className="library library-populated" aria-labelledby="library-title">
+        {heading}
+        {failure && (
+          <div className="entry-recovery">
+            <p role="alert" aria-label="曲库错误">{failure.message}</p>
+            <button type="button" onClick={failure.onRetry}>重试</button>
+          </div>
+        )}
+      </main>
+    )
+  }
+
   const filteredEditions = catalog.editions.flatMap((catalogEdition) => {
     const task = taskBySongId[catalogEdition.songId]
     const taskResult = task?.kind === 'download' && task.status !== 'running'
@@ -353,38 +409,7 @@ export function CatalogLibrary({
 
   return (
     <main className="library library-populated" aria-labelledby="library-title">
-      <header className="library-heading">
-        <div className="collection-jacket">
-          <div>
-            <h1 id="library-title">曲库</h1>
-            <p>{catalog.editions.length} 首歌曲</p>
-          </div>
-          <div className="collection-sleeves" aria-hidden="true">
-            {catalog.editions.slice(0, 3).map((edition) => (
-              <img key={edition.songId} alt="" src={runtimeClient.resolveAsset(edition.coverUrl)} />
-            ))}
-          </div>
-        </div>
-        <form className="library-search" role="search" onSubmit={(event) => {
-          event.preventDefault()
-          searchRef.current?.blur()
-        }}>
-          <span className="search-lens" aria-hidden="true" />
-          <input
-            ref={searchRef}
-            aria-label="搜索歌曲、歌手、专辑或罗马字"
-            type="search"
-            enterKeyHint="search"
-            value={query}
-            placeholder="搜歌名、歌手、专辑或罗马字"
-            onChange={(event) => changeQuery(event.currentTarget.value)}
-          />
-          {query && <button type="button" aria-label="清除搜索" onClick={() => {
-            changeQuery('')
-            searchRef.current?.focus()
-          }}>×</button>}
-        </form>
-      </header>
+      {heading}
 
       <CatalogSection
         title={query.trim() ? '搜索结果' : offlineOnly ? '离线可用歌曲' : '全部歌曲'}

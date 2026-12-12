@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { getAudioEngine } from '../audio/audio-engine'
 import type { RuntimeSongEditionCore } from '../runtime/song-edition-loader'
+import { SongEntryStatus } from './SongEntryStatus'
 import { SongPlaybackSession } from './song-playback-session'
 import { SongPlaybackContext } from './song-playback-context'
 import { LyricDisplayPreferencesProvider } from './LyricDisplayPreferences'
@@ -73,38 +74,31 @@ export function SongEditionPage({
   const [retryKey, setRetryKey] = useState(0)
   const state = useSongEditionCore(runtimeClient, catalogEdition, retryKey, preparedLoad)
 
-  if (state.status === 'loading') {
-    return <SongEditionStatus homeHref={homeHref} />
-  }
+  const entry = state.status === 'ready'
+    ? resolveEntryContext(state.core, continueLastRequested, practiceQueueItemId)
+    : undefined
 
-  if (state.status === 'error') {
+  useLayoutEffect(() => {
+    // A direct swap from a long catalog can carry its scroll offset into the
+    // new page. A full-song resume already positions its own selected row.
+    if (preparedLoad && !entry?.fullSongOccurrenceId && window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: 'auto' })
+    }
+  }, [preparedLoad, entry?.fullSongOccurrenceId])
+
+  if (state.status !== 'ready' || !entry) {
     return (
-        <main
-          className="song-edition song-edition-status"
-          aria-labelledby="song-title"
-          role="alert"
-        >
-          <p className="eyebrow">歌曲 / 错误</p>
-          <h1 id="song-title">歌曲暂时无法打开</h1>
-          <p className="song-status-copy">无法读取这首歌的内容，请重试。</p>
-          <p className="song-status-detail">{describeEditionError(state.error)}</p>
-          <div className="song-status-actions">
-            <button
-              className="text-button"
-              type="button"
-              onClick={() => setRetryKey((value) => value + 1)}
-            >
-              重试
-            </button>
-            <a className="text-link return-link" href={homeHref}>
-              返回曲库
-            </a>
-          </div>
-        </main>
+      <SongEntryStatus
+        homeHref={homeHref}
+        edition={catalogEdition}
+        cover={runtimeClient.resolveAsset(catalogEdition.coverUrl)}
+        failure={state.status === 'error' ? {
+          message: describeEditionError(state.error),
+          onRetry: () => setRetryKey(value => value + 1),
+        } : undefined}
+      />
     )
   }
-
-  const entry = resolveEntryContext(state.core, continueLastRequested, practiceQueueItemId)
 
   return (
     <ReadySongEdition
@@ -283,6 +277,9 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
   }, [tab])
   const song = core.edition.song
   const album = song.album === song.title ? undefined : song.album
+  // Use the verified snapshot's thumbnail for both the small sleeve and its
+  // blurred backdrop. The viewer still gets the larger edition artwork.
+  const thumbnail = runtimeClient.resolveAsset(core.catalogEdition.coverUrl)
   return (
     <SongPlaybackContext.Provider value={context}>
       <LyricDisplayPreferencesProvider>
@@ -297,7 +294,7 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
               <img
                 className="edition-cover-wash"
                 alt=""
-                src={runtimeClient.resolveAsset(core.edition.artwork.coverSmallUrl)}
+                src={thumbnail}
               />
               <a className="text-link return-link" href={homeHref}>
                 返回曲库
@@ -321,7 +318,7 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
               >
                 <img
                   className="practice-page-cover"
-                  src={runtimeClient.resolveAsset(core.edition.artwork.coverSmallUrl)}
+                  src={thumbnail}
                   alt=""
                 />
               </button>
@@ -425,7 +422,7 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
               }}
             >
               <div className="cover-viewer">
-                <img className="cover-viewer-placeholder" alt="" src={runtimeClient.resolveAsset(core.edition.artwork.coverSmallUrl)} />
+                <img className="cover-viewer-placeholder" alt="" src={thumbnail} />
                 <button
                   type="button"
                   className="cover-viewer-close"
@@ -447,23 +444,6 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
   )
 }
 
-function SongEditionStatus({
-  homeHref,
-}: {
-  homeHref: string
-}) {
-  return (
-    <main className="song-edition song-edition-status" aria-labelledby="song-title">
-      <p className="eyebrow">歌曲 / 打开中</p>
-      <h1 id="song-title">正在打开歌曲…</h1>
-      <p className="song-status-copy">正在读取歌曲内容。</p>
-      <a className="text-link return-link" href={homeHref}>
-        返回曲库
-      </a>
-    </main>
-  )
-}
-
 function findReadingRow(page: HTMLElement | null, occurrenceId: string): HTMLElement | undefined {
   return Array.from(page?.querySelectorAll<HTMLElement>('[data-reading-anchor-id]') ?? [])
     .find((row) => row.dataset.readingAnchorId === occurrenceId)
@@ -478,11 +458,11 @@ function describeEditionError(error: unknown): string {
       return '这首歌的本地下载不完整，请联网后重新下载。'
     }
     if (error.kind === 'json-parse' || error.kind === 'schema') {
-      return '歌曲 Runtime 数据格式无效，请联网重试或重新下载。'
+      return '歌曲内容无法识别，请联网重试或重新下载。'
     }
-    return `Runtime ${error.kind} while reading ${error.logicalPath}.`
+    return '暂时读不到这首歌，请检查网络后重试。'
   }
-  return 'The edition resources returned an unexpected error.'
+  return '无法读取这首歌的内容，请重试。'
 }
 
 function playbackIdentity(edition: RuntimeSongEditionCore['edition']): string {

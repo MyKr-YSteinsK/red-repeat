@@ -391,35 +391,30 @@
   padding: clamp(2.5rem, 7vh, 6rem) 0 clamp(4rem, 10vh, 8rem);
 }
 
-.song-edition-status {
-  max-width: 48rem;
+.entry-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1rem 0;
+  gap: .75rem;
 }
 
-.song-edition-status h1 {
-  max-width: 42rem;
-  margin: 1rem 0 0;
-  color: var(--color-ink);
-  font-family: var(--font-display);
-  font-size: clamp(3.2rem, 8vw, 7rem);
-  font-weight: 400;
-  letter-spacing: -0.08em;
-  line-height: 0.88;
-}
-
-.song-status-copy {
-  max-width: 30rem;
-  margin: 1.5rem 0 0;
+.entry-recovery p {
+  margin: 0;
   color: var(--color-muted);
-  line-height: 1.5;
+  font: 500 .95rem/1.6 var(--font-sans);
 }
 
-.song-status-detail {
-  max-width: 42rem;
-  margin: 0.7rem 0 0;
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  line-height: 1.5;
+.entry-recovery button {
+  min-height: var(--touch-target);
+  padding: .5rem 1.35rem;
+  border: 0;
+  border-radius: var(--radius-control-sm);
+  background: var(--color-ink);
+  color: white;
+  cursor: pointer;
+  font: 650 .92rem var(--font-sans);
 }
 
 .song-status-actions {
