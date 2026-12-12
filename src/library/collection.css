@@ -187,7 +187,7 @@
   color: white;
   border-radius: 1.25rem;
   box-shadow: 0 .4rem 1.5rem #16141b25;
-  font: 550 .9rem/1.4 var(--font-sans);
+  font: 500 .9rem/1.4 var(--font-sans);
   overflow-wrap: anywhere;
   pointer-events: none;
 }

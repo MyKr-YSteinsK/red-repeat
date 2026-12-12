@@ -1194,7 +1194,7 @@
   background: #ebebed;
   cursor: pointer;
   list-style: none;
-  font: 600 .84rem/1.4 var(--font-sans);
+  font: 650 .84rem/1.4 var(--font-sans);
   white-space: nowrap;
 }
 
@@ -1379,7 +1379,20 @@
 .practice-readings span, .full-song-reading span {
   margin-inline-end: .5em;
   color: var(--color-muted);
-  font-weight: 600;
+  font-weight: 650;
+}
+
+/* Align wrapped Kana and Romaji with their first syllable. */
+:is(.practice-readings, .full-song-reading) p:not(:only-child) {
+  display: grid;
+  grid-template-columns: 3.9em minmax(0, 1fr);
+  width: 100%;
+  text-wrap: pretty;
+}
+
+:is(.practice-readings, .full-song-reading) p:not(:only-child) > span {
+  color: var(--color-accent-ink);
+  letter-spacing: .01em;
 }
 
 /* One reading needs no repeated label visually. Keep its name for screen readers. */

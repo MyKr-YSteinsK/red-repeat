@@ -260,10 +260,6 @@ export function PracticeWorkspace({
       const dockRect = dock.getBoundingClientRect()
       const bottomOffset = Math.max(0, viewportHeight - dockRect.bottom)
       const occlusion = Math.max(0, dockRect.height + bottomOffset)
-      workspace.style.setProperty(
-        '--practice-dock-occlusion',
-        `${Math.ceil(occlusion)}px`,
-      )
 
       const scrollRoot = document.scrollingElement ?? document.documentElement
       const finalRow = workspace.querySelector<HTMLElement>(
@@ -291,6 +287,8 @@ export function PracticeWorkspace({
               breathingRoom,
           )
         : breathingRoom
+      // Finish all geometry reads before invalidating inherited styles.
+      workspace.style.setProperty('--practice-dock-occlusion', `${Math.ceil(occlusion)}px`)
       workspace.style.setProperty(
         '--practice-dock-reachability-reserve',
         `${Math.ceil(reachabilityReserve)}px`,

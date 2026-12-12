@@ -1,11 +1,18 @@
 .lyric-ruby-text {
   white-space: pre-wrap;
+  line-break: strict;
 }
 
 .lyric-ruby-text ruby {
   ruby-align: center;
   ruby-position: over;
   white-space: nowrap;
+}
+
+/* Distribute short readings over longer bases when the column has room.
+   Centering avoids another line break on narrow WebKit viewports. */
+@media (min-width: 375px) {
+  .lyric-ruby-text ruby { ruby-align: space-around; }
 }
 
 .lyric-ruby-text rt {

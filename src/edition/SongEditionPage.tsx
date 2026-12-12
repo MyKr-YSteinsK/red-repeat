@@ -81,10 +81,10 @@ export function SongEditionPage({
   useLayoutEffect(() => {
     // A direct swap from a long catalog can carry its scroll offset into the
     // new page. A full-song resume already positions its own selected row.
-    if (preparedLoad && !entry?.fullSongOccurrenceId && window.scrollY > 0) {
-      window.scrollTo({ top: 0, behavior: 'auto' })
-    }
-  }, [preparedLoad, entry?.fullSongOccurrenceId])
+    if (entry?.fullSongOccurrenceId || (!preparedLoad && (state.status !== 'ready' || window.scrollY > 0))) return
+    const top = continueLastRequested || practiceQueueItemId ? 0 : catalogEntryTop()
+    if (Math.abs(window.scrollY - top) > .5) window.scrollTo({ top, behavior: 'auto' })
+  }, [preparedLoad, state.status, entry?.fullSongOccurrenceId, continueLastRequested, practiceQueueItemId])
 
   if (state.status !== 'ready' || !entry) {
     return (
@@ -297,7 +297,7 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
                 src={thumbnail}
               />
               <a className="text-link return-link" href={homeHref}>
-                返回曲库
+                <span>返回曲库</span>
               </a>
               <div className="practice-page-song">
                 <h1 id="song-title">{song.title}</h1>
@@ -442,6 +442,21 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
       </LyricDisplayPreferencesProvider>
     </SongPlaybackContext.Provider>
   )
+}
+
+// On a short screen the global wordmark can take the space needed for the
+// first line. Align the song header once before paint, keeping Back visible.
+function catalogEntryTop(): number {
+  const line = document.querySelector('.practice-original')?.getBoundingClientRect()
+  const dock = document.querySelector('.practice-dock')?.getBoundingClientRect()
+  if (!line || !dock || !line.height || line.right <= dock.left) return 0
+  if (line.bottom + window.scrollY <= dock.top - 8) return 0
+
+  const header = document.querySelector('.practice-page-identity')
+  const shell = header?.closest('.app-shell')
+  if (!header || !shell) return 0
+  const inset = parseFloat(getComputedStyle(shell).paddingTop) || 0
+  return Math.max(0, header.getBoundingClientRect().top + window.scrollY - inset)
 }
 
 function findReadingRow(page: HTMLElement | null, occurrenceId: string): HTMLElement | undefined {
