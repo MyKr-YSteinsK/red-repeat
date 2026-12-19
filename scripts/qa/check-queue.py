@@ -111,6 +111,7 @@ def open_catalog(browser, name, width, height, args):
 
     base = f"http://127.0.0.1:{args.port}/red-repeat/"
     assert page.request.get(base + "version.json").json()["commit"] == args.commit
+    catalog = page.request.get(base + "library-runtime/catalog.json").json()["editions"]
     # Compare the same list without and with the saved cover on a fresh mount.
     first_visit = browser.new_page(viewport={"width": width, "height": height}, service_workers="block")
     seed(first_visit, base, {})
@@ -232,7 +233,9 @@ def open_catalog(browser, name, width, height, args):
         loc(".catalog-entry-link").first.wait_for()
         assert loc(".catalog-entry-link").count() == 1 and not rows().count()
         page.get_by_role("button", name="清除搜索").click()
-        assert loc(".catalog-entry-link").count() == 6 and search.input_value() == ""
+        assert search.input_value() == ""
+        restored = loc(".catalog-entry[data-song-id]").evaluate_all("cards=>cards.map(e=>e.dataset.songId)")
+        assert sorted(restored) == sorted(entry["songId"] for entry in catalog)
         settle(page)
     assert not errors, errors
     page.close()
