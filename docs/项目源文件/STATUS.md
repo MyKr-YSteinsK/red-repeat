@@ -22,6 +22,7 @@
 | [Plan-110](https://github.com/MyKr-YSteinsK/red-repeat/issues/25) | `5abbdd1`、`22f205d`、`b20c31b`、`fb42117` | 重写原六曲全部 44 篇，精编为 29 篇，含 163 个不同的回听目标。保留四首新歌的 11 篇。 |
 | [Plan-111](https://github.com/MyKr-YSteinsK/red-repeat/issues/26) | `2f1bd84` | 曲库、歌词、讲解、设置和调试跟随系统昼夜外观。保留原图，提升浅色封面上的文字和搜索提示对比。 |
 | [Plan-112](https://github.com/MyKr-YSteinsK/red-repeat/issues/27) | `76ba158`、`17a4533`、`b3ae3f0`、`7b9c5bc` | 歌页底部可以切换模式和回曲库，相关讲解保留「回原句」。横屏播放器靠右，短屏换篇给开头留出空间。 |
+| [Plan-113](https://github.com/MyKr-YSteinsK/red-repeat/issues/28) | `74076b9`、`9b7ce0d` | 核对四首录音，订正《プルートー》《GASSHOW》的 10 个歌词段，保留双关和异文。 |
 
 主要交互改变按 MINOR 合批。Plan-103 的版本账本 `3593efa` 指向产品提交 `a74d861`。[六页对照与录像](../plan103/README.md)记录首轮候选。Plan-104 以 `14d646c96566` 测量启动，首次 CI 发现讲解引用首帧偶发选错重复句。修复后同一候选的账本更新到 `b45185f79451`，对应产品 `627cb72`。[Plan-104 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/19)留存当时的 CI。
 
@@ -33,13 +34,15 @@
 
 [曲库续唱、待练与下载对照](../plan108/README.md)在首次构建 `83e37fbbc403` 发现禁用 Service Worker 且断网时 WebKit 出现破图，修复后以 `1856c7639026` 复测。1.33.0 候选账本指向产品 `c7e3ccf`。分支与 CI 见 [Plan-108 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/23)。
 
-[四首新歌与来源](../plan109/README.md)在 `6129e34a6ef0` 验收，1.33.0 候选账本对应产品 `edbb124`。旧六曲身份保持不变。新曲均为 Provisional Timing，保留《プルートー》的来稿字形与实际读音差异。CI 与分支头见 [Plan-109 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/24)。
+[四首新歌与来源](../plan109/README.md)在 `6129e34a6ef0` 验收，1.33.0 候选账本对应产品 `edbb124`。旧六曲身份保持不变。新曲均为 Provisional Timing，当时保留的疑字已在 Plan-113 复核。CI 与分支头见 [Plan-109 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/24)。
 
 [篇目、听读与升级演练](../plan110/README.md)覆盖全库 10 首、40 篇。初稿 `9207adfec8e0` 的连续回听卡片把部分正文推到首屏以外。该轮 1.33.0 候选账本 `6441e4d53d20` 指向产品 `fb42117`，六曲新身份及旧稿去向见[篇目](../plan110/篇目.md)。旧校准保持原身份，最近会话、待练与普通备份不自动迁移。分支与 CI 见 [Plan-110 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/25)。
 
 [昼夜外观、辅助偏好和对比测量](../plan111/README.md)对应 1.33.0 候选账本 `235263f2e762`，产品 `2f1bd84`。本轮保留 121 份曲库运行文件。分支与 CI 见 [Plan-111 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/26)。
 
 [单手导航、首尾句和手势区](../plan112/README.md)的 1.33.0 候选账本与验收构建为 `2d6dd667f59f`，产品 `7b9c5bc`。针对大字首句、横屏全曲播放键和引用开篇的短屏阅读做了三次修正。分支与 CI 见 [Plan-112 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/27)。
+
+[四曲校订与回听](../plan113/README.md)的 1.33.0 候选账本与验收构建为 `dccc6e91b7df`，产品 `9b7ce0d`。两首歌的 Edition 身份更新，音频、时间、练习及另外八首均未改变。按同版发行资料和实际演唱订正明确错字，保留有意双关，逐项记录差异与录音位置。分支与 CI 见 [Plan-113 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/28)。
 
 项目所有者只使用 iPhone 14 Pro，目标为这台设备支持的最新正式版 iOS。先核对在途 Issue，再按[设备体验方向](升级审查与路线.md#iphone-14-pro-体验升级)检查进出歌曲和切换模式时的连续性、响应与减少动态效果。常规开发不设人工验收阶段。
 

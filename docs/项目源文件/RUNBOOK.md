@@ -45,7 +45,9 @@ npm run dev
 
 [昼夜外观与辅助偏好](../plan111/README.md)用 `check-appearance.py` 和 `check-appearance-layers.py` 对比同一构建的两种系统偏好。前者记录同一页面切换时的焦点、滚动、播放时钟和实色对比。后者在隔离页面临时隐藏文字，从原图与白底压力样本按区域读像素。取文字区域，避免把 44 px 按钮的空白触控边缘和封面圆角也当成文字。调试深链先等滚动坐标稳定再切换。离线重载补跑 `check-offline.py <build> --dark`。
 
-[六曲换稿演练](../plan110/README.md)使用 `scripts/qa/check-edition-upgrade.py <build> --old <旧构建目录>`。两份 `/red-repeat/` 产物只允许讲解变化。先用 Plan-109 的完整构建作旧目录，再在本机回环端口切换到当前 `dist`。使用一次性上下文中的合成记录，禁用预览服务器的 HTTP 缓存，保留 Service Worker 和 Cache API。目录更新要等每次异步读取真正返回新 hash，再重载触发下载。只在 `wait_for_function` 中返回 Promise 可能过早通过。旧篇目复跑阅读脚本时使用 `--previous-corpus` 保留导航断言。
+[六曲换稿演练](../plan110/README.md)使用 `scripts/qa/check-edition-upgrade.py <build> --old <旧构建目录>`。两份 `/red-repeat/` 产物只允许讲解变化。先用 Plan-109 的完整构建作旧目录，用 `--current <Plan-110 构建目录>` 指定另一份当时的产物，未指定时读取 `dist`。使用一次性上下文中的合成记录，禁用预览服务器的 HTTP 缓存，保留 Service Worker 和 Cache API。目录更新要等每次异步读取真正返回新 hash，再重载触发下载。只在 `wait_for_function` 中返回 Promise 可能过早通过。旧篇目复跑阅读脚本时使用 `--previous-corpus` 保留导航断言。
+
+[歌词校订复测](../plan113/README.md)在上述升级脚本中追加 `--lyrics`，用校订前后分别构建的两份子路径产物。校订时保留 Segment ID、读音层、文章锚点及时间。脚本对每首改词歌曲分别拦截新版歌词、比对离线缓存中的原文、重试并验证旧校准只在原身份下可用。夹具使用第二篇首个引用、第 2 句进度和第 16 句待练，其他结构须替换相应样本。`check-editions.py --all` 在 393 宽遍历全部练习组，三种视口逐句比对全曲与引用，包括原字、可访问名称、注音区间和译文。英文字母的读音写入学习层或提示，纯拉丁字母不能单独作 ruby 底字。
 
 [讲解长文与混排](../plan107/README.md)用 `check-reader.py` 在本地生产构建核对六首歌的文章、触控区和换篇。先确认压力句确实出现在文章的 Segment 引用里。桌面从页尾换篇时测量的是视口中的新标题位置，单看 scrollY 或选中项会漏掉标题跑出视野的问题。
 
