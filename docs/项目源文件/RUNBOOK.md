@@ -55,6 +55,8 @@ npm run dev
 
 默认 Edge 同时启用浏览器离线与回环服务器拒绝。Windows 的 Playwright WebKit 可加 `--engine webkit --cache-only`，保持引擎网络开关打开，让服务器拒绝所有请求，验证工作线程、缓存、身份、导出和分段内容。该模式没有原生实播结论。在这台机上，WebKit 媒体请求可由 NSPlayer 直接到达回环地址，即使浏览器显示离线也可能继续走网络。不要把单用网络开关的成功当作离线实播或 iOS 验收。
 
+[更新提示对照](../plan116/README.md)使用 `scripts/qa/check-update-status.py <当前 SHA> --other <另一 dist> --other-sha <另一 SHA> --engine both`。两份 `/red-repeat/` 产物同版本、构建号不同，`--current` 默认 `dist`。当前包负责页面提示，另一份包只模拟线上发生变化。程序范围外的观察页记录 `updatefound`、`installing` 和 `waiting`。仅从 `version.json` 读到不同的构建号，尚无法证明新程序已安装。初装短暂经过 `installed`，要区分它和有另一个活动线程的真正等待。失败后先核对能否重试。出现等待后确认旧页面仍由原控制器管理，再关闭最后一页观察接管。不要在真实用户资料或生产站点运行故障测试。
+
 [讲解长文与混排](../plan107/README.md)用 `check-reader.py` 在本地生产构建核对六首歌的文章、触控区和换篇。先确认压力句确实出现在文章的 Segment 引用里。桌面从页尾换篇时测量的是视口中的新标题位置，单看 scrollY 或选中项会漏掉标题跑出视野的问题。
 
 [全曲播放与跟随](../plan106/README.md)用 `check-follow.py` 读取真实媒体时钟和主次句位置，`measure-full.py` 交替测量首切和再次切换，`check-continuity.py` 核对导航实际中间帧。WebKit 首次排版耗时可能覆盖滑块的整个过渡。遇到中间帧为零，核对首回调、帧间隔和减少动态偏好。只把指示器的视觉变化移到下一帧，模式、读屏状态与播放意图应即时生效。重叠句和短间隔的精确边界另用 `FullSongWorkspace.test.tsx` 检查。

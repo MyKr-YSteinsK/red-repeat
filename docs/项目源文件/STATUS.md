@@ -25,6 +25,7 @@
 | [Plan-113](https://github.com/MyKr-YSteinsK/red-repeat/issues/28) | `74076b9`、`9b7ce0d` | 核对四首录音，订正《プルートー》《GASSHOW》的 10 个歌词段，保留双关和异文。 |
 | [Plan-114](https://github.com/MyKr-YSteinsK/red-repeat/issues/29) | `660bf81`、`a76742b`、`95554aa` | 提示避开播放器，进歌与返回用同一张封面标示位置，修复歌词刚出现时点唱被忽略。 |
 | [Plan-115](https://github.com/MyKr-YSteinsK/red-repeat/issues/30) | `81ca944` | 从六首旧版升级到十首。两次 503 后恢复，核对自然接管和合成的进度、速度、校准、最近位置及待练。 |
+| [Plan-116](https://github.com/MyKr-YSteinsK/red-repeat/issues/31) | `f346c08` | 设置按实际安装状态区分发现版本、正在准备、失败重试和下次启动生效，首次打开不再误报。 |
 
 主要交互改变按 MINOR 合批。Plan-103 的版本账本 `3593efa` 指向产品提交 `a74d861`。[六页对照与录像](../plan103/README.md)记录首轮候选。Plan-104 以 `14d646c96566` 测量启动，首次 CI 发现讲解引用首帧偶发选错重复句。修复后同一候选的账本更新到 `b45185f79451`，对应产品 `627cb72`。[Plan-104 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/19)留存当时的 CI。
 
@@ -50,7 +51,9 @@
 
 [旧版六曲升级演练](../plan115/README.md)用主线 `74dd7c5df104` 的本地重建和 1.33.0 候选 `9a5483521fc4`。测试与文档不升版本，产品仍为 `95554aa`。Edge 断网实播 10/10，Windows WebKit 验证服务器不可用时的缓存和分段读取。分支与 CI 见 [Plan-115 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/30)。
 
-项目所有者只使用 iPhone 14 Pro，目标为这台设备支持的最新正式版 iOS。先核对在途 Issue，本轮[设备体验方向](升级审查与路线.md#iphone-14-pro-体验升级)已覆盖昼夜、单手与动效。下一项处理初次安装、更新失败和重试后设置页的状态提示与实际等待线程不一致。常规开发不设人工验收阶段。
+[应用更新提示](../plan116/README.md)已修正旧候选的初装误报、安装失败和重试提示。当前 1.33.0 候选产品 `f346c08`，版本账本与双浏览器实测构建 `d677f923f95b`。正常更新仍等最后一张旧页面关闭后才切换。单独断开版本查询不会取消已经就绪的更新。从六曲升级到十曲已复测。原 1.32.1 页面在切换前仍按旧逻辑显示。分支头与 CI 见 [Plan-116 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/31)。生产仍为 1.32.1。
+
+项目所有者只使用 iPhone 14 Pro，目标为这台设备支持的最新正式版 iOS。先核对在途 Issue，本轮[设备体验方向](升级审查与路线.md#iphone-14-pro-体验升级)已覆盖昼夜、单手与动效。本轮十曲、四十篇讲解和升级回归已纳入[草稿 PR #18](https://github.com/MyKr-YSteinsK/red-repeat/pull/18)。生产发布需独立授权。后续体验改进先据实际问题或新的任务发 Issue。常规开发不设人工验收阶段。
 
 ## 生产基线
 
