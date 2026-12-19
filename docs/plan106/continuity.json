@@ -1,0 +1,166 @@
+{
+  "sha": "f8d78b2e713d",
+  "version": "1.33.0",
+  "edge": {
+    "browser": "159.0.4402.55",
+    "search": {
+      "393x852": {
+        "initialY": 188.375,
+        "typedY": 188.375,
+        "clearedY": 188.375,
+        "firstResultY": 296.890625
+      },
+      "393x430": {
+        "initialY": 132.5625,
+        "typedY": 132.5625,
+        "clearedY": 132.5625,
+        "firstResultY": 237.5625
+      },
+      "320x570": {
+        "initialY": 132.5625,
+        "typedY": 132.5625,
+        "clearedY": 132.5625,
+        "firstResultY": 237.5625
+      },
+      "1366x850": {
+        "initialY": 326.953125,
+        "typedY": 326.953125,
+        "clearedY": 326.953125,
+        "firstResultY": 435.46875
+      }
+    },
+    "coverFocusRestored": true,
+    "no-preference": {
+      "firstFrameMs": 206,
+      "maxFrameGapMs": 88,
+      "frames": 69,
+      "intermediate": 26,
+      "startX": 0,
+      "fullX": 120.328,
+      "width": 120.328125,
+      "endX": 0,
+      "sequence": [
+        "all",
+        "practice",
+        "explain",
+        "practice"
+      ],
+      "mode": "practice"
+    },
+    "reduce": {
+      "firstFrameMs": 91,
+      "maxFrameGapMs": 7,
+      "frames": 83,
+      "intermediate": 0,
+      "startX": 0,
+      "fullX": 120.328,
+      "width": 120.328125,
+      "endX": 0,
+      "sequence": [
+        "all",
+        "practice",
+        "explain",
+        "practice"
+      ],
+      "mode": "practice"
+    },
+    "practiceDeltaY": 0.0,
+    "landscapePlayY": [
+      132.25,
+      148.078125
+    ],
+    "markdownY": 432.53125,
+    "paragraphY": 477.875,
+    "fullDeltaY": 0.0,
+    "landscapeModesReachable": [
+      true,
+      true,
+      true
+    ],
+    "quoteReturnY": 65.234375,
+    "historyNodes": 241,
+    "historyEntries": 80,
+    "historyExpandedNodes": 1132
+  },
+  "webkit": {
+    "browser": "26.5",
+    "search": {
+      "393x852": {
+        "initialY": 188.375,
+        "typedY": 188.375,
+        "clearedY": 188.375,
+        "firstResultY": 296.890625
+      },
+      "393x430": {
+        "initialY": 132.546875,
+        "typedY": 132.546875,
+        "clearedY": 132.546875,
+        "firstResultY": 237.546875
+      },
+      "320x570": {
+        "initialY": 132.546875,
+        "typedY": 132.546875,
+        "clearedY": 132.546875,
+        "firstResultY": 237.546875
+      },
+      "1366x850": {
+        "initialY": 326.953125,
+        "typedY": 326.953125,
+        "clearedY": 326.953125,
+        "firstResultY": 435.46875
+      }
+    },
+    "coverFocusRestored": true,
+    "no-preference": {
+      "firstFrameMs": 199,
+      "maxFrameGapMs": 45,
+      "frames": 21,
+      "intermediate": 5,
+      "startX": 0,
+      "fullX": 120.328125,
+      "width": 120.328125,
+      "endX": 0,
+      "sequence": [
+        "all",
+        "practice",
+        "explain",
+        "practice"
+      ],
+      "mode": "practice"
+    },
+    "reduce": {
+      "firstFrameMs": 37,
+      "maxFrameGapMs": 70,
+      "frames": 25,
+      "intermediate": 0,
+      "startX": 0,
+      "fullX": 120.328125,
+      "width": 120.328125,
+      "endX": 0,
+      "sequence": [
+        "all",
+        "practice",
+        "explain",
+        "practice"
+      ],
+      "mode": "practice"
+    },
+    "practiceDeltaY": 0.0,
+    "landscapePlayY": [
+      130.625,
+      148.046875
+    ],
+    "markdownY": 432.53125,
+    "paragraphY": 477.875,
+    "fullDeltaY": 0.0,
+    "landscapeModesReachable": [
+      true,
+      true,
+      true
+    ],
+    "quoteReturnY": 65.203125,
+    "historyNodes": 241,
+    "historyEntries": 80,
+    "historyExpandedNodes": 1132
+  }
+}

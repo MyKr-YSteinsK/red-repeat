@@ -37,6 +37,8 @@ npm run dev
 以 iPhone 14 Pro 为设计目标。常规开发用隔离浏览器和代理视口验收，按影响验证焦点、滚动、触控、动效和减少动态效果。以下真机记录供有对应设备证据时使用。
 [六页视觉对照与连续操作回归](../plan103/README.md) · [曲库和学唱代表操作](../plan95/README.md) · [全曲和讲解代表操作](../plan96/README.md) · [设置和播放切口代表操作](../plan97/README.md) · [跨页与性能测量](../plan98/README.md)
 
+[全曲播放与跟随](../plan106/README.md)用 `check-follow.py` 读取真实媒体时钟和主次句位置，`measure-full.py` 交替测量首切和再次切换，`check-continuity.py` 核对导航实际中间帧。WebKit 首次排版耗时可能覆盖滑块的整个过渡。遇到中间帧为零，核对首回调、帧间隔和减少动态偏好。只把指示器的视觉变化移到下一帧，模式、读屏状态与播放意图应即时生效。重叠句和短间隔的精确边界另用 `FullSongWorkspace.test.tsx` 检查。
+
 检查搜索、选句或导航变化时，在干净浏览器上下文运行 `scripts/qa/check-continuity.py`。它先核对构建 SHA，然后用 Edge 和 WebKit 读取实际控件位置、焦点和模式切换帧。按上方对照页参数运行。首段取第一个正文段落，另记章节标题。选句比较同一歌词的文档坐标，横屏用实际命中点检查播放器与导航。离线流程另开允许 Service Worker 的上下文。
 
 排查冷启动或进歌延迟时参考[启动复跑说明](../plan104/README.md)。用两个独立预览分别核对 `version.json`，运行 `scripts/qa/measure-startup.py` 交替测量。测试、编译与截图放在计时之外，不跨批次比较中位数。`check-startup.py` 拦截请求以验证延迟、取消、503 恢复与返回位置。`check-offline.py` 固定使用 4299 端口的子路径预览和全新 Edge 上下文，真实下载后断网重载，验证音频、筛选与返回。
