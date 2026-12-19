@@ -1,0 +1,1220 @@
+{
+  "segments": [
+    {
+      "id": "s001",
+      "lyrics": "記憶を辿って　不意に見えた　その視線は",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "記憶",
+          "reading": "きおく"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "辿",
+          "reading": "たど"
+        },
+        {
+          "start": 7,
+          "end": 9,
+          "base": "不意",
+          "reading": "ふい"
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "base": "見",
+          "reading": "み"
+        },
+        {
+          "start": 16,
+          "end": 18,
+          "base": "視線",
+          "reading": "しせん"
+        }
+      ],
+      "translation": "循着记忆回望，忽然撞见的那道目光，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "kioku o tadotte fui ni mieta sono shisen wa"
+        }
+      ]
+    },
+    {
+      "id": "s002",
+      "lyrics": "望まない僕の世界を　壊し始めた",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "望",
+          "reading": "のぞ"
+        },
+        {
+          "start": 4,
+          "end": 5,
+          "base": "僕",
+          "reading": "ぼく"
+        },
+        {
+          "start": 6,
+          "end": 8,
+          "base": "世界",
+          "reading": "せかい"
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "base": "壊",
+          "reading": "こわ"
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "base": "始",
+          "reading": "はじ"
+        }
+      ],
+      "translation": "开始击碎这个我不曾想要的世界。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "nozomanai boku no sekai o kowashihajimeta"
+        }
+      ]
+    },
+    {
+      "id": "s003",
+      "lyrics": "背を預け　前を向け",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "背",
+          "reading": "せ"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "預",
+          "reading": "あず"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "base": "前",
+          "reading": "まえ"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "base": "向",
+          "reading": "む"
+        }
+      ],
+      "translation": "把后背交出去，朝前看。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "se o azuke mae o muke"
+        }
+      ]
+    },
+    {
+      "id": "s004",
+      "lyrics": "運命を変えたいの",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "運命",
+          "reading": "うんめい"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "変",
+          "reading": "か"
+        }
+      ],
+      "translation": "我想改写命运。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "unmei o kaetai no"
+        }
+      ]
+    },
+    {
+      "id": "s005",
+      "lyrics": "全ての声を　掲げる",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "全",
+          "reading": "すべ"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "声",
+          "reading": "こえ"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "掲",
+          "reading": "かか"
+        }
+      ],
+      "translation": "所有的声音一齐高扬，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "subete no koe o kakageru"
+        }
+      ]
+    },
+    {
+      "id": "s006",
+      "lyrics": "音がした",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "音",
+          "reading": "おと"
+        }
+      ],
+      "translation": "我听见了那一声响。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "oto ga shita"
+        }
+      ]
+    },
+    {
+      "id": "s007",
+      "lyrics": "無数に散った影",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "無数",
+          "reading": "むすう"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "散",
+          "reading": "ち"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "影",
+          "reading": "かげ"
+        }
+      ],
+      "translation": "无数道四散的影子，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "musuu ni chitta kage"
+        }
+      ]
+    },
+    {
+      "id": "s008",
+      "lyrics": "視て　笑った僕は",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "視",
+          "reading": "み"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "笑",
+          "reading": "わら"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "僕",
+          "reading": "ぼく"
+        }
+      ],
+      "translation": "我望着它们笑了。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "mite waratta boku wa"
+        }
+      ]
+    },
+    {
+      "id": "s009",
+      "lyrics": "色を失った",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "色",
+          "reading": "いろ"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "失",
+          "reading": "うしな"
+        }
+      ],
+      "translation": "我要给那褪尽颜色的",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "iro o ushinatta"
+        }
+      ]
+    },
+    {
+      "id": "s010",
+      "lyrics": "世界にまた灯り(光)を灯す",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "世界",
+          "reading": "せかい"
+        },
+        {
+          "start": 5,
+          "end": 10,
+          "base": "灯り(光)",
+          "reading": "あかり"
+        },
+        {
+          "start": 11,
+          "end": 12,
+          "base": "灯",
+          "reading": "とも"
+        }
+      ],
+      "translation": "世界，再点一盏灯。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "sekai ni mata akari o tomosu"
+        }
+      ]
+    },
+    {
+      "id": "s011",
+      "lyrics": "壊れて　嘆いて",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "壊",
+          "reading": "こわ"
+        },
+        {
+          "start": 4,
+          "end": 5,
+          "base": "嘆",
+          "reading": "なげ"
+        }
+      ],
+      "translation": "碎裂，悲叹，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "kowarete nageite"
+        }
+      ]
+    },
+    {
+      "id": "s012",
+      "lyrics": "夢の終わりを",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "夢",
+          "reading": "ゆめ"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "終",
+          "reading": "お"
+        }
+      ],
+      "translation": "那场梦的结局，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "yume no owari o"
+        }
+      ]
+    },
+    {
+      "id": "s013",
+      "lyrics": "繋いだ心で",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "繋",
+          "reading": "つな"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "心",
+          "reading": "こころ"
+        }
+      ],
+      "translation": "凭我们相连的心，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "tsunaida kokoro de"
+        }
+      ]
+    },
+    {
+      "id": "s014",
+      "lyrics": "何度も振り解いて　今日を護るから",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "何度",
+          "reading": "なんど"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "振",
+          "reading": "ふ"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "base": "解",
+          "reading": "ほど"
+        },
+        {
+          "start": 9,
+          "end": 11,
+          "base": "今日",
+          "reading": "きょう"
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "base": "護",
+          "reading": "まも"
+        }
+      ],
+      "translation": "我会一次次挣脱，守住今天。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "nando mo furihodoite kyou o mamoru kara"
+        }
+      ]
+    },
+    {
+      "id": "s015",
+      "lyrics": "歩き続けた　この軌跡/奇跡を",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "歩",
+          "reading": "ある"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "続",
+          "reading": "つづ"
+        },
+        {
+          "start": 8,
+          "end": 13,
+          "base": "軌跡/奇跡",
+          "reading": "きせき"
+        }
+      ],
+      "translation": "这一路走来的轨迹，这场奇迹，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "arukitsuzuketa kono kiseki o"
+        }
+      ]
+    },
+    {
+      "id": "s016",
+      "lyrics": "壊せ",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "壊",
+          "reading": "こわ"
+        }
+      ],
+      "translation": "打碎它！",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "kowase"
+        }
+      ]
+    },
+    {
+      "id": "s017",
+      "lyrics": "未来を裂け　名前を呼べ",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "未来",
+          "reading": "みらい"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "裂",
+          "reading": "さ"
+        },
+        {
+          "start": 6,
+          "end": 8,
+          "base": "名前",
+          "reading": "なまえ"
+        },
+        {
+          "start": 9,
+          "end": 10,
+          "base": "呼",
+          "reading": "よ"
+        }
+      ],
+      "translation": "劈开未来，喊出名字！",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "mirai o sake namae o yobe"
+        }
+      ]
+    },
+    {
+      "id": "s018",
+      "lyrics": "決められた過去に背向けて",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "決",
+          "reading": "き"
+        },
+        {
+          "start": 5,
+          "end": 7,
+          "base": "過去",
+          "reading": "かこ"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "base": "背",
+          "reading": "せ"
+        },
+        {
+          "start": 9,
+          "end": 10,
+          "base": "向",
+          "reading": "む"
+        }
+      ],
+      "translation": "背向早已写定的过去，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "kimerareta kako ni se mukete"
+        }
+      ]
+    },
+    {
+      "id": "s019",
+      "lyrics": "運命を弄ぶ今日を",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "運命",
+          "reading": "うんめい"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "弄",
+          "reading": "もてあそ"
+        },
+        {
+          "start": 5,
+          "end": 7,
+          "base": "今日",
+          "reading": "きょう"
+        }
+      ],
+      "translation": "这个戏弄命运的今天，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "unmei o moteasobu kyou o"
+        }
+      ]
+    },
+    {
+      "id": "s020",
+      "lyrics": "今取り戻す",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "今",
+          "reading": "いま"
+        },
+        {
+          "start": 1,
+          "end": 2,
+          "base": "取",
+          "reading": "と"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "戻",
+          "reading": "もど"
+        }
+      ],
+      "translation": "此刻就把它夺回来。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "ima torimodosu"
+        }
+      ]
+    },
+    {
+      "id": "s021",
+      "lyrics": "世界の果て　視えない夢",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "世界",
+          "reading": "せかい"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "果",
+          "reading": "は"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "視",
+          "reading": "み"
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "base": "夢",
+          "reading": "ゆめ"
+        }
+      ],
+      "translation": "世界的尽头，看不见的梦。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "sekai no hate mienai yume"
+        }
+      ]
+    },
+    {
+      "id": "s022",
+      "lyrics": "言葉の強さを知る眼で",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "言葉",
+          "reading": "ことば"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "強",
+          "reading": "つよ"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "知",
+          "reading": "し"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "base": "眼",
+          "reading": "め"
+        }
+      ],
+      "translation": "用这双知道言语有多大力量的眼睛，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "kotoba no tsuyosa o shiru me de"
+        }
+      ]
+    },
+    {
+      "id": "s023",
+      "lyrics": "歪んだ螺旋に気付いて",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "歪",
+          "reading": "ひず"
+        },
+        {
+          "start": 3,
+          "end": 5,
+          "base": "螺旋",
+          "reading": "らせん"
+        },
+        {
+          "start": 6,
+          "end": 8,
+          "base": "気付",
+          "reading": "きづ"
+        }
+      ],
+      "translation": "看清扭曲的螺旋，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "hizunda rasen ni kizuite"
+        }
+      ]
+    },
+    {
+      "id": "s024",
+      "lyrics": "歩き出した　僕の因果",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "歩",
+          "reading": "ある"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "出",
+          "reading": "だ"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "僕",
+          "reading": "ぼく"
+        },
+        {
+          "start": 8,
+          "end": 10,
+          "base": "因果",
+          "reading": "いんが"
+        }
+      ],
+      "translation": "我的因果，迈出了第一步。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "arukidashita boku no inga"
+        }
+      ]
+    },
+    {
+      "id": "s025",
+      "lyrics": "希望を刈った　手を観て",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "希望",
+          "reading": "きぼう"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "刈",
+          "reading": "か"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "base": "手",
+          "reading": "て"
+        },
+        {
+          "start": 9,
+          "end": 10,
+          "base": "観",
+          "reading": "み"
+        }
+      ],
+      "translation": "望着那只收割希望的手，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "kibou o katta te o mite"
+        }
+      ]
+    },
+    {
+      "id": "s026",
+      "lyrics": "閉ざした　夢は",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "閉",
+          "reading": "と"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "base": "夢",
+          "reading": "ゆめ"
+        }
+      ],
+      "translation": "封闭起来的梦，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "tozashita yume wa"
+        }
+      ]
+    },
+    {
+      "id": "s027",
+      "lyrics": "時空を縛った世界に",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "時空",
+          "reading": "じくう"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "縛",
+          "reading": "しば"
+        },
+        {
+          "start": 6,
+          "end": 8,
+          "base": "世界",
+          "reading": "せかい"
+        }
+      ],
+      "translation": "向这个束缚了时空的世界，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "jikuu o shibatta sekai ni"
+        }
+      ]
+    },
+    {
+      "id": "s028",
+      "lyrics": "また終わりを告げる",
+      "ruby": [
+        {
+          "start": 2,
+          "end": 3,
+          "base": "終",
+          "reading": "お"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "告",
+          "reading": "つ"
+        }
+      ],
+      "translation": "再度宣告终结。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "mata owari o tsugeru"
+        }
+      ]
+    },
+    {
+      "id": "s029",
+      "lyrics": "奪って嗤って",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "奪",
+          "reading": "うば"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "嗤",
+          "reading": "わら"
+        }
+      ],
+      "translation": "夺走，嗤笑，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "ubatte waratte"
+        }
+      ]
+    },
+    {
+      "id": "s030",
+      "lyrics": "砕いた心に",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "砕",
+          "reading": "くだ"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "心",
+          "reading": "こころ"
+        }
+      ],
+      "translation": "朝着那颗被击碎的心，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "kudaita kokoro ni"
+        }
+      ]
+    },
+    {
+      "id": "s031",
+      "lyrics": "何度も振りかざして　夜を告げるから",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "何度",
+          "reading": "なんど"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "振",
+          "reading": "ふ"
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "base": "夜",
+          "reading": "よる"
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "base": "告",
+          "reading": "つ"
+        }
+      ],
+      "translation": "一次次高举，宣告长夜来临。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "nando mo furikazashite yoru o tsugeru kara"
+        }
+      ]
+    },
+    {
+      "id": "s032",
+      "lyrics": "刻み続けた　この未来を",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "刻",
+          "reading": "きざ"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "続",
+          "reading": "つづ"
+        },
+        {
+          "start": 8,
+          "end": 10,
+          "base": "未来",
+          "reading": "みらい"
+        }
+      ],
+      "translation": "这一笔笔刻下的未来，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "kizamitsuzuketa kono mirai o"
+        }
+      ]
+    },
+    {
+      "id": "s033",
+      "lyrics": "奪え",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "奪",
+          "reading": "うば"
+        }
+      ],
+      "translation": "夺走它！",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "ubae"
+        }
+      ]
+    },
+    {
+      "id": "s034",
+      "lyrics": "消えない夢　見せられた眼",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "消",
+          "reading": "き"
+        },
+        {
+          "start": 4,
+          "end": 5,
+          "base": "夢",
+          "reading": "ゆめ"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "見",
+          "reading": "み"
+        },
+        {
+          "start": 11,
+          "end": 12,
+          "base": "眼",
+          "reading": "め"
+        }
+      ],
+      "translation": "不肯消散的梦，被迫看着这场梦的双眼。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "kienai yume miserareta me"
+        }
+      ]
+    },
+    {
+      "id": "s035",
+      "lyrics": "砕け散る　掌の声",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "砕",
+          "reading": "くだ"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "散",
+          "reading": "ち"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "base": "掌",
+          "reading": "てのひら"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "base": "声",
+          "reading": "こえ"
+        }
+      ],
+      "translation": "掌心里的声音碎裂四散。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "kudakechiru tenohira no koe"
+        }
+      ]
+    },
+    {
+      "id": "s036",
+      "lyrics": "傷ついた　その瞳から",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "傷",
+          "reading": "きず"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "base": "瞳",
+          "reading": "ひとみ"
+        }
+      ],
+      "translation": "从那双受伤的眼睛望出去，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "kizutsuita sono hitomi kara"
+        }
+      ]
+    },
+    {
+      "id": "s037",
+      "lyrics": "世界を賭ける",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "世界",
+          "reading": "せかい"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "賭",
+          "reading": "か"
+        }
+      ],
+      "translation": "赌上这整个世界。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "sekai o kakeru"
+        }
+      ]
+    },
+    {
+      "id": "s038",
+      "lyrics": "歩き出した　僕の未来",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "歩",
+          "reading": "ある"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "出",
+          "reading": "だ"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "僕",
+          "reading": "ぼく"
+        },
+        {
+          "start": 8,
+          "end": 10,
+          "base": "未来",
+          "reading": "みらい"
+        }
+      ],
+      "translation": "我的未来，迈出了第一步。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "arukidashita boku no mirai"
+        }
+      ]
+    }
+  ]
+}
