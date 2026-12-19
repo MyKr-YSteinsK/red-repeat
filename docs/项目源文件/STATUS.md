@@ -20,6 +20,7 @@
 | [Plan-108](https://github.com/MyKr-YSteinsK/red-repeat/issues/23) | `95c166c`、`c7e3ccf` | 用封套接续上次，待练改按歌词定位。排序后可以直接进歌，返回保留位置。断网缺图使用唱片占位。 |
 | [Plan-109](https://github.com/MyKr-YSteinsK/red-repeat/issues/24) | `713b18f`、`1d131e3`、`7cf5556`、`edbb124` | 新增四曲、47 组练习和 11 篇讲解。初校时间和来稿字形差异随曲记录。 |
 | [Plan-110](https://github.com/MyKr-YSteinsK/red-repeat/issues/25) | `5abbdd1`、`22f205d`、`b20c31b`、`fb42117` | 重写原六曲全部 44 篇，精编为 29 篇，含 163 个不同的回听目标。保留四首新歌的 11 篇。 |
+| [Plan-111](https://github.com/MyKr-YSteinsK/red-repeat/issues/26) | `2f1bd84` | 曲库、歌词、讲解、设置和调试跟随系统昼夜外观。保留原图，提升浅色封面上的文字和搜索提示对比。 |
 
 主要交互改变按 MINOR 合批。Plan-103 的版本账本 `3593efa` 指向产品提交 `a74d861`。[六页对照与录像](../plan103/README.md)记录首轮候选。Plan-104 以 `14d646c96566` 测量启动，首次 CI 发现讲解引用首帧偶发选错重复句。修复后同一候选的账本更新到 `b45185f79451`，对应产品 `627cb72`。[Plan-104 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/19)留存当时的 CI。
 
@@ -33,9 +34,11 @@
 
 [四首新歌与来源](../plan109/README.md)在 `6129e34a6ef0` 验收，1.33.0 候选账本对应产品 `edbb124`。旧六曲身份保持不变。新曲均为 Provisional Timing，保留《プルートー》的来稿字形与实际读音差异。CI 与分支头见 [Plan-109 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/24)。
 
-[篇目、听读与升级演练](../plan110/README.md)覆盖全库 10 首、40 篇。初稿 `9207adfec8e0` 的连续回听卡片把部分正文推到首屏以外。最新 1.33.0 候选账本 `6441e4d53d20` 指向产品 `fb42117`，六曲新身份及旧稿去向见[篇目](../plan110/篇目.md)。旧校准保持原身份，最近会话、待练与普通备份不自动迁移。分支与 CI 见 [Plan-110 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/25)。
+[篇目、听读与升级演练](../plan110/README.md)覆盖全库 10 首、40 篇。初稿 `9207adfec8e0` 的连续回听卡片把部分正文推到首屏以外。该轮 1.33.0 候选账本 `6441e4d53d20` 指向产品 `fb42117`，六曲新身份及旧稿去向见[篇目](../plan110/篇目.md)。旧校准保持原身份，最近会话、待练与普通备份不自动迁移。分支与 CI 见 [Plan-110 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/25)。
 
-项目所有者只使用 iPhone 14 Pro，目标为这台设备支持的最新正式版 iOS。先核对在途 Issue，再按[设备体验方向](升级审查与路线.md#iphone-14-pro-体验升级)检查白天和夜间的外观、文字与控件。常规开发不设人工验收阶段。
+[昼夜外观、辅助偏好和对比测量](../plan111/README.md)对应 1.33.0 候选账本 `235263f2e762`，产品 `2f1bd84`。本轮保留 121 份曲库运行文件。分支与 CI 见 [Plan-111 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/26)。
+
+项目所有者只使用 iPhone 14 Pro，目标为这台设备支持的最新正式版 iOS。先核对在途 Issue，再按[设备体验方向](升级审查与路线.md#iphone-14-pro-体验升级)检查拇指能否够到歌词操作、播放和返回，复查横屏与安全区。常规开发不设人工验收阶段。
 
 ## 生产基线
 
