@@ -16,6 +16,7 @@
 | [Plan-104](https://github.com/MyKr-YSteinsK/red-repeat/issues/19) | `b5b768b`、`627cb72` | 列表未到时先搜索，慢进歌可取消，失败重试，复用缩略图和校正滚动。讲解引用首帧选中指定位置 |
 | [Plan-105](https://github.com/MyKr-YSteinsK/red-repeat/issues/20) | `59cd95b`、`2356411` | 首句与播放键在短屏同屏可见。合并重复字重、对齐读音续行，修正返回曲库一行的偏移 |
 | [Plan-106](https://github.com/MyKr-YSteinsK/red-repeat/issues/21) | `b4c041f`、`78c465f` | 区分主次句与手选目标，跟随间奏，远距离直接定位，修正首切全曲时滑块跳帧 |
+| [Plan-107](https://github.com/MyKr-YSteinsK/red-repeat/issues/22) | `6f54627`、`3331f04` | 讲解换篇与章节共用一行，段末来源可展开，修复长文末尾切换侧栏篇目后看不到新标题 |
 
 主要交互改变按 MINOR 合批。Plan-103 的版本账本 `3593efa` 指向产品提交 `a74d861`。[六页对照与录像](../plan103/README.md)记录首轮候选。Plan-104 以 `14d646c96566` 测量启动，首次 CI 发现讲解引用首帧偶发选错重复句。修复后同一候选的账本更新到 `b45185f79451`，对应产品 `627cb72`。[Plan-104 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/19)留存当时的 CI。
 
@@ -23,7 +24,9 @@
 
 2026-12-19 [全曲跟随与切换实测](../plan106/README.md)在首次构建 `072003de09f9` 发现 WebKit 滑块中间帧偶发缺失。修复后的产品提交为 `78c465f`，1.33.0 账本与浏览器构建为 `f8d78b2e713d`。最终分支与 CI 见 [Plan-106 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/21)和[草稿 PR #18](https://github.com/MyKr-YSteinsK/red-repeat/pull/18)。未执行生产发布。
 
-接续先核对在途 Issue。下一步比较六曲讲解的长文、引用和日中混排，优先处理阅读定位与窄屏换行。常规开发不设人工验收阶段。
+[六曲讲解对照](../plan107/README.md)在 `a31f926c8e7e` 发现并排时部分试听选项看不见时间。调整次数和时间顺序并让窄屏分行，最终 1.33.0 候选构建 `84d0c17ea2fc`，产品 `3331f04`。最终检查与分支头见 [Plan-107 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/22)。生产仍为 1.32.1。
+
+接续先核对在途 Issue。下一步检查曲库继续上次、待练和下载在同屏时的定位、反馈与操作归属。常规开发不设人工验收阶段。
 
 ## 生产基线
 

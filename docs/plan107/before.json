@@ -1,0 +1,577 @@
+{
+  "commit": "f8d78b2e713d",
+  "runs": [
+    {
+      "engine": "edge",
+      "version": "159.0.4402.55",
+      "viewport": [
+        393,
+        852
+      ],
+      "samples": {
+        "doushite-takase-toya": {
+          "firstY": 512,
+          "width": 361,
+          "lines": 10,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 314
+        },
+        "mousou-kanshou-daishou-renmei": {
+          "firstY": 512,
+          "width": 361,
+          "lines": 10,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 314
+        },
+        "senbonzakura": {
+          "firstY": 512,
+          "width": 361,
+          "lines": 10,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 314
+        },
+        "shinkai-shoujo": {
+          "firstY": 512,
+          "width": 361,
+          "lines": 10,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 5,
+          "crossed": false,
+          "titleY": 314
+        },
+        "work-millennium-parade": {
+          "firstY": 512,
+          "width": 361,
+          "lines": 10,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 6,
+          "crossed": false,
+          "titleY": 314
+        },
+        "night-dancer-imase": {
+          "firstY": 478,
+          "width": 361,
+          "lines": 12,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 2,
+          "crossed": false,
+          "titleY": 314
+        }
+      },
+      "returned": true
+    },
+    {
+      "engine": "edge",
+      "version": "159.0.4402.55",
+      "viewport": [
+        320,
+        570
+      ],
+      "samples": {
+        "doushite-takase-toya": {
+          "firstY": 625,
+          "width": 294,
+          "lines": 0,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 308
+        },
+        "mousou-kanshou-daishou-renmei": {
+          "firstY": 657,
+          "width": 294,
+          "lines": 0,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 340
+        },
+        "senbonzakura": {
+          "firstY": 517,
+          "width": 294,
+          "lines": 1,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 282
+        },
+        "shinkai-shoujo": {
+          "firstY": 647,
+          "width": 294,
+          "lines": 0,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 5,
+          "crossed": false,
+          "titleY": 330
+        },
+        "work-millennium-parade": {
+          "firstY": 625,
+          "width": 294,
+          "lines": 0,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 6,
+          "crossed": false,
+          "titleY": 308
+        },
+        "night-dancer-imase": {
+          "firstY": 567,
+          "width": 294,
+          "lines": 0,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 2,
+          "crossed": false,
+          "titleY": 292
+        }
+      },
+      "returned": true
+    },
+    {
+      "engine": "edge",
+      "version": "159.0.4402.55",
+      "viewport": [
+        852,
+        393
+      ],
+      "samples": {
+        "doushite-takase-toya": {
+          "firstY": 461,
+          "width": 493,
+          "lines": 0,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 235
+        },
+        "mousou-kanshou-daishou-renmei": {
+          "firstY": 227,
+          "width": 493,
+          "lines": 5,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 1
+        },
+        "senbonzakura": {
+          "firstY": 227,
+          "width": 493,
+          "lines": 5,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 1
+        },
+        "shinkai-shoujo": {
+          "firstY": 453,
+          "width": 493,
+          "lines": 0,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 5,
+          "crossed": false,
+          "titleY": 227
+        },
+        "work-millennium-parade": {
+          "firstY": 452,
+          "width": 493,
+          "lines": 0,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 6,
+          "crossed": false,
+          "titleY": 226
+        },
+        "night-dancer-imase": {
+          "firstY": 413,
+          "width": 493,
+          "lines": 0,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 2,
+          "crossed": false,
+          "titleY": 235
+        }
+      },
+      "deepSwitchY": -2274,
+      "returned": true
+    },
+    {
+      "engine": "edge",
+      "version": "159.0.4402.55",
+      "viewport": [
+        1440,
+        920
+      ],
+      "samples": {
+        "doushite-takase-toya": {
+          "firstY": 650,
+          "width": 672,
+          "lines": 7,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 408
+        },
+        "mousou-kanshou-daishou-renmei": {
+          "firstY": 650,
+          "width": 672,
+          "lines": 7,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 408
+        },
+        "senbonzakura": {
+          "firstY": 597,
+          "width": 672,
+          "lines": 9,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 408
+        },
+        "shinkai-shoujo": {
+          "firstY": 650,
+          "width": 672,
+          "lines": 7,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 5,
+          "crossed": false,
+          "titleY": 408
+        },
+        "work-millennium-parade": {
+          "firstY": 650,
+          "width": 672,
+          "lines": 7,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 6,
+          "crossed": false,
+          "titleY": 408
+        },
+        "night-dancer-imase": {
+          "firstY": 597,
+          "width": 672,
+          "lines": 9,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 2,
+          "crossed": false,
+          "titleY": 408
+        }
+      },
+      "deepSwitchY": -1919,
+      "returned": true
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "viewport": [
+        393,
+        852
+      ],
+      "samples": {
+        "doushite-takase-toya": {
+          "firstY": 512,
+          "width": 361,
+          "lines": 10,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 314
+        },
+        "mousou-kanshou-daishou-renmei": {
+          "firstY": 512,
+          "width": 361,
+          "lines": 10,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 314
+        },
+        "senbonzakura": {
+          "firstY": 512,
+          "width": 361,
+          "lines": 10,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 314
+        },
+        "shinkai-shoujo": {
+          "firstY": 512,
+          "width": 361,
+          "lines": 10,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 5,
+          "crossed": false,
+          "titleY": 314
+        },
+        "work-millennium-parade": {
+          "firstY": 512,
+          "width": 361,
+          "lines": 10,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 6,
+          "crossed": false,
+          "titleY": 314
+        },
+        "night-dancer-imase": {
+          "firstY": 478,
+          "width": 361,
+          "lines": 12,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 2,
+          "crossed": false,
+          "titleY": 314
+        }
+      },
+      "returned": true
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "viewport": [
+        320,
+        570
+      ],
+      "samples": {
+        "doushite-takase-toya": {
+          "firstY": 625,
+          "width": 294,
+          "lines": 0,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 308
+        },
+        "mousou-kanshou-daishou-renmei": {
+          "firstY": 657,
+          "width": 294,
+          "lines": 0,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 340
+        },
+        "senbonzakura": {
+          "firstY": 517,
+          "width": 294,
+          "lines": 1,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 282
+        },
+        "shinkai-shoujo": {
+          "firstY": 647,
+          "width": 294,
+          "lines": 0,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 5,
+          "crossed": false,
+          "titleY": 330
+        },
+        "work-millennium-parade": {
+          "firstY": 625,
+          "width": 294,
+          "lines": 0,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 6,
+          "crossed": false,
+          "titleY": 308
+        },
+        "night-dancer-imase": {
+          "firstY": 567,
+          "width": 294,
+          "lines": 0,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 2,
+          "crossed": false,
+          "titleY": 292
+        }
+      },
+      "returned": true
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "viewport": [
+        852,
+        393
+      ],
+      "samples": {
+        "doushite-takase-toya": {
+          "firstY": 461,
+          "width": 493,
+          "lines": 0,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 235
+        },
+        "mousou-kanshou-daishou-renmei": {
+          "firstY": 228,
+          "width": 493,
+          "lines": 5,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 2
+        },
+        "senbonzakura": {
+          "firstY": 228,
+          "width": 493,
+          "lines": 5,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 2
+        },
+        "shinkai-shoujo": {
+          "firstY": 451,
+          "width": 493,
+          "lines": 0,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 5,
+          "crossed": false,
+          "titleY": 225
+        },
+        "work-millennium-parade": {
+          "firstY": 451,
+          "width": 493,
+          "lines": 0,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 6,
+          "crossed": false,
+          "titleY": 225
+        },
+        "night-dancer-imase": {
+          "firstY": 413,
+          "width": 493,
+          "lines": 0,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 2,
+          "crossed": false,
+          "titleY": 235
+        }
+      },
+      "deepSwitchY": -2363,
+      "returned": true
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "viewport": [
+        1440,
+        920
+      ],
+      "samples": {
+        "doushite-takase-toya": {
+          "firstY": 650,
+          "width": 672,
+          "lines": 7,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 408
+        },
+        "mousou-kanshou-daishou-renmei": {
+          "firstY": 650,
+          "width": 672,
+          "lines": 7,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 408
+        },
+        "senbonzakura": {
+          "firstY": 597,
+          "width": 672,
+          "lines": 9,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 4,
+          "crossed": false,
+          "titleY": 408
+        },
+        "shinkai-shoujo": {
+          "firstY": 650,
+          "width": 672,
+          "lines": 7,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 5,
+          "crossed": false,
+          "titleY": 408
+        },
+        "work-millennium-parade": {
+          "firstY": 650,
+          "width": 672,
+          "lines": 7,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 6,
+          "crossed": false,
+          "titleY": 408
+        },
+        "night-dancer-imase": {
+          "firstY": 597,
+          "width": 672,
+          "lines": 9,
+          "minTarget": 44,
+          "overflow": 0,
+          "ruby": 2,
+          "crossed": false,
+          "titleY": 408
+        }
+      },
+      "deepSwitchY": -2002,
+      "returned": true
+    }
+  ]
+}
