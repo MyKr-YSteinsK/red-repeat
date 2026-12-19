@@ -61,12 +61,22 @@ def inspect_article(page, topic, occ, translations):
     citations = re.findall(r"\]\((https://[^\s()]+)\)", body)
     sources = page.locator(".explain-sources")
     assert sources.locator("li span").all_text_contents() == citations, (title, citations)
-    if sources.count():
-        toggle = sources.first.locator("summary")
+    for group in sources.all():
+        toggle = group.locator("summary")
         toggle.press("Enter")
-        assert sources.first.locator("li").first.is_visible()
+        assert group.locator("li").first.is_visible()
         settle(page)
         toggle.press("Enter")
+    chapters = re.findall(r"^## (.+)$", body, re.MULTILINE)
+    headings = page.locator(".feature-markdown > h3")
+    assert headings.all_text_contents() == chapters, title
+    if chapters:
+        menu = page.locator(".explain-chapter-navigation")
+        assert menu.locator("nav button").count() == len(chapters)
+        menu.locator("summary").press("Enter")
+        menu.locator("nav button").last.press("Enter")
+        settle(page)
+        assert headings.last.evaluate("node => node === document.activeElement"), title
     quotes = page.locator(".explain-lyric-quote")
     actual = quotes.evaluate_all("""elements => elements.map(node => {
       const rects=[...node.querySelectorAll('rt')].map(el=>el.getBoundingClientRect())
@@ -84,14 +94,14 @@ def inspect_article(page, topic, occ, translations):
         expected = [o["id"] for o in occ if o["segmentId"] == segment]
         assert item["options"] == expected and item["translation"] == translations[segment], (title, segment)
         assert not item["crossed"] and item["tap"] >= 44, (title, segment, item)
-    return actual, len(citations)
+    return actual, len(citations), len(chapters)
 
 
 def visit(page, edition, slug, output, play, capture):
     loc = page.locator
     occ = load(edition["timelineUrl"])["occurrences"]
     translations = {s["id"]: s["translation"] for s in load(edition["lyricsUrl"])["segments"]}
-    result = {"articles": 0, "quotes": 0, "sources": 0, "played": []}
+    result = {"articles": 0, "chapters": 0, "quotes": 0, "sources": 0, "played": []}
 
     def button(name):
         return page.get_by_role("button", name=name, exact=True)
@@ -142,7 +152,8 @@ def visit(page, edition, slug, output, play, capture):
         settle(page)
         if index == 0:
             shot("story")
-        items, links = inspect_article(page, topic, occ, translations)
+        items, links, chapters = inspect_article(page, topic, occ, translations)
+        result["chapters"] += chapters
         result["quotes"] += len(items)
         result["articles"] += 1
         result["sources"] += links

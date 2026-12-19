@@ -6,6 +6,11 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 SAMPLES = {
+    "doushite-takase-toya": 1, "mousou-kanshou-daishou-renmei": 5,
+    "senbonzakura": 5, "shinkai-shoujo": 2, "work-millennium-parade": 4,
+    "night-dancer-imase": 2,
+}
+PRE_REWRITE_SAMPLES = {
     "doushite-takase-toya": 1, "mousou-kanshou-daishou-renmei": 8,
     "senbonzakura": 6, "shinkai-shoujo": 7, "work-millennium-parade": 6,
     "night-dancer-imase": 2,
@@ -60,7 +65,8 @@ def visit(browser, name, w, h, args):
     def button(label):
         return page.get_by_role("button", name=label, exact=True)
 
-    for song, index in SAMPLES.items():
+    samples = PRE_REWRITE_SAMPLES if args.previous_corpus or args.baseline else SAMPLES
+    for song, index in samples.items():
         page.goto(base)
         if w == 320:
             page.evaluate("document.documentElement.style.fontSize='20px'")
@@ -165,6 +171,8 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("commit")
     parser.add_argument("--baseline", action="store_true")
+    parser.add_argument("--previous-corpus", action="store_true",
+                        help="Pick the older articles without disabling the reader assertions")
     parser.add_argument("--port", type=int, default=4299)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
