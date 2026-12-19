@@ -1,0 +1,355 @@
+{
+  "commit": "1856c7639026",
+  "runs": [
+    {
+      "engine": "edge",
+      "version": "159.0.4402.55",
+      "width": 393,
+      "height": 852,
+      "resume": {
+        "top": 68,
+        "height": 106,
+        "visible": true
+      },
+      "queue": {
+        "top": 249,
+        "height": 44,
+        "visible": true
+      },
+      "firstVisitY": 188,
+      "searchY": 188,
+      "firstSongY": 306,
+      "rowHeight": 77.8,
+      "technicalLabels": 0,
+      "minTarget": 44,
+      "reorder": {
+        "focused": true,
+        "links": 6,
+        "animation": 1
+      },
+      "reopened": true,
+      "returnFocus": true,
+      "lastBefore": {
+        "top": 653,
+        "height": 54,
+        "visible": true
+      },
+      "lastAfter": {
+        "top": 653,
+        "height": 54,
+        "visible": true
+      },
+      "lastFocus": true
+    },
+    {
+      "engine": "edge",
+      "version": "159.0.4402.55",
+      "width": 320,
+      "height": 570,
+      "resume": {
+        "top": 64,
+        "height": 80,
+        "visible": true
+      },
+      "queue": {
+        "top": 226,
+        "height": 44,
+        "visible": true
+      },
+      "firstVisitY": 155,
+      "searchY": 155,
+      "firstSongY": 286,
+      "rowHeight": 138.9,
+      "technicalLabels": 0,
+      "minTarget": 44,
+      "reorder": {
+        "focused": true,
+        "links": 6,
+        "animation": 0
+      },
+      "reopened": true,
+      "returnFocus": true,
+      "lastBefore": {
+        "top": 280,
+        "height": 110,
+        "visible": true
+      },
+      "lastAfter": {
+        "top": 280,
+        "height": 110,
+        "visible": true
+      },
+      "lastFocus": true
+    },
+    {
+      "engine": "edge",
+      "version": "159.0.4402.55",
+      "width": 852,
+      "height": 393,
+      "resume": {
+        "top": 89,
+        "height": 64,
+        "visible": true
+      },
+      "queue": {
+        "top": 219,
+        "height": 44,
+        "visible": true
+      },
+      "firstVisitY": 162,
+      "searchY": 162,
+      "firstSongY": 276,
+      "rowHeight": 77.8,
+      "technicalLabels": 0,
+      "minTarget": 44,
+      "reorder": {
+        "focused": true,
+        "links": 6,
+        "animation": 1
+      },
+      "reopened": true,
+      "returnFocus": true,
+      "lastBefore": {
+        "top": 219,
+        "height": 54,
+        "visible": true
+      },
+      "lastAfter": {
+        "top": 219,
+        "height": 54,
+        "visible": true
+      },
+      "lastFocus": true
+    },
+    {
+      "engine": "edge",
+      "version": "159.0.4402.55",
+      "width": 1440,
+      "height": 920,
+      "resume": {
+        "top": 115,
+        "height": 200,
+        "visible": true
+      },
+      "queue": {
+        "top": 390,
+        "height": 44,
+        "visible": true
+      },
+      "firstVisitY": 329,
+      "searchY": 329,
+      "firstSongY": 446,
+      "rowHeight": 77.8,
+      "technicalLabels": 0,
+      "minTarget": 44,
+      "reorder": {
+        "focused": true,
+        "links": 6,
+        "animation": 1
+      },
+      "reopened": true,
+      "returnFocus": true,
+      "lastBefore": {
+        "top": 746,
+        "height": 54,
+        "visible": true
+      },
+      "lastAfter": {
+        "top": 746,
+        "height": 54,
+        "visible": true
+      },
+      "lastFocus": true
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "width": 393,
+      "height": 852,
+      "resume": {
+        "top": 68,
+        "height": 106,
+        "visible": true
+      },
+      "queue": {
+        "top": 249,
+        "height": 44,
+        "visible": true
+      },
+      "firstVisitY": 188,
+      "searchY": 188,
+      "firstSongY": 306,
+      "rowHeight": 77.8,
+      "technicalLabels": 0,
+      "minTarget": 44,
+      "reorder": {
+        "focused": true,
+        "links": 6,
+        "animation": 1
+      },
+      "reopened": true,
+      "returnFocus": true,
+      "lastBefore": {
+        "top": 653,
+        "height": 54,
+        "visible": true
+      },
+      "lastAfter": {
+        "top": 653,
+        "height": 54,
+        "visible": true
+      },
+      "lastFocus": true
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "width": 320,
+      "height": 570,
+      "resume": {
+        "top": 64,
+        "height": 80,
+        "visible": true
+      },
+      "queue": {
+        "top": 226,
+        "height": 44,
+        "visible": true
+      },
+      "firstVisitY": 155,
+      "searchY": 155,
+      "firstSongY": 286,
+      "rowHeight": 138.9,
+      "technicalLabels": 0,
+      "minTarget": 44,
+      "reorder": {
+        "focused": true,
+        "links": 6,
+        "animation": 0
+      },
+      "reopened": true,
+      "returnFocus": true,
+      "lastBefore": {
+        "top": 280,
+        "height": 110,
+        "visible": true
+      },
+      "lastAfter": {
+        "top": 280,
+        "height": 110,
+        "visible": true
+      },
+      "lastFocus": true
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "width": 852,
+      "height": 393,
+      "resume": {
+        "top": 89,
+        "height": 64,
+        "visible": true
+      },
+      "queue": {
+        "top": 219,
+        "height": 44,
+        "visible": true
+      },
+      "firstVisitY": 162,
+      "searchY": 162,
+      "firstSongY": 276,
+      "rowHeight": 77.8,
+      "technicalLabels": 0,
+      "minTarget": 44,
+      "reorder": {
+        "focused": true,
+        "links": 6,
+        "animation": 1
+      },
+      "reopened": true,
+      "returnFocus": true,
+      "lastBefore": {
+        "top": 219,
+        "height": 54,
+        "visible": true
+      },
+      "lastAfter": {
+        "top": 219,
+        "height": 54,
+        "visible": true
+      },
+      "lastFocus": true
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "width": 1440,
+      "height": 920,
+      "resume": {
+        "top": 115,
+        "height": 200,
+        "visible": true
+      },
+      "queue": {
+        "top": 390,
+        "height": 44,
+        "visible": true
+      },
+      "firstVisitY": 329,
+      "searchY": 329,
+      "firstSongY": 446,
+      "rowHeight": 77.8,
+      "technicalLabels": 0,
+      "minTarget": 44,
+      "reorder": {
+        "focused": true,
+        "links": 6,
+        "animation": 1
+      },
+      "reopened": true,
+      "returnFocus": true,
+      "lastBefore": {
+        "top": 746,
+        "height": 54,
+        "visible": true
+      },
+      "lastAfter": {
+        "top": 746,
+        "height": 54,
+        "visible": true
+      },
+      "lastFocus": true
+    }
+  ],
+  "states": [
+    {
+      "engine": "edge",
+      "empty": "在学唱或全曲选中一句，点「＋待练」即可收在这里。",
+      "invalid": "本机待练数据无法验证，已保留原数据；请先导出个人备份以便检查。",
+      "progress": [
+        "14",
+        "15"
+      ],
+      "error": "下载失败，请检查网络后重试。",
+      "offlineReady": 3,
+      "coverRestored": true,
+      "removeLabel": "移除下载",
+      "queueAfterRemovingDownload": 7
+    },
+    {
+      "engine": "webkit",
+      "empty": "在学唱或全曲选中一句，点「＋待练」即可收在这里。",
+      "invalid": "本机待练数据无法验证，已保留原数据；请先导出个人备份以便检查。",
+      "progress": [
+        "14",
+        "15"
+      ],
+      "error": "下载失败，请检查网络后重试。",
+      "offlineReady": 3,
+      "coverRestored": true,
+      "removeLabel": "移除下载",
+      "queueAfterRemovingDownload": 7
+    }
+  ]
+}
