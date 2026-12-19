@@ -7,9 +7,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from playwright.sync_api import sync_playwright
-
 from reader_geometry import READER_GEOMETRY
-
 
 ADDITIONS = ("burn-it-out-elley", "rasen-acoustic-9lana", "pluto-clan-queen", "gasshow-illion")
 BASE = "http://127.0.0.1:4299/red-repeat/"
@@ -85,6 +83,45 @@ def check_lines(lines, occurrences, segments, full=False):
     return len(rendered)
 
 
+def check_hints(rows, occurrences, segments):
+    """Open every hint near the dock, including repeated performances of the same text."""
+    expected = {o["id"]: segments[o["segmentId"]]["notes"] for o in occurrences
+                if segments[o["segmentId"]].get("notes")}
+    if not expected:
+        assert not rows.locator(".practice-note").count()
+        return 0
+    result = rows.evaluate_all("""async rows => {
+      const frame = () => new Promise(r=>requestAnimationFrame(r))
+      const checked = {}
+      for (const row of rows) {
+        const details = row.querySelector('.practice-note')
+        if (!details) continue
+        const button = details.querySelector('summary')
+        const {bottom} = readerBounds(button)
+        scrollBy({top:button.getBoundingClientRect().bottom-bottom+8,behavior:'instant'})
+        await frame()
+        const hit = readerVisible(button) && button.getBoundingClientRect().height>=44
+        button.click()
+        await frame()
+        const r = details.getBoundingClientRect(), area = readerBounds(button)
+        const visible = readerVisible(button) && (r.height>area.bottom-area.top || r.bottom<=area.bottom+1)
+        const notes = [...details.querySelectorAll('p')].map(p => {
+          const title = p.querySelector('strong')?.textContent
+          return { ...(title ? {title} : {}), body:p.lastChild.textContent }
+        })
+        checked[row.dataset.occurrenceId]={notes, hit, visible, open:details.open, width:details.scrollWidth<=details.clientWidth+1}
+        button.click()
+        await frame()
+      }
+      return checked
+    }""")
+    assert expected.keys() == result.keys()
+    for oid, row in result.items():
+        assert row.pop("notes") == expected[oid]
+        assert all(row.values()), (oid, row)
+    return len(expected)
+
+
 def inspect_article(page, topic, occ, segments):
     body = (Path("dist") / unquote(topic["url"].lstrip("/"))).read_text("utf8")
     refs = re.findall(r"\[\[segment:([^\]]+)\]\]", body)
@@ -158,6 +195,7 @@ def visit(page, edition, slug, output, play, capture):
     by_id = {o["id"]: o for o in occ}
     result["practiceLines"] = 0
     result["practiceUnits"] = 0
+    result["hints"] = 0
     for index, unit in enumerate(units if play else units[:1]):
         if index:
             button("下一段").click()
@@ -171,6 +209,8 @@ def visit(page, edition, slug, output, play, capture):
                 loc(".practice-original").first.tap()
                 result["played"].append(playing(page, expected[0]))
                 pause()
+        if play:
+            result["hints"] += check_hints(practice, expected, segments)
     button("全曲").click()
     loc(".full-song-original").first.wait_for()
     settle(page)

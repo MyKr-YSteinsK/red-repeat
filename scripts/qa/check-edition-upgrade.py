@@ -100,7 +100,7 @@ def compare_editions(previous, current, lyrics):
         entry = after[song]
         assert dict(card, editionUrl=entry["editionUrl"]) == entry
         old, new = read(previous, card["editionUrl"]), read(current, entry["editionUrl"])
-        updates = dict(features=new["features"], contentHash=new["contentHash"])
+        updates = {"features": new["features"], "contentHash": new["contentHash"]}
         if lyrics and old != new:
             assert old["lyricsUrl"] != new["lyricsUrl"]
             updates["lyricsUrl"] = new["lyricsUrl"]
@@ -139,8 +139,8 @@ def fixture(root, old):
     practice = read(root, old["practiceUrl"])
     occ = read(root, old["timelineUrl"])["occurrences"]
     units = {id_: u["id"] for u in practice["units"] for id_ in u["occurrenceIds"]}
-    identity = dict(songId=song, editionContentHash=old["contentHash"],
-                    audioSourceHash=old["audio"]["sourceHash"], timelineUrl=old["timelineUrl"])
+    identity = {"songId": song, "editionContentHash": old["contentHash"],
+                    "audioSourceHash": old["audio"]["sourceHash"], "timelineUrl": old["timelineUrl"]}
     queued = next(o for o in occ if o["id"] == "o016")
     q = dict(**identity, practiceUnitId=units[queued["id"]], occurrenceId=queued["id"],
              segmentId=queued["segmentId"], addedAt=1001)
@@ -160,10 +160,10 @@ def fixture(root, old):
         "red-repeat:timing-overrides:v3:" + song: timing,
         RESUME: dict(**identity, schemaVersion=1, mode="explain",
                      featureId=old["features"][1]["id"], updatedAt=2000),
-        QUEUE: dict(schemaVersion=1, items=[q]),
-        "red-repeat:practice:" + song: dict(schemaVersion=1, practiceUnitId=units["o002"],
-                                           currentOccurrenceId="o002", updatedAt=1000,
-                                           coveredUntilByUnit={units["o002"]: "o002"}),
+        QUEUE: {"schemaVersion": 1, "items": [q]},
+        "red-repeat:practice:" + song: {"schemaVersion": 1, "practiceUnitId": units["o002"],
+                                           "currentOccurrenceId": "o002", "updatedAt": 1000,
+                                           "coveredUntilByUnit": {units["o002"]: "o002"}},
         "red-repeat:practice-rate:v1:" + song: "0.8",
     }
 
@@ -198,7 +198,7 @@ def exercise(browser, server, new_root, expected_sha, song, lyrics):
     report("builds", song=song, before=read(old_root, "version.json")["commit"], after=expected_sha[:12],
            edge=browser.version, beforeHash=old["contentHash"], afterHash=new["contentHash"])
     start, clip_id, records = fixture(old_root, old)
-    context = browser.new_context(viewport=dict(width=393, height=852), has_touch=True,
+    context = browser.new_context(viewport={"width": 393, "height": 852}, has_touch=True,
                                   service_workers="allow", accept_downloads=True)
     errors = []
     page = context.new_page()
