@@ -21,12 +21,13 @@ SAMPLE = """selectors => {
     return Array.from(ctx.getImageData(0, 0, 1, 1).data)
   }
   const over = (top, base) => base.map((v,i) => v + (top[i]-v)*top[3]/255)
-  const lum = rgb => rgb.reduce((sum, c, i) => {
+  const lum = rgb => rgb.slice(0,3).reduce((sum, c, i) => {
     c /= 255
     return sum + [0.2126,0.7152,0.0722][i]*(c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4)
   },0)
   const contrast = (fg, bg) => {
     const [a,b] = [lum(bg),lum(over(fg,bg))].sort((x,y) => y-x)
+    if (!Number.isFinite(a + b)) throw Error('Invalid color sample')
     return Math.floor((a+.05)/(b+.05)*100)/100
   }
   if (selectors === 'indicators') {
@@ -275,7 +276,7 @@ def main():
                     for theme, metrics in sample.items():
                         violations.extend((key, view, theme, s, n)
                                           for s, n in metrics["text"].items() if n < 4.5)
-                (args.output / "appearance.json").write_text(json.dumps(report, indent=2), encoding="utf8")
+                (args.output / "appearance.json").write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf8")
             browser.close()
         print("Low contrast samples", violations)
         assert args.baseline or not violations
