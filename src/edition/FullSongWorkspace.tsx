@@ -8,6 +8,7 @@ import {
   useState,
   type CSSProperties,
   type FormEvent,
+  type ReactNode,
   type RefObject,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
@@ -20,16 +21,15 @@ import type {
   AssembledSongEdition,
 } from '../runtime/song-edition'
 import type { Section } from '../library/schema'
-import {
-  createPracticeIndex,
-  type PracticeIndex,
-} from '../practice/practice-scope'
+import { createPracticeIndex } from '../practice/practice-scope'
+import { prefersReducedMotion } from '../navigation/stable-context-transition'
 import {
   PRACTICE_PLAYBACK_RATES,
   savePracticePlaybackRate,
 } from '../practice/practice-rate'
 import { useAudioProgress } from './use-audio-progress'
 import { LyricText } from './LyricText'
+import { getReadableViewport, visibleLyricTop } from './lyric-viewport'
 import { useSongEditionPlayback } from './use-song-edition-playback'
 import { useSessionViewState } from './song-playback-context'
 import type { SongPlaybackSession } from './song-playback-session'
@@ -71,11 +71,12 @@ export function FullSongWorkspace({
   const [message, setMessage] = useState<string>()
   const [skipAutoFollowOccurrenceId, setSkipAutoFollowOccurrenceId] = useState<
     string | undefined
-  >(() => hasVisitedFullSong ? playback.resolution.primaryOccurrence?.id : undefined)
+  >(() => hasVisitedFullSong || initialOccurrenceId ? playback.resolution.primaryOccurrence?.id : undefined)
   const [pendingPlaybackStartOccurrenceId, setPendingPlaybackStartOccurrenceId] =
     useState<string>()
   const workspaceRef = useRef<HTMLElement | null>(null)
   const playerRef = useRef<HTMLElement | null>(null)
+  const resumeRowId = useRef(hasVisitedFullSong ? undefined : initialOccurrenceId)
 
   useLayoutEffect(() => {
     const workspace = workspaceRef.current
@@ -89,6 +90,15 @@ export function FullSongWorkspace({
       )
     }
     measurePlayer()
+    // Resume only once. A return from another mode has its own reading anchor.
+    if (resumeRowId.current) {
+      const row = workspace.querySelector<HTMLElement>('.full-song-occurrence.is-selected')
+      if (row && row.dataset.occurrenceId === resumeRowId.current) {
+        revealLyricRow(row, 'auto')
+        row.querySelector<HTMLButtonElement>('.full-song-original')?.focus({ preventScroll: true })
+      }
+      resumeRowId.current = undefined
+    }
     const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measurePlayer)
     observer?.observe(player)
     window.addEventListener('resize', measurePlayer)
@@ -110,8 +120,20 @@ export function FullSongWorkspace({
     [model.practice, model.timeline],
   )
   const { playOccurrenceContinuously } = playback
+  // The first tap can add an action row to the bottom player. Only compensate
+  // if it covers the tapped lyric. Playback ticks and manual browsing stay free.
+  const tappedLyric = useRef<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    const target = tappedLyric.current
+    if (!target) return
+    tappedLyric.current = null
+    const rect = target.getBoundingClientRect()
+    const delta = rect.top - visibleLyricTop(rect, rect.top)
+    if (Math.abs(delta) > .5) window.scrollTo({ top: Math.max(0, window.scrollY + delta), behavior: 'auto' })
+  })
   const handleSelectOccurrence = useCallback(
-    (assembledOccurrence: AssembledOccurrence): void => {
+    (assembledOccurrence: AssembledOccurrence, target: HTMLButtonElement): void => {
+      tappedLyric.current = target
       setSelectedOccurrenceId(assembledOccurrence.occurrence.id)
       onResumeOccurrence?.(assembledOccurrence.occurrence.id)
       setSelectedSectionId(undefined)
@@ -311,6 +333,9 @@ export function FullSongWorkspace({
     isPlaying && !primaryOccurrenceId
       ? playback.resolution.currentSection?.id
       : selectedSectionId
+  const selectedLine = visibleSelectedOccurrenceId
+    ? model.occurrencesById[visibleSelectedOccurrenceId]
+    : undefined
   const scrollToTop = useCallback((): void => {
     if (typeof window !== 'undefined') {
       window.scrollTo({
@@ -323,7 +348,11 @@ export function FullSongWorkspace({
     setSkipAutoFollowOccurrenceId(undefined)
     setPendingPlaybackStartOccurrenceId(undefined)
     setFollowLyrics(true)
-    if (!primaryOccurrenceId) return
+    if (!primaryOccurrenceId) {
+      workspaceRef.current?.querySelector<HTMLButtonElement>('.full-song-instrumental-marker.is-playing')
+        ?.focus({ preventScroll: true })
+      return
+    }
 
     const rows = workspaceRef.current?.querySelectorAll<HTMLElement>('[data-occurrence-id]')
     const current = Array.from(rows ?? []).find((row) => row.dataset.occurrenceId === primaryOccurrenceId)
@@ -367,6 +396,7 @@ export function FullSongWorkspace({
           model={model}
           activeOccurrenceIds={activeOccurrenceIds}
           primaryOccurrenceId={primaryOccurrenceId}
+          isPlaying={isPlaying}
           selectedOccurrenceId={visibleSelectedOccurrenceId}
           selectedSectionId={visibleSelectedSectionId}
           playingSectionId={
@@ -379,16 +409,8 @@ export function FullSongWorkspace({
           suppressAutoFollowOccurrenceId={skipAutoFollowOccurrenceId}
           translationVisible={preferences.translationVisible}
           romajiVisible={preferences.romajiVisible}
-          practiceIndex={practiceIndex}
           onSelectOccurrence={handleSelectOccurrence}
-          onReplayOccurrence={handleReplayOccurrence}
           onSelectSection={handleSelectSection}
-          onStartPracticeUnit={
-            onStartPracticeUnit ? handleStartPractice : undefined
-          }
-          onShowRelatedExplain={onShowRelatedExplain}
-          createTimingDebuggerHref={createTimingDebuggerHref}
-          onAddToQueue={onAddToQueue ? handleAddToQueue : undefined}
         />
         <FullSongPlayer
           playerRef={playerRef}
@@ -396,11 +418,47 @@ export function FullSongWorkspace({
           engine={playback.engine}
           session={playback.session}
           sectionLabel={playback.resolution.currentSection?.label ?? '间奏 / 空白'}
+          selectedLyrics={selectedLine?.segment.lyrics}
           message={message}
           onReturnToCurrent={followLyrics ? undefined : returnToCurrentLine}
           onScrollToTop={scrollToTop}
           onReset={resetPlayback}
-        />
+        >
+          {selectedLine && (
+            <div
+              key={selectedLine.occurrence.id}
+              role="group"
+              aria-label={`当前句操作：${selectedLine.segment.lyrics}`}
+              className="full-song-quick-actions"
+            >
+              <button type="button" aria-label="再听这句" onClick={() => handleReplayOccurrence(selectedLine)}>
+                再听
+              </button>
+              {onStartPracticeUnit && practiceIndex.unitIdByOccurrenceId.has(selectedLine.occurrence.id) && (
+                <button type="button" aria-label="开始学这一段 →" onClick={() => handleStartPractice(selectedLine)}>
+                  学这段
+                </button>
+              )}
+              {onShowRelatedExplain && (
+                <button
+                  type="button"
+                  aria-label="看相关讲解"
+                  onClick={() => onShowRelatedExplain(selectedLine.occurrence.id, selectedLine.segment.id)}
+                >
+                  讲解
+                </button>
+              )}
+              {createTimingDebuggerHref && (
+                <a aria-label="校准这句" href={createTimingDebuggerHref(selectedLine.occurrence.id)}>校准</a>
+              )}
+              {onAddToQueue && (
+                <button type="button" aria-label="加入待练" onClick={() => handleAddToQueue(selectedLine)}>
+                  ＋待练
+                </button>
+              )}
+            </div>
+          )}
+        </FullSongPlayer>
       </div>
     </section>
   )
@@ -408,6 +466,7 @@ export function FullSongWorkspace({
 
 interface FullSongLyricsProps {
   model: AssembledSongEdition
+  isPlaying: boolean
   activeOccurrenceIds: ReadonlySet<string>
   primaryOccurrenceId?: string
   selectedOccurrenceId?: string
@@ -418,18 +477,13 @@ interface FullSongLyricsProps {
   suppressAutoFollowOccurrenceId?: string
   translationVisible: boolean
   romajiVisible: boolean
-  practiceIndex: PracticeIndex
-  onSelectOccurrence: (occurrence: AssembledOccurrence) => void
-  onReplayOccurrence: (occurrence: AssembledOccurrence) => void
+  onSelectOccurrence: (occurrence: AssembledOccurrence, target: HTMLButtonElement) => void
   onSelectSection: (section: Section) => void
-  onStartPracticeUnit?: (occurrence: AssembledOccurrence) => void
-  onShowRelatedExplain?: (occurrenceId: string, segmentId: string) => void
-  createTimingDebuggerHref?: (occurrenceId: string) => string
-  onAddToQueue?: (occurrence: AssembledOccurrence) => 'added' | 'duplicate' | 'full' | 'unavailable'
 }
 
 function FullSongLyrics({
   model,
+  isPlaying,
   activeOccurrenceIds,
   primaryOccurrenceId,
   selectedOccurrenceId,
@@ -440,14 +494,8 @@ function FullSongLyrics({
   suppressAutoFollowOccurrenceId,
   translationVisible,
   romajiVisible,
-  practiceIndex,
   onSelectOccurrence,
-  onReplayOccurrence,
   onSelectSection,
-  onStartPracticeUnit,
-  onShowRelatedExplain,
-  createTimingDebuggerHref,
-  onAddToQueue,
 }: FullSongLyricsProps) {
   const occurrenceElements = useRef(new Map<string, HTMLElement>())
   const registerRow = useCallback((id: string, element: HTMLElement | null) => {
@@ -456,8 +504,10 @@ function FullSongLyrics({
   }, [])
   const pendingScrollSuppressionRef = useRef<string | undefined>(undefined)
   const lastScrollSuppressionRequestRef = useRef<string | undefined>(undefined)
+  const stream = useRef<HTMLDivElement>(null)
+  const lastTarget = useRef<HTMLElement | undefined>(undefined)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!suppressAutoFollowOccurrenceId) {
       lastScrollSuppressionRequestRef.current = undefined
       pendingScrollSuppressionRef.current = undefined
@@ -468,41 +518,31 @@ function FullSongLyrics({
       pendingScrollSuppressionRef.current = suppressAutoFollowOccurrenceId
     }
 
-    if (!followLyrics || !primaryOccurrenceId) {
+    if (!followLyrics) {
+      lastTarget.current = undefined
       return
     }
 
-    if (pendingScrollSuppressionRef.current) {
+    // A gap within a vocal section has no marker. Leave its reading position alone.
+    const element = primaryOccurrenceId
+      ? occurrenceElements.current.get(primaryOccurrenceId)
+      : stream.current?.querySelector<HTMLElement>('.full-song-instrumental-marker.is-playing')
+    const previous = lastTarget.current
+    lastTarget.current = element ?? undefined
+    if (!element) return
+    if (primaryOccurrenceId && pendingScrollSuppressionRef.current) {
       pendingScrollSuppressionRef.current = undefined
       return
     }
 
-    const element = occurrenceElements.current.get(primaryOccurrenceId)
-    if (!element) {
-      return
-    }
-
-    const rect = element.getBoundingClientRect()
-    if (rect.height <= 0) return
-    const readable = getReadableViewport(rect)
-    const margin = 16
-    if (
-      rect.top >= readable.top + margin &&
-      rect.bottom <= readable.bottom - margin
-    ) return
-
-    const availableHeight = Math.max(0, readable.bottom - readable.top)
-    const desiredTop = rect.height > availableHeight - margin * 2
-      ? readable.top + margin
-      : readable.top + Math.max(margin, (availableHeight - rect.height) / 2)
-    window.scrollTo({
-      top: Math.max(0, window.scrollY + rect.top - desiredTop),
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-    })
-  }, [followLyrics, primaryOccurrenceId, suppressAutoFollowOccurrenceId])
+    // Cancel the previous glide on pause without starting a new one.
+    if (!isPlaying && previous === element) return
+    return revealLyricRow(element, !isPlaying || prefersReducedMotion() ? 'auto' : 'smooth')
+  }, [followLyrics, isPlaying, playingSectionId, primaryOccurrenceId, suppressAutoFollowOccurrenceId])
 
   return (
     <div
+      ref={stream}
       className="full-song-lyrics-stream"
       onWheel={onManualBrowse}
       onTouchMove={onManualBrowse}
@@ -540,16 +580,8 @@ function FullSongLyrics({
                   isSelected={selectedOccurrenceId === assembledOccurrence.occurrence.id}
                   translationVisible={translationVisible}
                   romajiVisible={romajiVisible}
-                  hasPracticeUnit={practiceIndex.unitIdByOccurrenceId.has(
-                    assembledOccurrence.occurrence.id,
-                  )}
                   registerRow={registerRow}
                   onSelect={onSelectOccurrence}
-                  onReplay={onReplayOccurrence}
-                  onStartPractice={onStartPracticeUnit}
-                  onShowRelatedExplain={onShowRelatedExplain}
-                  createTimingDebuggerHref={createTimingDebuggerHref}
-                  onAddToQueue={onAddToQueue}
                 />
               ))}
             </div>
@@ -567,14 +599,8 @@ const FullSongOccurrence = memo(function FullSongOccurrence({
   isSelected,
   translationVisible,
   romajiVisible,
-  hasPracticeUnit,
   registerRow,
   onSelect,
-  onReplay,
-  onStartPractice,
-  onShowRelatedExplain,
-  createTimingDebuggerHref,
-  onAddToQueue,
 }: {
   assembledOccurrence: AssembledOccurrence
   isActive: boolean
@@ -582,14 +608,8 @@ const FullSongOccurrence = memo(function FullSongOccurrence({
   isSelected: boolean
   translationVisible: boolean
   romajiVisible: boolean
-  hasPracticeUnit: boolean
   registerRow: (id: string, element: HTMLElement | null) => void
-  onSelect: (occurrence: AssembledOccurrence) => void
-  onReplay: (occurrence: AssembledOccurrence) => void
-  onStartPractice?: (occurrence: AssembledOccurrence) => void
-  onShowRelatedExplain?: (occurrenceId: string, segmentId: string) => void
-  createTimingDebuggerHref?: (occurrenceId: string) => string
-  onAddToQueue?: (occurrence: AssembledOccurrence) => 'added' | 'duplicate' | 'full' | 'unavailable'
+  onSelect: (occurrence: AssembledOccurrence, target: HTMLButtonElement) => void
 }) {
   const { occurrence, segment } = assembledOccurrence
   const visibleLayers = visibleLyricLayers(segment.layers, romajiVisible)
@@ -621,7 +641,7 @@ const FullSongOccurrence = memo(function FullSongOccurrence({
           className="full-song-original"
           type="button"
           aria-label={`从这里连续播放：${segment.lyrics}`}
-          onClick={() => onSelect(assembledOccurrence)}
+          onClick={(event) => onSelect(assembledOccurrence, event.currentTarget)}
         >
           <LyricText segment={segment} />
         </button>
@@ -639,48 +659,6 @@ const FullSongOccurrence = memo(function FullSongOccurrence({
           </div>
         ) : null}
       </div>
-      {isSelected ? (
-        <div className="full-song-quick-actions" aria-label="当前句操作">
-          <button className="full-song-quick-action" type="button" onClick={() => onReplay(assembledOccurrence)}>
-            再听这句
-          </button>
-          {hasPracticeUnit && onStartPractice ? (
-            <button
-              className="full-song-quick-action"
-              type="button"
-              onClick={() => onStartPractice(assembledOccurrence)}
-            >
-              开始学这一段 →
-            </button>
-          ) : null}
-          {onShowRelatedExplain ? (
-            <button
-              className="full-song-quick-action"
-              type="button"
-              onClick={() => onShowRelatedExplain(occurrence.id, segment.id)}
-            >
-              看相关讲解
-            </button>
-          ) : null}
-          {createTimingDebuggerHref ? (
-            <a
-              className="full-song-quick-action"
-              href={createTimingDebuggerHref(occurrence.id)}
-            >
-              校准这句
-            </a>
-          ) : null}
-          {onAddToQueue ? (
-            <button
-              className="full-song-quick-action"
-              type="button"
-              onClick={() => onAddToQueue(assembledOccurrence)}
-            >
-              加入待练
-            </button>
-          ) : null}
-        </div>
-      ) : null}
     </article>
   )
 })
@@ -696,21 +674,25 @@ function queueResultLabel(result: 'added' | 'duplicate' | 'full' | 'unavailable'
 }
 
 function FullSongPlayer({
+  children,
   playerRef,
   model,
   engine,
   session,
   sectionLabel,
+  selectedLyrics,
   message,
   onReturnToCurrent,
   onScrollToTop,
   onReset,
 }: {
+  children: ReactNode
   playerRef: RefObject<HTMLElement | null>
   model: AssembledSongEdition
   engine: AudioEngine | null
   session: SongPlaybackSession | null
   sectionLabel: string
+  selectedLyrics?: string
   message?: string
   onReturnToCurrent?: () => void
   onScrollToTop: () => void
@@ -810,9 +792,12 @@ function FullSongPlayer({
   return (
     <aside ref={playerRef} className="full-song-player" aria-label="全曲播放器">
       <div className="full-song-player-topline">
-        <span className="full-song-player-section" title={sectionLabel}>{sectionLabel}</span>
+        <span className="full-song-player-section" title={sectionLabel}>
+          {selectedLyrics ? `「${selectedLyrics}」` : sectionLabel}
+        </span>
         <span className="full-song-player-time">{timeLabel}</span>
       </div>
+      {children}
       <input
         className="full-song-player-progress"
         type="range"
@@ -871,31 +856,32 @@ function FullSongPlayer({
   )
 }
 
-function getReadableViewport(lyric: DOMRect): { top: number; bottom: number } {
-  const visualTop = window.visualViewport?.offsetTop ?? 0
-  const visualBottom = Math.min(
-    window.innerHeight,
-    visualTop + (window.visualViewport?.height ?? window.innerHeight),
-  )
-  let top = visualTop
-  const nav = document.querySelector<HTMLElement>('.practice-page-tools')
-  if (nav) {
-    const rect = nav.getBoundingClientRect()
-    const stickyTop = Number.parseFloat(getComputedStyle(nav).top) || 0
-    if (rect.top <= stickyTop + 1 && rect.bottom > 0) {
-      top = Math.max(top, rect.bottom)
-    }
-  }
+function revealLyricRow(element: HTMLElement, behavior: ScrollBehavior): void | (() => void) {
+  const rect = element.getBoundingClientRect()
+  if (rect.height <= 0) return
+  const readable = getReadableViewport(rect)
+  const margin = 16
+  if (rect.top >= readable.top + margin && rect.bottom <= readable.bottom - margin) return
 
-  let bottom = visualBottom
-  const player = document.querySelector<HTMLElement>('.full-song-player')
-  if (player && getComputedStyle(player).position === 'fixed') {
-    const rect = player.getBoundingClientRect()
-    if (rect.left < lyric.right && rect.right > lyric.left) {
-      bottom = Math.min(bottom, rect.top)
-    }
+  const availableHeight = readable.bottom - readable.top
+  const desiredTop = readable.top + Math.max(margin, (availableHeight - rect.height) / 2)
+  const delta = rect.top - desiredTop
+  const top = Math.max(0, window.scrollY + delta)
+  // A seek across several verses should never pan through all the intervening lines.
+  if (behavior !== 'smooth' || Math.abs(delta) > availableHeight) {
+    window.scrollTo({ top, behavior: 'auto' })
+    return
   }
-  return { top, bottom: Math.max(top, bottom) }
+  const willMove = Math.abs(window.scrollY - top) >= 1
+  window.scrollTo({ top, behavior })
+  if (!willMove) return
+  let moving = true
+  const finish = () => { moving = false }
+  document.addEventListener('scrollend', finish, { once: true })
+  return () => {
+    document.removeEventListener('scrollend', finish)
+    if (moving) window.scrollTo({ top: window.scrollY, behavior: 'instant' })
+  }
 }
 
 function formatPlayerTime(timeMs: number): string {
@@ -903,12 +889,4 @@ function formatPlayerTime(timeMs: number): string {
   const minutes = Math.floor(totalSeconds / 60)
   const seconds = totalSeconds % 60
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
-}
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
 }

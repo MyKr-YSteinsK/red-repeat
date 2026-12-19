@@ -36,7 +36,7 @@
 | `docs/project/CURRENT_STATE.md`、`SUPPORTING_DOCS_MANIFEST.md` | Plan-37–92 验收细表、版本快照、旧 owner 列表和历史待观察项。现行入口见[状态](STATUS.md)和[运行手册](RUNBOOK.md)。 |
 | `docs/project/CONTENT_QUALITY_BASELINE.md` | 各曲原文／译文／读音／引用的首轮审查与风险研究。重做内容任务前读取相关历史段落，按当前源复核。 |
 | `docs/archive/migration/RED-REPEAT-Development-Forensics-2026-08-26.md` | 早期项目取证、工程用时证据和观察边界。 |
-| `docs/project/WORK_CONTENT_REVIEW.md` | 在旧入口保留的独立工作稿。以各自已批准源包和当前 Canonical Library 判定实际状态。 |
+| `docs/project/WORK_CONTENT_REVIEW.md` | 独立审稿的已提交版本见固定提交，另有本地工作稿。以各自已批准源包和当前 Canonical Library 判定实际状态。 |
 | 原工作区本地复盘与 `docs/reviews/` | 仍是本地证据。保留原文件，可在新任务核对旧现象是否仍可复现。 |
 
 退役受版本控制的材料可从原基线读取。例如：
@@ -50,3 +50,9 @@ git show 'cfa91fb4a7b062feac725ba9c1d82b545fa4059b:docs/project/CURRENT_STATE.md
 `playback-ranges.ts` 及四份专用测试。已核对当前生产及 dev 入口和现有剩余测试的引用。
 现有歌曲级播放、Workbench 区间、持久化恢复、下载和 Workbox 路由由
 [运行手册](RUNBOOK.md)中的活动 owner 继续负责。
+
+## 版本与历史材料
+
+- 1.29.1 至 1.32.1 的基础重构、手机改版和三阶段发布记录保存在[原主线状态](https://github.com/MyKr-YSteinsK/red-repeat/blob/74dd7c5df104/docs/项目源文件/STATUS.md)。[1.32.1 发布](https://github.com/MyKr-YSteinsK/red-repeat/releases/tag/v1.32.1)
+- 1.33.0 集成 [Plan-99 至 116](https://github.com/MyKr-YSteinsK/red-repeat/pull/18)。[原阶段状态](https://github.com/MyKr-YSteinsK/red-repeat/blob/5497b942e76ec314f94d628396089e1c98b1e65d/docs/项目源文件/STATUS.md)记录各轮产品提交、浏览器构建和限制。歌曲资料见[四首新增来源](https://github.com/MyKr-YSteinsK/red-repeat/blob/5497b942e76ec314f94d628396089e1c98b1e65d/docs/plan109/来源.md)、[旧六曲参考](https://github.com/MyKr-YSteinsK/red-repeat/blob/5497b942e76ec314f94d628396089e1c98b1e65d/docs/plan110/来源.md)与[校订依据](https://github.com/MyKr-YSteinsK/red-repeat/blob/5497b942e76ec314f94d628396089e1c98b1e65d/docs/plan113/README.md)。
+- [Plan-117](https://github.com/MyKr-YSteinsK/red-repeat/issues/32) 收口。分阶段的截图、录屏、报告、临时测量、旧项目入口和早期指令样本均可从[固定提交的 docs](https://github.com/MyKr-YSteinsK/red-repeat/tree/5497b942e76ec314f94d628396089e1c98b1e65d/docs)查看。需要离线复查单项时可运行 `git archive --format=tar -o docs/delete/plan114.tar 5497b942e76e docs/plan114`，先确认目标目录存在、文件名未被使用。现行脚本仍在 `scripts/qa/`。

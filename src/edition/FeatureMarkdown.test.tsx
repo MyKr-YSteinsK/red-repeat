@@ -138,6 +138,28 @@ describe('Feature Markdown baseline', () => {
     expect(screen.queryByRole('script')).not.toBeInTheDocument()
   })
 
+  it('keeps trailing source addresses intact without interpreting raw links or inline references', () => {
+    const article = parseFeatureArticle({
+      descriptor: featureDescriptor,
+      content: [
+        '# Context',
+        '**正文**[采访](https://example.org/a_b_c)[原作](https://example.org/?a=1&b=2)',
+        '中间的 [注](https://example.org/) 保留。',
+        '正文[例](javascript:example)',
+      ].join('\n\n'),
+    })
+    const { container } = render(<ExplainArticleBody article={article} model={model} />)
+    const sources = container.querySelectorAll('details')
+    expect(sources).toHaveLength(1)
+    expect(sources[0]).not.toHaveAttribute('open')
+    expect(sources[0]).toHaveTextContent('https://example.org/a_b_c')
+    expect(sources[0]).toHaveTextContent('https://example.org/?a=1&b=2')
+    expect(screen.getByText('正文').tagName).toBe('STRONG')
+    expect(screen.getByText('中间的 [注](https://example.org/) 保留。')).toBeVisible()
+    expect(screen.getByText('正文[例](javascript:example)')).toBeVisible()
+    expect(container.querySelector('a')).toBeNull()
+  })
+
   it('renders stable unique DOM targets for repeated headings and lyric references', () => {
     const article = parseFeatureArticle({
       descriptor: { ...featureDescriptor, id: '章节/二重' },

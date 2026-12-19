@@ -1,5 +1,6 @@
 .lyric-ruby-text {
   white-space: pre-wrap;
+  line-break: strict;
 }
 
 .lyric-ruby-text ruby {
@@ -8,9 +9,15 @@
   white-space: nowrap;
 }
 
+/* Distribute short readings over longer bases when the column has room.
+   Centering avoids another line break on narrow WebKit viewports. */
+@media (min-width: 375px) {
+  .lyric-ruby-text ruby { ruby-align: space-around; }
+}
+
 .lyric-ruby-text rt {
   color: var(--color-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-lyric);
   font-size: 0.52em;
   font-weight: 500;
   letter-spacing: 0.02em;

@@ -1,0 +1,1351 @@
+{
+  "segments": [
+    {
+      "id": "s001",
+      "lyrics": "試してくれ 一層の訂",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "試",
+          "reading": "ため"
+        },
+        {
+          "start": 6,
+          "end": 8,
+          "base": "一層",
+          "reading": "いっそう"
+        },
+        {
+          "start": 9,
+          "end": 10,
+          "base": "訂",
+          "reading": "てい"
+        }
+      ],
+      "translation": "考考我吧，再改一回。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "tameshite kure issou no tei"
+        }
+      ]
+    },
+    {
+      "id": "s002",
+      "lyrics": "誰かの為 命を張れ？",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "誰",
+          "reading": "だれ"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "為",
+          "reading": "ため"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "base": "命",
+          "reading": "いのち"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "base": "張",
+          "reading": "は"
+        }
+      ],
+      "translation": "要我为别人把命豁出去？",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "dareka no tame inochi o hare?"
+        }
+      ]
+    },
+    {
+      "id": "s003",
+      "lyrics": "計ってくれ 積み重ねた",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "計",
+          "reading": "はか"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "積",
+          "reading": "つ"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "base": "重",
+          "reading": "かさ"
+        }
+      ],
+      "translation": "替我掂一掂吧。我要向一路积下的",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "hakatte kure tsumikasaneta"
+        }
+      ]
+    },
+    {
+      "id": "s004",
+      "lyrics": "カルマに問う",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 3,
+          "base": "カルマ",
+          "reading": "かるま"
+        },
+        {
+          "start": 4,
+          "end": 5,
+          "base": "問",
+          "reading": "と"
+        }
+      ],
+      "translation": "业力发问。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "karuma ni tou"
+        }
+      ]
+    },
+    {
+      "id": "s005",
+      "lyrics": "don't you want me?",
+      "translation": "你不想要我吗？"
+    },
+    {
+      "id": "s006",
+      "lyrics": "これは がらんどう的文明",
+      "ruby": [
+        {
+          "start": 9,
+          "end": 10,
+          "base": "的",
+          "reading": "てき"
+        },
+        {
+          "start": 10,
+          "end": 12,
+          "base": "文明",
+          "reading": "ぶんめい"
+        }
+      ],
+      "translation": "眼前这座空心的文明，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "kore wa garandou teki bunmei"
+        }
+      ]
+    },
+    {
+      "id": "s007",
+      "lyrics": "煩悩の集合住宅",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "煩悩",
+          "reading": "ぼんのう"
+        },
+        {
+          "start": 3,
+          "end": 5,
+          "base": "集合",
+          "reading": "しゅうごう"
+        },
+        {
+          "start": 5,
+          "end": 7,
+          "base": "住宅",
+          "reading": "じゅうたく"
+        }
+      ],
+      "translation": "一栋住满欲念的公寓。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "bonnou no shuugou juutaku"
+        }
+      ],
+      "notes": [
+        {
+          "title": "跟唱提示",
+          "body": "把 ぼんのう 的长音留足。接下来的 の 很短，别让它和前面黏成一拍。"
+        }
+      ]
+    },
+    {
+      "id": "s008",
+      "lyrics": "思考停止中です",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "思考",
+          "reading": "しこう"
+        },
+        {
+          "start": 2,
+          "end": 5,
+          "base": "停止中",
+          "reading": "ていしちゅう"
+        }
+      ],
+      "translation": "脑子暂时停转。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "shikou teishi chuu desu"
+        }
+      ]
+    },
+    {
+      "id": "s009",
+      "lyrics": "デュシャンも逃げ出す",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 5,
+          "base": "デュシャン",
+          "reading": "でゅしゃん"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "逃",
+          "reading": "に"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "base": "出",
+          "reading": "だ"
+        }
+      ],
+      "translation": "连杜尚都要落荒而逃。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "dyushan mo nigedasu"
+        }
+      ]
+    },
+    {
+      "id": "s010",
+      "lyrics": "芸術教養の終着点 AI体罰",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "芸術",
+          "reading": "げいじゅつ"
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "base": "教養",
+          "reading": "きょうよう"
+        },
+        {
+          "start": 5,
+          "end": 8,
+          "base": "終着点",
+          "reading": "しゅうちゃくてん"
+        },
+        {
+          "start": 11,
+          "end": 13,
+          "base": "体罰",
+          "reading": "たいばつ"
+        }
+      ],
+      "translation": "艺术修养走到尽头，等着你的，是 AI 的体罚。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "geijutsu kyouyou no shuuchakuten ee ai taibatsu"
+        }
+      ],
+      "notes": [
+        {
+          "title": "跟唱提示",
+          "body": "AI 唱成 えーあい，紧接着咬清 たいばつ 的第一个音。"
+        }
+      ]
+    },
+    {
+      "id": "s011",
+      "lyrics": "高尚 超高層的 愛は不完全だって",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "高尚",
+          "reading": "こうしょう"
+        },
+        {
+          "start": 3,
+          "end": 6,
+          "base": "超高層",
+          "reading": "ちょうこうそう"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "的",
+          "reading": "てき"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "base": "愛",
+          "reading": "あい"
+        },
+        {
+          "start": 10,
+          "end": 13,
+          "base": "不完全",
+          "reading": "ふかんぜん"
+        }
+      ],
+      "translation": "再高尚，爱就算垒成摩天大楼，也还是残缺的。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "koushou chou kousou teki ai wa fukanzen datte"
+        }
+      ]
+    },
+    {
+      "id": "s012",
+      "lyrics": "無愛想なUIが視界を弊害",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 3,
+          "base": "無愛想",
+          "reading": "ぶあいそう"
+        },
+        {
+          "start": 7,
+          "end": 9,
+          "base": "視界",
+          "reading": "しかい"
+        },
+        {
+          "start": 10,
+          "end": 12,
+          "base": "弊害",
+          "reading": "へいがい"
+        }
+      ],
+      "translation": "一脸冷淡的界面，挡住我的视线。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "buaisou na yuu ai ga shikai o heigai"
+        }
+      ],
+      "notes": [
+        {
+          "title": "跟唱提示",
+          "body": "UI 和「有愛」共用一声 ゆーあい。唱一遍就接 が。"
+        }
+      ]
+    },
+    {
+      "id": "s013",
+      "lyrics": "偏見まみれの 冥界にはIが 無い無い 君への愛 機械的 俗では無い",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "偏見",
+          "reading": "へんけん"
+        },
+        {
+          "start": 7,
+          "end": 9,
+          "base": "冥界",
+          "reading": "めいかい"
+        },
+        {
+          "start": 14,
+          "end": 15,
+          "base": "無",
+          "reading": "な"
+        },
+        {
+          "start": 16,
+          "end": 17,
+          "base": "無",
+          "reading": "な"
+        },
+        {
+          "start": 19,
+          "end": 20,
+          "base": "君",
+          "reading": "きみ"
+        },
+        {
+          "start": 22,
+          "end": 23,
+          "base": "愛",
+          "reading": "あい"
+        },
+        {
+          "start": 24,
+          "end": 27,
+          "base": "機械的",
+          "reading": "きかいてき"
+        },
+        {
+          "start": 28,
+          "end": 31,
+          "base": "俗では",
+          "reading": "ぞくじゃ"
+        },
+        {
+          "start": 31,
+          "end": 32,
+          "base": "無",
+          "reading": "な"
+        }
+      ],
+      "translation": "偏见横行的冥界，哪有「我」，哪有？我对你的爱，机械归机械，倒也不落俗套。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "henken mamire no meikai ni wa ai ga nai nai kimi e no ai kikaiteki zoku ja nai"
+        }
+      ],
+      "notes": [
+        {
+          "title": "跟唱提示",
+          "body": "这里的「では」缩成了口语的「じゃ」，跟唱时不用多塞一个音。"
+        }
+      ]
+    },
+    {
+      "id": "s014",
+      "lyrics": "閻魔大王次第 そりゃもう警戒",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "閻魔",
+          "reading": "えんま"
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "base": "大王",
+          "reading": "だいおう"
+        },
+        {
+          "start": 4,
+          "end": 6,
+          "base": "次第",
+          "reading": "しだい"
+        },
+        {
+          "start": 12,
+          "end": 14,
+          "base": "警戒",
+          "reading": "けいかい"
+        }
+      ],
+      "translation": "全看阎魔大王怎么判，那可得小心了。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "enma daiou shidai sorya mou keikai"
+        }
+      ],
+      "notes": [
+        {
+          "title": "跟唱提示",
+          "body": "「そりゃ」是「それは」的口语缩读。小小的 ゃ 跟着 り 走，别多唱一拍。"
+        }
+      ]
+    },
+    {
+      "id": "s015",
+      "lyrics": "痛々しい 風が暮夜を掻く",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "痛々",
+          "reading": "いたいた"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "base": "風",
+          "reading": "かぜ"
+        },
+        {
+          "start": 7,
+          "end": 9,
+          "base": "暮夜",
+          "reading": "ぼや"
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "base": "掻",
+          "reading": "か"
+        }
+      ],
+      "translation": "风一爪一爪，抓得夜色生疼。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "itaitashii kaze ga boya o kaku"
+        }
+      ]
+    },
+    {
+      "id": "s016",
+      "lyrics": "忌々しい 意味が無いと 答えても",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "忌々",
+          "reading": "いまいま"
+        },
+        {
+          "start": 5,
+          "end": 7,
+          "base": "意味",
+          "reading": "いみ"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "base": "無",
+          "reading": "な"
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "base": "答",
+          "reading": "こた"
+        }
+      ],
+      "translation": "就算你的回答是「可恨，毫无意义」，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "imaimashii imi ga nai to kotaete mo"
+        }
+      ]
+    },
+    {
+      "id": "s017",
+      "lyrics": "プルートー 誦した 魅力が弾丸",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 5,
+          "base": "プルートー",
+          "reading": "ぷるーとー"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "誦",
+          "reading": "しょう"
+        },
+        {
+          "start": 10,
+          "end": 12,
+          "base": "魅力",
+          "reading": "みりょく"
+        },
+        {
+          "start": 13,
+          "end": 15,
+          "base": "弾丸",
+          "reading": "だんがん"
+        }
+      ],
+      "translation": "普鲁托，念出口的魔力化作一颗子弹，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "puruutoo shou shita miryoku ga dangan"
+        }
+      ],
+      "notes": [
+        {
+          "title": "跟唱提示",
+          "body": "把歌名末尾的长音拖到 しょう 前，再一口气唱完 しょうした。"
+        }
+      ]
+    },
+    {
+      "id": "s018",
+      "lyrics": "君の語尾を剥いで",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "君",
+          "reading": "きみ"
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "base": "語尾",
+          "reading": "ごび"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "base": "剥",
+          "reading": "は"
+        }
+      ],
+      "translation": "把你话尾那一点声音剥去。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "kimi no gobi o haide"
+        }
+      ]
+    },
+    {
+      "id": "s019",
+      "lyrics": "プルートー",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 5,
+          "base": "プルートー",
+          "reading": "ぷるーとー"
+        }
+      ],
+      "translation": "普鲁托。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "puruutoo"
+        }
+      ]
+    },
+    {
+      "id": "s020",
+      "lyrics": "弄した 口腔に出して",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "弄",
+          "reading": "ろう"
+        },
+        {
+          "start": 4,
+          "end": 6,
+          "base": "口腔",
+          "reading": "こうこう"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "base": "出",
+          "reading": "だ"
+        }
+      ],
+      "translation": "把玩过的字句，在口中吐露，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "rou shita koukou ni dashite"
+        }
+      ]
+    },
+    {
+      "id": "s021",
+      "lyrics": "きっと 地獄までの階段です",
+      "ruby": [
+        {
+          "start": 4,
+          "end": 6,
+          "base": "地獄",
+          "reading": "じごく"
+        },
+        {
+          "start": 9,
+          "end": 11,
+          "base": "階段",
+          "reading": "かいだん"
+        }
+      ],
+      "translation": "这准是通往地狱的台阶。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "kitto jigoku made no kaidan desu"
+        }
+      ]
+    },
+    {
+      "id": "s022",
+      "lyrics": "だからどうした？ 魅力が段々",
+      "ruby": [
+        {
+          "start": 9,
+          "end": 11,
+          "base": "魅力",
+          "reading": "みりょく"
+        },
+        {
+          "start": 12,
+          "end": 14,
+          "base": "段々",
+          "reading": "だんだん"
+        }
+      ],
+      "translation": "那又怎样？魔力正一点一点，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "dakara dou shita? miryoku ga dandan"
+        }
+      ]
+    },
+    {
+      "id": "s023",
+      "lyrics": "一途 嘔吐く 間も無く 壊してきた",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "一途",
+          "reading": "いっと"
+        },
+        {
+          "start": 3,
+          "end": 5,
+          "base": "嘔吐",
+          "reading": "えず"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "base": "間",
+          "reading": "ま"
+        },
+        {
+          "start": 9,
+          "end": 10,
+          "base": "無",
+          "reading": "な"
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "base": "壊",
+          "reading": "こわ"
+        }
+      ],
+      "translation": "一门心思，连干呕的工夫都没有，一路毁了过来。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "itto ezuku ma mo naku kowashite kita"
+        }
+      ]
+    },
+    {
+      "id": "s024",
+      "lyrics": "極楽浄土で 待っていて",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 4,
+          "base": "極楽浄土",
+          "reading": "ごくらくじょうど"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "待",
+          "reading": "ま"
+        }
+      ],
+      "translation": "在极乐净土等着我。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "gokuraku joudo de matte ite"
+        }
+      ]
+    },
+    {
+      "id": "s025",
+      "lyrics": "一切合切が視えないような",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 4,
+          "base": "一切合切",
+          "reading": "いっさいがっさい"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "base": "視",
+          "reading": "み"
+        }
+      ],
+      "translation": "什么都看不见的那种",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "issai gassai ga mienai you na"
+        }
+      ]
+    },
+    {
+      "id": "s026",
+      "lyrics": "未来なんて どこにも無いから",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "未来",
+          "reading": "みらい"
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "base": "無",
+          "reading": "な"
+        }
+      ],
+      "translation": "未来，哪儿也找不着。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "mirai nante doko ni mo nai kara"
+        }
+      ]
+    },
+    {
+      "id": "s027",
+      "lyrics": "塒を巻いていた 四苦八苦続きの煩悩 九相図効いてない",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "塒",
+          "reading": "とぐろ"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "巻",
+          "reading": "ま"
+        },
+        {
+          "start": 8,
+          "end": 12,
+          "base": "四苦八苦",
+          "reading": "しくはっく"
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "base": "続",
+          "reading": "つづ"
+        },
+        {
+          "start": 15,
+          "end": 17,
+          "base": "煩悩",
+          "reading": "ぼんのう"
+        },
+        {
+          "start": 18,
+          "end": 21,
+          "base": "九相図",
+          "reading": "くそうず"
+        },
+        {
+          "start": 21,
+          "end": 22,
+          "base": "効",
+          "reading": "き"
+        }
+      ],
+      "translation": "苦头吃尽，烦恼还盘成一团，九相图也没用。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "toguro o maite ita shiku hakku tsuzuki no bonnou kusouzu kiitenai"
+        }
+      ],
+      "notes": [
+        {
+          "title": "跟唱提示",
+          "body": "第一声是 とぐろ，像蛇盘起身子。接上 を，再把「四苦八苦」连成一口气。"
+        }
+      ]
+    },
+    {
+      "id": "s028",
+      "lyrics": "そんな日々でも",
+      "ruby": [
+        {
+          "start": 3,
+          "end": 5,
+          "base": "日々",
+          "reading": "ひび"
+        }
+      ],
+      "translation": "就连这样的日子，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "sonna hibi demo"
+        }
+      ]
+    },
+    {
+      "id": "s029",
+      "lyrics": "浄化できるならば 一心不乱で",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "浄化",
+          "reading": "じょうか"
+        },
+        {
+          "start": 9,
+          "end": 13,
+          "base": "一心不乱",
+          "reading": "いっしんふらん"
+        }
+      ],
+      "translation": "要是也能洗净，我便一心一意地念，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "jouka dekiru naraba isshin furan de"
+        }
+      ]
+    },
+    {
+      "id": "s030",
+      "lyrics": "羯諦羯諦彼岸へ って理想郷は",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "羯諦",
+          "reading": "ぎゃてい"
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "base": "羯諦",
+          "reading": "ぎゃてい"
+        },
+        {
+          "start": 4,
+          "end": 6,
+          "base": "彼岸",
+          "reading": "ひがん"
+        },
+        {
+          "start": 10,
+          "end": 13,
+          "base": "理想郷",
+          "reading": "りそうきょう"
+        }
+      ],
+      "translation": "「揭谛，揭谛，去彼岸。」可那理想乡呢？",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "gyatei gyatei higan e tte risoukyou wa"
+        }
+      ],
+      "notes": [
+        {
+          "title": "跟唱提示",
+          "body": "头两个词唱作「ぎゃてい、ぎゃてい」，接着才是「彼岸へ」。"
+        }
+      ]
+    },
+    {
+      "id": "s031",
+      "lyrics": "忌々しい 意味が無いと 答えても",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "忌々",
+          "reading": "いまいま"
+        },
+        {
+          "start": 5,
+          "end": 7,
+          "base": "意味",
+          "reading": "いみ"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "base": "無",
+          "reading": "な"
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "base": "答",
+          "reading": "こた"
+        }
+      ],
+      "translation": "就算你的回答是「可恨，毫无意义」，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "imaimashii imi ga nai to kotaete mo"
+        }
+      ],
+      "notes": [
+        {
+          "title": "跟唱提示",
+          "body": "注意 いまいましい 和 いみ 的开头。前一组重复两次 いま，后一组把 ま 换成 み。"
+        }
+      ]
+    },
+    {
+      "id": "s032",
+      "lyrics": "プルートー誦した 魅力が弾丸",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 5,
+          "base": "プルートー",
+          "reading": "ぷるーとー"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "base": "誦",
+          "reading": "しょう"
+        },
+        {
+          "start": 9,
+          "end": 11,
+          "base": "魅力",
+          "reading": "みりょく"
+        },
+        {
+          "start": 12,
+          "end": 14,
+          "base": "弾丸",
+          "reading": "だんがん"
+        }
+      ],
+      "translation": "普鲁托，念出口的魔力化作一颗子弹，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "puruutoo shou shita miryoku ga dangan"
+        }
+      ]
+    },
+    {
+      "id": "s033",
+      "lyrics": "きっとこの世は 不器用な理想郷で",
+      "ruby": [
+        {
+          "start": 5,
+          "end": 6,
+          "base": "世",
+          "reading": "よ"
+        },
+        {
+          "start": 8,
+          "end": 11,
+          "base": "不器用",
+          "reading": "ぶきよう"
+        },
+        {
+          "start": 12,
+          "end": 15,
+          "base": "理想郷",
+          "reading": "りそうきょう"
+        }
+      ],
+      "translation": "这人世，想必是座笨手笨脚造出来的理想乡。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "kitto kono yo wa bukiyou na risoukyou de"
+        }
+      ]
+    },
+    {
+      "id": "s034",
+      "lyrics": "いっそ悟っても 逃げ出す様なもので ああもういいさ",
+      "ruby": [
+        {
+          "start": 3,
+          "end": 4,
+          "base": "悟",
+          "reading": "さと"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "base": "逃",
+          "reading": "に"
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "base": "出",
+          "reading": "だ"
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "base": "様",
+          "reading": "よう"
+        }
+      ],
+      "translation": "哪怕大彻大悟，多半也想逃。唉，随它去吧。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "isso satotte mo nigedasu you na mono de aa mou ii sa"
+        }
+      ]
+    },
+    {
+      "id": "s035",
+      "lyrics": "愛で立ち向かって",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "愛",
+          "reading": "あい"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "立",
+          "reading": "た"
+        },
+        {
+          "start": 4,
+          "end": 5,
+          "base": "向",
+          "reading": "む"
+        }
+      ],
+      "translation": "拿爱去迎战吧。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "ai de tachimukatte"
+        }
+      ]
+    },
+    {
+      "id": "s036",
+      "lyrics": "プルートー 誦した 魅力が弾丸",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 5,
+          "base": "プルートー",
+          "reading": "ぷるーとー"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "誦",
+          "reading": "しょう"
+        },
+        {
+          "start": 10,
+          "end": 12,
+          "base": "魅力",
+          "reading": "みりょく"
+        },
+        {
+          "start": 13,
+          "end": 15,
+          "base": "弾丸",
+          "reading": "だんがん"
+        }
+      ],
+      "translation": "普鲁托，念出口的魔力化作一颗子弹，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "puruutoo shou shita miryoku ga dangan"
+        }
+      ]
+    },
+    {
+      "id": "s037",
+      "lyrics": "だからどうした？魅力が段々",
+      "ruby": [
+        {
+          "start": 8,
+          "end": 10,
+          "base": "魅力",
+          "reading": "みりょく"
+        },
+        {
+          "start": 11,
+          "end": 13,
+          "base": "段々",
+          "reading": "だんだん"
+        }
+      ],
+      "translation": "那又怎样？魔力正一点一点，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "dakara dou shita? miryoku ga dandan"
+        }
+      ]
+    },
+    {
+      "id": "s038",
+      "lyrics": "誰かの為 命を張れ",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "誰",
+          "reading": "だれ"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "為",
+          "reading": "ため"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "base": "命",
+          "reading": "いのち"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "base": "張",
+          "reading": "は"
+        }
+      ],
+      "translation": "为别人把命豁出去吧！",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "dareka no tame inochi o hare"
+        }
+      ],
+      "notes": [
+        {
+          "title": "跟唱提示",
+          "body": "开头的问号到这里消失了。试着让声音落在「れ」上，听听同一句话有多不一样。"
+        }
+      ]
+    },
+    {
+      "id": "s039",
+      "lyrics": "極楽浄土で",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 4,
+          "base": "極楽浄土",
+          "reading": "ごくらくじょうど"
+        }
+      ],
+      "translation": "在极乐净土……",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "gokuraku joudo de"
+        }
+      ],
+      "notes": [
+        {
+          "title": "跟唱提示",
+          "body": "第二遍唱到「で」就转入下一段。第一遍和最后一遍还会唱出「等我」。"
+        }
+      ]
+    }
+  ]
+}

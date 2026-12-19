@@ -9,6 +9,138 @@ import {
 const newerVersion = nextPatchVersion(buildInfo.version)
 
 describe('PWA update manager', () => {
+  it('does not mistake the first installation for an update, even briefly', async () => {
+    const registration = new TestRegistration()
+    registration.active = null
+    const worker = registration.installing = new FakeServiceWorker()
+    const manager = createUpdateManager({ fetchImpl: probeFetch(buildInfo.version, buildInfo.commit) })
+    const seen: string[] = []
+    manager.subscribe(() => seen.push(manager.getSnapshot().status))
+    const callbacks = attach(manager, registration)
+    await manager.checkForUpdate({ manual: true })
+
+    registration.complete(worker)
+    callbacks.onNeedRefresh?.()
+    registration.active = worker
+    registration.waiting = null
+    worker.move('activating')
+    worker.move('activated')
+    callbacks.onNeedReload?.()
+    callbacks.onNeedRefresh?.()
+
+    expect(seen).not.toContain('ready-next-launch')
+    expect(seen).not.toContain('installing')
+    expect(manager.getSnapshot().status).toBe('up-to-date')
+  })
+
+  it('tracks updatefound, failed install, and a real waiting retry without plugin hints', async () => {
+    const registration = new TestRegistration()
+    const manager = createUpdateManager({ fetchImpl: probeFetch(buildInfo.version, 'next-build') })
+    const callbacks = attach(manager, registration)
+    await manager.checkForUpdate({ manual: true })
+    const failed = registration.start()
+    expect(manager.getSnapshot().status).toBe('installing')
+    expect(describeUpdateStatus(manager.getSnapshot())).toBe('发现同版本的新构建，正在后台准备…')
+    registration.fail(failed)
+    callbacks.onNeedRefresh?.()
+    expect(manager.getSnapshot()).toMatchObject({ status: 'error', failure: 'installation' })
+    expect(describeUpdateStatus(manager.getSnapshot())).toBe('更新未完成。可重试，当前版本仍可用。')
+
+    await manager.checkForUpdate({ manual: true })
+    expect(manager.getSnapshot().status).toBe('available')
+    const retry = registration.start()
+    expect(manager.getSnapshot().status).toBe('installing')
+    registration.complete(retry)
+    expect(manager.getSnapshot()).toMatchObject({ status: 'ready-next-launch', error: undefined })
+    expect(describeUpdateStatus(manager.getSnapshot())).toBe('新构建已准备，下次重新打开后生效')
+    expect(registration.update).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps an actual installation ahead of a matching probe and then a failed probe', async () => {
+    const registration = new TestRegistration()
+    const probe = probeFetch(buildInfo.version, buildInfo.commit)
+    const manager = createUpdateManager({ fetchImpl: probe })
+    attach(manager, registration)
+    const worker = registration.start()
+    await manager.checkForUpdate({ manual: true })
+    expect(manager.getSnapshot().status).toBe('installing')
+    registration.complete(worker)
+    probe.mockRejectedValueOnce(new Error('offline'))
+    await manager.checkForUpdate({ manual: true })
+    expect(manager.getSnapshot().status).toBe('ready-next-launch')
+    expect(registration.update).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not erase a failed installation with a late successful version response', async () => {
+    const registration = new TestRegistration()
+    const probe = deferred<Response>()
+    const manager = createUpdateManager({ fetchImpl: () => probe.promise })
+    attach(manager, registration)
+    const check = manager.checkForUpdate({ manual: true })
+    registration.fail(registration.start())
+    probe.resolve(await probeFetch(newerVersion, 'another-build')('/'))
+    await check
+    expect(manager.getSnapshot()).toMatchObject({ status: 'error', failure: 'installation' })
+  })
+
+  it('allows manual retry ahead of the stale probe and ignores its late failure', async () => {
+    const registration = new TestRegistration()
+    const old = deferred<Response>()
+    const fetchImpl = probeFetch(newerVersion, 'retry-build').mockReturnValueOnce(old.promise)
+    const manager = createUpdateManager({ fetchImpl })
+    attach(manager, registration)
+    const check = manager.checkForUpdate({ manual: true })
+    registration.fail(registration.start())
+    const retry = manager.checkForUpdate({ manual: true })
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
+    const worker = registration.start()
+    await retry
+    expect(describeUpdateStatus(manager.getSnapshot())).toBe(`发现新版本 ${newerVersion}，正在后台准备…`)
+    registration.complete(worker)
+    old.reject(new Error('stale check'))
+    await check
+    expect(describeUpdateStatus(manager.getSnapshot())).toBe(`新版本 ${newerVersion} 已准备，下次重新打开后生效`)
+  })
+
+  it('follows worker replacement, with no readiness from an obsolete worker or callback', async () => {
+    const registration = new TestRegistration()
+    const manager = createUpdateManager({ fetchImpl: probeFetch(buildInfo.version, buildInfo.commit) })
+    const callbacks = attach(manager, registration)
+    await manager.checkForUpdate({ manual: true })
+    const obsolete = registration.start()
+    const current = registration.start()
+    obsolete.move('redundant')
+    callbacks.onNeedRefresh?.()
+    expect(manager.getSnapshot().status).toBe('installing')
+    registration.complete(current)
+    expect(manager.getSnapshot().status).toBe('ready-next-launch')
+    registration.waiting = null
+    registration.active = current
+    current.move('activating')
+    current.move('activated')
+    callbacks.onNeedReload?.()
+    expect(manager.getSnapshot().status).toBe('up-to-date')
+  })
+
+  it('detaches old registrations and ignores their late update rejection', async () => {
+    const old = new TestRegistration()
+    const update = deferred<void>()
+    old.update.mockReturnValueOnce(update.promise)
+    const manager = createUpdateManager({ fetchImpl: probeFetch(buildInfo.version, buildInfo.commit) })
+    const callbacks = attach(manager, old)
+    await manager.checkForUpdate({ manual: true })
+    const previous = old.start()
+    const current = new TestRegistration()
+    callbacks.onRegisteredSW?.('/sw.js', current.asRegistration())
+    old.fail(previous)
+    old.complete(old.start())
+    update.reject(new Error('old registration'))
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(manager.getSnapshot().status).toBe('up-to-date')
+    current.complete(current.start())
+    expect(manager.getSnapshot().status).toBe('ready-next-launch')
+  })
+
   it('reports the current production build as up to date', async () => {
     const manager = createUpdateManager({
       fetchImpl: probeFetch(buildInfo.version, buildInfo.commit),
@@ -24,19 +156,14 @@ describe('PWA update manager', () => {
   })
 
   it('does not block the version probe on a stalled Service Worker update', async () => {
-    const stalledRegistration = {
-      update: () => new Promise<ServiceWorkerRegistration>(() => undefined),
-    } as ServiceWorkerRegistration
-    const registerSW: RegisterServiceWorker = (options) => {
-      options?.onRegisteredSW?.('/sw.js', stalledRegistration)
-      return vi.fn(async () => undefined)
-    }
+    const registration = new TestRegistration()
+    registration.update.mockReturnValue(new Promise<void>(() => undefined))
     const manager = createUpdateManager({
       fetchImpl: probeFetch(buildInfo.version, buildInfo.commit),
       locationHref: () => 'https://example.test/red-repeat/#settings',
     })
 
-    manager.register(registerSW)
+    attach(manager, registration)
 
     await expect(manager.checkForUpdate({ manual: true })).resolves.toMatchObject({
       status: 'up-to-date',
@@ -44,17 +171,19 @@ describe('PWA update manager', () => {
     })
   })
 
-  it('reports a newer SemVer and a same-version new build as background installing', async () => {
+  it('reports a newer SemVer and a same-version build as available until a worker starts', async () => {
     const newer = createUpdateManager({
       fetchImpl: probeFetch(newerVersion, 'abcdef123456'),
       locationHref: () => 'https://example.test/',
     })
     await newer.checkForUpdate({ manual: true })
     expect(newer.getSnapshot()).toMatchObject({
-      status: 'installing',
+      status: 'available',
       remote: { version: newerVersion },
     })
-    expect(describeUpdateStatus(newer.getSnapshot())).toContain('正在后台准备')
+    expect(describeUpdateStatus(newer.getSnapshot())).toBe(`发现新版本 ${newerVersion}`)
+    expect(describeUpdateStatus({ ...newer.getSnapshot(), status: 'ready-next-launch' }))
+      .toBe(`新版本 ${newerVersion} 已准备，下次重新打开后生效`)
 
     const rebuilt = createUpdateManager({
       fetchImpl: probeFetch(buildInfo.version, 'different123'),
@@ -62,9 +191,12 @@ describe('PWA update manager', () => {
     })
     await rebuilt.checkForUpdate({ manual: true })
     expect(rebuilt.getSnapshot()).toMatchObject({
-      status: 'installing',
+      status: 'available',
       remote: { version: buildInfo.version, commit: 'different123' },
     })
+    expect(describeUpdateStatus(rebuilt.getSnapshot())).toBe('发现同版本的新构建')
+    expect(describeUpdateStatus({ ...rebuilt.getSnapshot(), status: 'ready-next-launch' }))
+      .toBe('新构建已准备，下次重新打开后生效')
   })
 
   it('exposes a waiting worker as ready for the next launch without skipWaiting or reload', () => {
@@ -84,62 +216,40 @@ describe('PWA update manager', () => {
 
     expect(manager.getSnapshot()).toMatchObject({ status: 'ready-next-launch' })
     expect(describeUpdateStatus(manager.getSnapshot())).toBe(
-      '新版本已准备，下次重新打开后生效',
+      '更新已准备，下次重新打开后生效',
     )
     expect(updateServiceWorker).not.toHaveBeenCalled()
   })
 
   it('tracks an installing worker until the browser exposes it as waiting', () => {
-    const worker = new FakeServiceWorker()
-    const serviceWorker = worker as unknown as ServiceWorker
-    const waitingState: { worker?: ServiceWorker } = {}
-    const registration = createFakeRegistration(
-      () => serviceWorker,
-      () => waitingState.worker,
-      async () => undefined as unknown as ServiceWorkerRegistration,
-    )
-    let callbacks: Parameters<RegisterServiceWorker>[0] | undefined
+    const registration = new TestRegistration()
+    const worker = registration.start()
     const manager = createUpdateManager({
       fetchImpl: probeFetch(buildInfo.version, buildInfo.commit),
       locationHref: () => 'https://example.test/',
     })
 
-    manager.register((options) => {
-      callbacks = options
-      options?.onRegisteredSW?.('/sw.js', registration)
-      return vi.fn(async () => undefined)
-    })
-
+    const callbacks = attach(manager, registration)
     expect(manager.getSnapshot().status).toBe('installing')
-    worker.state = 'installed'
-    waitingState.worker = serviceWorker
-    worker.dispatchEvent(new Event('statechange'))
+    registration.complete(worker)
     callbacks?.onNeedRefresh?.()
 
     expect(manager.getSnapshot().status).toBe('ready-next-launch')
   })
 
   it('manual checks only probe and schedule background registration.update', async () => {
-    const update = vi.fn(async () => undefined as unknown as ServiceWorkerRegistration)
-    const registration = createFakeRegistration(
-      () => undefined,
-      () => undefined,
-      update,
-    )
+    const registration = new TestRegistration()
     const manager = createUpdateManager({
       fetchImpl: probeFetch(newerVersion, 'abcdef123456'),
       locationHref: () => 'https://example.test/',
     })
 
-    manager.register((options) => {
-      options?.onRegisteredSW?.('/sw.js', registration)
-      return vi.fn(async () => undefined)
-    })
+    attach(manager, registration)
     await manager.checkForUpdate({ manual: true })
     await Promise.resolve()
 
-    expect(update).toHaveBeenCalled()
-    expect(manager.getSnapshot().status).toBe('installing')
+    expect(registration.update).toHaveBeenCalled()
+    expect(manager.getSnapshot().status).toBe('available')
   })
 
   it('keeps registration update failures in the non-blocking Settings state', async () => {
@@ -147,16 +257,10 @@ describe('PWA update manager', () => {
       fetchImpl: probeFetch(buildInfo.version, buildInfo.commit),
       locationHref: () => 'https://example.test/',
     })
-    const registration = createFakeRegistration(
-      () => undefined,
-      () => undefined,
-      async () => { throw new Error('registration update failed') },
-    )
+    const registration = new TestRegistration()
+    registration.update.mockRejectedValue(new Error('registration update failed'))
 
-    manager.register((options) => {
-      options?.onRegisteredSW?.('/sw.js', registration)
-      return vi.fn(async () => undefined)
-    })
+    attach(manager, registration)
     await manager.checkForUpdate({ manual: true })
     await Promise.resolve()
     await Promise.resolve()
@@ -208,19 +312,11 @@ describe('PWA update manager', () => {
   })
 
   it('publishes ready-next-launch when a waiting worker already exists at registration', () => {
-    const worker = new FakeServiceWorker()
-    const serviceWorker = worker as unknown as ServiceWorker
-    const registration = createFakeRegistration(
-      () => undefined,
-      () => serviceWorker,
-      async () => undefined as unknown as ServiceWorkerRegistration,
-    )
+    const registration = new TestRegistration()
+    registration.complete(registration.start())
     const manager = createUpdateManager({ locationHref: () => 'https://example.test/' })
 
-    manager.register((options) => {
-      options?.onRegisteredSW?.('/sw.js', registration)
-      return vi.fn(async () => undefined)
-    })
+    attach(manager, registration)
 
     expect(manager.getSnapshot().status).toBe('ready-next-launch')
   })
@@ -233,22 +329,63 @@ function nextPatchVersion(version: string): string {
 
 class FakeServiceWorker extends EventTarget {
   state: ServiceWorkerState = 'installing'
+
+  move(next: ServiceWorkerState): void {
+    this.state = next
+    this.dispatchEvent(new Event('statechange'))
+  }
 }
 
-function createFakeRegistration(
-  getInstalling: () => ServiceWorker | undefined,
-  getWaiting: () => ServiceWorker | undefined,
-  update: () => Promise<ServiceWorkerRegistration>,
-): ServiceWorkerRegistration {
-  return {
-    get installing() {
-      return getInstalling() ?? null
-    },
-    get waiting() {
-      return getWaiting() ?? null
-    },
-    update,
-  } as unknown as ServiceWorkerRegistration
+class TestRegistration extends EventTarget {
+  active: FakeServiceWorker | null = new FakeServiceWorker()
+  installing: FakeServiceWorker | null = null
+  waiting: FakeServiceWorker | null = null
+  update = vi.fn(async () => {})
+
+  constructor() {
+    super()
+    this.active?.move('activated')
+  }
+
+  asRegistration(): ServiceWorkerRegistration {
+    return this as unknown as ServiceWorkerRegistration
+  }
+
+  start(): FakeServiceWorker {
+    this.installing = new FakeServiceWorker()
+    this.dispatchEvent(new Event('updatefound'))
+    return this.installing
+  }
+
+  fail(worker: FakeServiceWorker): void {
+    this.installing = null
+    worker.move('redundant')
+  }
+
+  complete(worker: FakeServiceWorker): void {
+    this.installing = null
+    this.waiting = worker
+    worker.move('installed')
+  }
+}
+
+function attach(manager: ReturnType<typeof createUpdateManager>, registration: TestRegistration) {
+  let callbacks: NonNullable<Parameters<RegisterServiceWorker>[0]> = {}
+  manager.register((options) => {
+    callbacks = options ?? {}
+    callbacks.onRegisteredSW?.('/sw.js', registration.asRegistration())
+  })
+  return callbacks
+}
+
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  let reject!: (reason: unknown) => void
+  const promise = new Promise<T>((accept, fail) => {
+    resolve = accept
+    reject = fail
+  })
+  return { promise, resolve, reject }
 }
 
 function probeFetch(version: string, commit: string) {

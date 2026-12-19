@@ -1,0 +1,233 @@
+{
+  "audioSourceHash": "d9bfd5b727669a31b974483f24830de5fcd0619b7326c5b3cabeebae8cf65fea",
+  "sections": [
+    {
+      "id": "opening",
+      "label": "Opening",
+      "startMs": 0,
+      "endMs": 30550
+    },
+    {
+      "id": "interlude",
+      "label": "Interlude",
+      "startMs": 30550,
+      "endMs": 34660
+    },
+    {
+      "id": "verse-1",
+      "label": "Verse 1",
+      "startMs": 34660,
+      "endMs": 61565
+    },
+    {
+      "id": "verse-2",
+      "label": "Verse 2",
+      "startMs": 61565,
+      "endMs": 75275
+    },
+    {
+      "id": "chorus",
+      "label": "Chorus",
+      "startMs": 75275,
+      "endMs": 105160
+    },
+    {
+      "id": "bridge",
+      "label": "Bridge",
+      "startMs": 105160,
+      "endMs": 134980
+    },
+    {
+      "id": "finale",
+      "label": "Finale",
+      "startMs": 134980,
+      "endMs": 163730
+    },
+    {
+      "id": "outro",
+      "label": "Outro",
+      "startMs": 163730,
+      "endMs": 184345
+    }
+  ],
+  "occurrences": [
+    {
+      "id": "o001",
+      "segmentId": "s001",
+      "sectionId": "opening",
+      "startMs": 1010,
+      "endMs": 7650
+    },
+    {
+      "id": "o002",
+      "segmentId": "s002",
+      "sectionId": "opening",
+      "startMs": 7660,
+      "endMs": 14100
+    },
+    {
+      "id": "o003",
+      "segmentId": "s003",
+      "sectionId": "opening",
+      "startMs": 14110,
+      "endMs": 21135
+    },
+    {
+      "id": "o004",
+      "segmentId": "s004",
+      "sectionId": "opening",
+      "startMs": 21145,
+      "endMs": 30480
+    },
+    {
+      "id": "o005",
+      "segmentId": "s005",
+      "sectionId": "verse-1",
+      "startMs": 34805,
+      "endMs": 40430
+    },
+    {
+      "id": "o006",
+      "segmentId": "s006",
+      "sectionId": "verse-1",
+      "startMs": 41620,
+      "endMs": 48365
+    },
+    {
+      "id": "o007",
+      "segmentId": "s007",
+      "sectionId": "verse-1",
+      "startMs": 48380,
+      "endMs": 54980,
+      "performanceNote": "「場所」之后有和声，按独唱进入「万感」定位。"
+    },
+    {
+      "id": "o008",
+      "segmentId": "s008",
+      "sectionId": "verse-1",
+      "startMs": 55095,
+      "endMs": 61560,
+      "performanceNote": "「今日も」的「も」仍在前一句，听到「嘘」再进入这里。"
+    },
+    {
+      "id": "o009",
+      "segmentId": "s009",
+      "sectionId": "verse-2",
+      "startMs": 61570,
+      "endMs": 64815
+    },
+    {
+      "id": "o010",
+      "segmentId": "s010",
+      "sectionId": "verse-2",
+      "startMs": 64835,
+      "endMs": 68260
+    },
+    {
+      "id": "o011",
+      "segmentId": "s011",
+      "sectionId": "verse-2",
+      "startMs": 68275,
+      "endMs": 71565
+    },
+    {
+      "id": "o012",
+      "segmentId": "s012",
+      "sectionId": "verse-2",
+      "startMs": 71585,
+      "endMs": 74945
+    },
+    {
+      "id": "o013",
+      "segmentId": "s013",
+      "sectionId": "chorus",
+      "startMs": 75390,
+      "endMs": 81935
+    },
+    {
+      "id": "o014",
+      "segmentId": "s014",
+      "sectionId": "chorus",
+      "startMs": 81955,
+      "endMs": 88835
+    },
+    {
+      "id": "o015",
+      "segmentId": "s015",
+      "sectionId": "chorus",
+      "startMs": 88845,
+      "endMs": 95535
+    },
+    {
+      "id": "o016",
+      "segmentId": "s016",
+      "sectionId": "chorus",
+      "startMs": 95555,
+      "endMs": 98430
+    },
+    {
+      "id": "o017",
+      "segmentId": "s017",
+      "sectionId": "chorus",
+      "startMs": 98445,
+      "endMs": 104355
+    },
+    {
+      "id": "o018",
+      "segmentId": "s018",
+      "sectionId": "bridge",
+      "startMs": 105265,
+      "endMs": 111500
+    },
+    {
+      "id": "o019",
+      "segmentId": "s019",
+      "sectionId": "bridge",
+      "startMs": 111710,
+      "endMs": 118160
+    },
+    {
+      "id": "o020",
+      "segmentId": "s020",
+      "sectionId": "bridge",
+      "startMs": 118315,
+      "endMs": 124905
+    },
+    {
+      "id": "o021",
+      "segmentId": "s021",
+      "sectionId": "bridge",
+      "startMs": 124920,
+      "endMs": 133105
+    },
+    {
+      "id": "o022",
+      "segmentId": "s022",
+      "sectionId": "finale",
+      "startMs": 135270,
+      "endMs": 142395
+    },
+    {
+      "id": "o023",
+      "segmentId": "s023",
+      "sectionId": "finale",
+      "startMs": 142420,
+      "endMs": 149060
+    },
+    {
+      "id": "o024",
+      "segmentId": "s024",
+      "sectionId": "finale",
+      "startMs": 149085,
+      "endMs": 156005
+    },
+    {
+      "id": "o025",
+      "segmentId": "s025",
+      "sectionId": "finale",
+      "startMs": 156020,
+      "endMs": 163530,
+      "performanceNote": "最后一字的长音落下后，二十余秒尾奏另列。"
+    }
+  ]
+}

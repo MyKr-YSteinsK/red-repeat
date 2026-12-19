@@ -1,0 +1,1026 @@
+{
+  "segments": [
+    {
+      "id": "s001",
+      "lyrics": "猛た波が喰らふは千の意思と万の生きし",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "猛",
+          "reading": "たけ"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "波",
+          "reading": "なみ"
+        },
+        {
+          "start": 4,
+          "end": 7,
+          "base": "喰らふ",
+          "reading": "くらう"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "base": "千",
+          "reading": "せん"
+        },
+        {
+          "start": 10,
+          "end": 12,
+          "base": "意思",
+          "reading": "いし"
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "base": "万",
+          "reading": "よろず"
+        },
+        {
+          "start": 15,
+          "end": 16,
+          "base": "生",
+          "reading": "い"
+        }
+      ],
+      "translation": "滔天的浪吞下千人的意志，万人的性命，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "taketa nami ga kurau wa sen no ishi to yorozu no ikishi"
+        }
+      ],
+      "notes": [
+        {
+          "title": "跟唱提示",
+          "body": "古写的「喰らふ」唱作 くらう，和下一次的「喰らう」一样。"
+        }
+      ]
+    },
+    {
+      "id": "s002",
+      "lyrics": "御霊と一片の祈り八百万掬い給えと",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "御霊",
+          "reading": "みたま"
+        },
+        {
+          "start": 3,
+          "end": 5,
+          "base": "一片",
+          "reading": "いっぺん"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "祈",
+          "reading": "いの"
+        },
+        {
+          "start": 8,
+          "end": 11,
+          "base": "八百万",
+          "reading": "やおよろず"
+        },
+        {
+          "start": 11,
+          "end": 12,
+          "base": "掬",
+          "reading": "すく"
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "base": "給",
+          "reading": "たま"
+        }
+      ],
+      "translation": "也吞下魂灵和那一声祈求，愿众神把他们捞起。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "mitama to ippen no inori yaoyorozu sukui tamae to"
+        }
+      ]
+    },
+    {
+      "id": "s003",
+      "lyrics": "その裂けた命乞ふ声さへも 海に響く鼓膜なく",
+      "ruby": [
+        {
+          "start": 2,
+          "end": 3,
+          "base": "裂",
+          "reading": "さ"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "base": "命",
+          "reading": "いのち"
+        },
+        {
+          "start": 6,
+          "end": 8,
+          "base": "乞ふ",
+          "reading": "こう"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "base": "声",
+          "reading": "こえ"
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "base": "海",
+          "reading": "うみ"
+        },
+        {
+          "start": 15,
+          "end": 16,
+          "base": "響",
+          "reading": "ひび"
+        },
+        {
+          "start": 17,
+          "end": 19,
+          "base": "鼓膜",
+          "reading": "こまく"
+        }
+      ],
+      "translation": "求救的声音都喊破了，大海却没有耳膜。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "sono saketa inochi kou koe sae mo umi ni hibiku komaku naku"
+        }
+      ]
+    },
+    {
+      "id": "s004",
+      "lyrics": "今も何処かの海で 絶へず木霊し続けるのだろう",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "今",
+          "reading": "いま"
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "base": "何処",
+          "reading": "いずこ"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "海",
+          "reading": "うみ"
+        },
+        {
+          "start": 9,
+          "end": 12,
+          "base": "絶へず",
+          "reading": "たえず"
+        },
+        {
+          "start": 12,
+          "end": 14,
+          "base": "木霊",
+          "reading": "こだま"
+        },
+        {
+          "start": 15,
+          "end": 16,
+          "base": "続",
+          "reading": "つづ"
+        }
+      ],
+      "translation": "直到今天，想必还在某一片海上回响不息。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "ima mo izuko ka no umi de taezu kodama shi tsuzukeru no darou"
+        }
+      ]
+    },
+    {
+      "id": "s005",
+      "lyrics": "君の匂いは帰る場所",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "君",
+          "reading": "きみ"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "匂",
+          "reading": "にお"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "base": "帰",
+          "reading": "かえ"
+        },
+        {
+          "start": 7,
+          "end": 9,
+          "base": "場所",
+          "reading": "ばしょ"
+        }
+      ],
+      "translation": "你身上的气息，是我的归处。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "kimi no nioi wa kaeru basho"
+        }
+      ]
+    },
+    {
+      "id": "s006",
+      "lyrics": "細い指先は向かう場所",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "細",
+          "reading": "ほそ"
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "base": "指先",
+          "reading": "ゆびさき"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "base": "向",
+          "reading": "む"
+        },
+        {
+          "start": 8,
+          "end": 10,
+          "base": "場所",
+          "reading": "ばしょ"
+        }
+      ],
+      "translation": "你纤细的指尖，是我要去的地方。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "hosoi yubisaki wa mukau basho"
+        }
+      ]
+    },
+    {
+      "id": "s007",
+      "lyrics": "万感の想いで積み上げた今日も",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "万感",
+          "reading": "ばんかん"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "想",
+          "reading": "おも"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "積",
+          "reading": "つ"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "base": "上",
+          "reading": "あ"
+        },
+        {
+          "start": 11,
+          "end": 13,
+          "base": "今日",
+          "reading": "きょう"
+        }
+      ],
+      "translation": "若连这满怀万千心绪、一点点筑起的今天，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "bankan no omoi de tsumiageta kyou mo"
+        }
+      ]
+    },
+    {
+      "id": "s008",
+      "lyrics": "嘘になるなら 真実などもういらない",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "嘘",
+          "reading": "うそ"
+        },
+        {
+          "start": 7,
+          "end": 9,
+          "base": "真実",
+          "reading": "ほんとう"
+        }
+      ],
+      "translation": "也会变成谎言，那我连真实也不想要了。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "uso ni naru nara hontou nado mou iranai"
+        }
+      ],
+      "notes": [
+        {
+          "title": "跟唱提示",
+          "body": "「真実」在这里唱作 ほんとう。从 もう 的长音松开，轻轻接上 いらない。"
+        }
+      ]
+    },
+    {
+      "id": "s009",
+      "lyrics": "怒りもせず 涙も見せぬ",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "怒",
+          "reading": "いか"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "涙",
+          "reading": "なみだ"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "base": "見",
+          "reading": "み"
+        }
+      ],
+      "translation": "不发怒，也不掉一滴泪，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "ikari mo sezu namida mo misenu"
+        }
+      ]
+    },
+    {
+      "id": "s010",
+      "lyrics": "空と陸の狭間で生きるは",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "空",
+          "reading": "そら"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "陸",
+          "reading": "りく"
+        },
+        {
+          "start": 4,
+          "end": 6,
+          "base": "狭間",
+          "reading": "はざま"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "base": "生",
+          "reading": "い"
+        }
+      ],
+      "translation": "在这样的天空与大地之间活着的，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "sora to riku no hazama de ikiru wa"
+        }
+      ]
+    },
+    {
+      "id": "s011",
+      "lyrics": "現を背に 痛みに狂う",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "現",
+          "reading": "うつつ"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "背",
+          "reading": "せ"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "base": "痛",
+          "reading": "いた"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "base": "狂",
+          "reading": "くる"
+        }
+      ],
+      "translation": "是背过身去不看现实、因疼痛而发狂的",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "utsutsu o se ni itami ni kuruu"
+        }
+      ]
+    },
+    {
+      "id": "s012",
+      "lyrics": "我ら似て非なる群れた愚者",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "我",
+          "reading": "われ"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "似",
+          "reading": "に"
+        },
+        {
+          "start": 4,
+          "end": 5,
+          "base": "非",
+          "reading": "ひ"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "base": "群",
+          "reading": "む"
+        },
+        {
+          "start": 10,
+          "end": 12,
+          "base": "愚者",
+          "reading": "ぐしゃ"
+        }
+      ],
+      "translation": "我们，这群看似相像、实则各异的愚人。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "warera nite hi naru mureta gusha"
+        }
+      ]
+    },
+    {
+      "id": "s013",
+      "lyrics": "猛た波が喰らうは千の意思と万の生きし",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "猛",
+          "reading": "たけ"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "波",
+          "reading": "なみ"
+        },
+        {
+          "start": 4,
+          "end": 5,
+          "base": "喰",
+          "reading": "く"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "base": "千",
+          "reading": "せん"
+        },
+        {
+          "start": 10,
+          "end": 12,
+          "base": "意思",
+          "reading": "いし"
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "base": "万",
+          "reading": "よろず"
+        },
+        {
+          "start": 15,
+          "end": 16,
+          "base": "生",
+          "reading": "い"
+        }
+      ],
+      "translation": "滔天的浪吞下千人的意志，万人的性命，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "taketa nami ga kurau wa sen no ishi to yorozu no ikishi"
+        }
+      ]
+    },
+    {
+      "id": "s014",
+      "lyrics": "御霊と一片の祈り 幾年がまとめて刹那に",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "御霊",
+          "reading": "みたま"
+        },
+        {
+          "start": 3,
+          "end": 5,
+          "base": "一片",
+          "reading": "いっぺん"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "祈",
+          "reading": "いの"
+        },
+        {
+          "start": 9,
+          "end": 11,
+          "base": "幾年",
+          "reading": "いくとし"
+        },
+        {
+          "start": 16,
+          "end": 18,
+          "base": "刹那",
+          "reading": "せつな"
+        }
+      ],
+      "translation": "魂灵和一声祈求。多少年光阴，一并缩作一刹。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "mitama to ippen no inori ikutoshi ga matomete setsuna ni"
+        }
+      ]
+    },
+    {
+      "id": "s015",
+      "lyrics": "果てた陸に何を唄へば 再び光は芽吹く",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "果",
+          "reading": "は"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "陸",
+          "reading": "りく"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "base": "何",
+          "reading": "なに"
+        },
+        {
+          "start": 7,
+          "end": 10,
+          "base": "唄へば",
+          "reading": "うたえば"
+        },
+        {
+          "start": 11,
+          "end": 12,
+          "base": "再",
+          "reading": "ふたた"
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "base": "光",
+          "reading": "ひかり"
+        },
+        {
+          "start": 15,
+          "end": 17,
+          "base": "芽吹",
+          "reading": "めぶ"
+        }
+      ],
+      "translation": "要向这片荒芜的大地唱些什么，光才会再度发芽？",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "hateta riku ni nani o utaeba futatabi hikari wa mebuku"
+        }
+      ]
+    },
+    {
+      "id": "s016",
+      "lyrics": "今はこの調べを蒔いて",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "今",
+          "reading": "いま"
+        },
+        {
+          "start": 4,
+          "end": 5,
+          "base": "調",
+          "reading": "しら"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "base": "蒔",
+          "reading": "ま"
+        }
+      ],
+      "translation": "眼下，先把这段旋律播下，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "ima wa kono shirabe o maite"
+        }
+      ]
+    },
+    {
+      "id": "s017",
+      "lyrics": "彷徨う友が 帰る道しるべとして",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "彷徨",
+          "reading": "さまよ"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "友",
+          "reading": "とも"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "帰",
+          "reading": "かえ"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "base": "道",
+          "reading": "みち"
+        }
+      ],
+      "translation": "给彷徨的朋友，做一块指引归途的路标。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "samayou tomo ga kaeru michishirube to shite"
+        }
+      ]
+    },
+    {
+      "id": "s018",
+      "lyrics": "出逢えたから ここに在るこの",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "出逢",
+          "reading": "であ"
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "base": "在",
+          "reading": "あ"
+        }
+      ],
+      "translation": "正因为和你相遇过，这里才留下了",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "deaeta kara koko ni aru kono"
+        }
+      ]
+    },
+    {
+      "id": "s019",
+      "lyrics": "空っぽだから大事にするよ",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "空",
+          "reading": "から"
+        },
+        {
+          "start": 6,
+          "end": 8,
+          "base": "大事",
+          "reading": "だいじ"
+        }
+      ],
+      "translation": "这一片空白。正因如此，我才要好好珍惜。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "karappo dakara daiji ni suru yo"
+        }
+      ]
+    },
+    {
+      "id": "s020",
+      "lyrics": "運命か 采か 昨日と今日の",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "運命",
+          "reading": "さだめ"
+        },
+        {
+          "start": 4,
+          "end": 5,
+          "base": "采",
+          "reading": "さい"
+        },
+        {
+          "start": 7,
+          "end": 9,
+          "base": "昨日",
+          "reading": "きのう"
+        },
+        {
+          "start": 10,
+          "end": 12,
+          "base": "今日",
+          "reading": "きょう"
+        }
+      ],
+      "translation": "是命中注定，还是掷骰子的偶然？在昨天与今天",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "sadame ka sai ka kinou to kyou no"
+        }
+      ],
+      "notes": [
+        {
+          "title": "跟唱提示",
+          "body": "「運命」在这里唱成 さだめ。接下来的 さい，像是掷出一颗骰子。"
+        }
+      ]
+    },
+    {
+      "id": "s021",
+      "lyrics": "狭間に潰えた 君の御霊と",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "狭間",
+          "reading": "はざま"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "base": "潰",
+          "reading": "つい"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "base": "君",
+          "reading": "きみ"
+        },
+        {
+          "start": 9,
+          "end": 11,
+          "base": "御霊",
+          "reading": "みたま"
+        }
+      ],
+      "translation": "之间消逝的，你的魂灵，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "hazama ni tsuieta kimi no mitama to"
+        }
+      ]
+    },
+    {
+      "id": "s022",
+      "lyrics": "引き換えに得た この身のすべては",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "引",
+          "reading": "ひ"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "換",
+          "reading": "か"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "base": "得",
+          "reading": "え"
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "base": "身",
+          "reading": "み"
+        }
+      ],
+      "translation": "用它换来的，我这一身所有，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "hikikae ni eta kono mi no subete wa"
+        }
+      ]
+    },
+    {
+      "id": "s023",
+      "lyrics": "形見だから 守り通すよ",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "形見",
+          "reading": "かたみ"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "守",
+          "reading": "まも"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "base": "通",
+          "reading": "とお"
+        }
+      ],
+      "translation": "都是你留下的纪念，我会守护到底。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "katami dakara mamoritoosu yo"
+        }
+      ]
+    },
+    {
+      "id": "s024",
+      "lyrics": "はじめてだよ 跡形も無い君に",
+      "ruby": [
+        {
+          "start": 7,
+          "end": 9,
+          "base": "跡形",
+          "reading": "あとかた"
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "base": "無",
+          "reading": "な"
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "base": "君",
+          "reading": "きみ"
+        }
+      ],
+      "translation": "这是头一回，对着连一丝痕迹也没留下的你，",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "hajimete da yo atokata mo nai kimi ni"
+        }
+      ]
+    },
+    {
+      "id": "s025",
+      "lyrics": "声を振るわせ 届けと願うのは",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "声",
+          "reading": "こえ"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "振",
+          "reading": "ふ"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "base": "届",
+          "reading": "とど"
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "base": "願",
+          "reading": "ねが"
+        }
+      ],
+      "translation": "我颤着声音，祈求你能听见。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "koe o furuwase todoke to negau no wa"
+        }
+      ]
+    }
+  ]
+}

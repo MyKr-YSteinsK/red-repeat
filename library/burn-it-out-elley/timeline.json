@@ -1,0 +1,221 @@
+{
+  "audioSourceHash": "d19d3f7116d5827164c30563b2a1312b9e81e87d4b45702a466abb71642a5229",
+  "sections": [
+    {
+      "id": "intro",
+      "label": "Intro",
+      "startMs": 0,
+      "endMs": 6000
+    },
+    {
+      "id": "verse-1",
+      "label": "Verse 1",
+      "startMs": 6000,
+      "endMs": 29730
+    },
+    {
+      "id": "chorus-1",
+      "label": "Chorus 1",
+      "startMs": 29730,
+      "endMs": 53530
+    },
+    {
+      "id": "verse-2",
+      "label": "Verse 2",
+      "startMs": 53530,
+      "endMs": 77220
+    },
+    {
+      "id": "chorus-2",
+      "label": "Chorus 2",
+      "startMs": 77220,
+      "endMs": 101465
+    },
+    {
+      "id": "bridge",
+      "label": "Bridge",
+      "startMs": 101465,
+      "endMs": 130460
+    },
+    {
+      "id": "chorus-3",
+      "label": "Final Chorus",
+      "startMs": 130460,
+      "endMs": 154785
+    },
+    {
+      "id": "outro",
+      "label": "Outro",
+      "startMs": 154785,
+      "endMs": 158000
+    }
+  ],
+  "occurrences": [
+    {
+      "id": "o001",
+      "segmentId": "s001",
+      "sectionId": "verse-1",
+      "startMs": 6060,
+      "endMs": 11925
+    },
+    {
+      "id": "o002",
+      "segmentId": "s002",
+      "sectionId": "verse-1",
+      "startMs": 12060,
+      "endMs": 18485
+    },
+    {
+      "id": "o003",
+      "segmentId": "s003",
+      "sectionId": "verse-1",
+      "startMs": 18680,
+      "endMs": 24340
+    },
+    {
+      "id": "o004",
+      "segmentId": "s004",
+      "sectionId": "verse-1",
+      "startMs": 24565,
+      "endMs": 29665,
+      "performanceNote": "「て・み・たい」之间的停顿保留在同一句，收在第一次英语副歌进来之前。"
+    },
+    {
+      "id": "o005",
+      "segmentId": "s005",
+      "sectionId": "chorus-1",
+      "startMs": 29795,
+      "endMs": 35815,
+      "performanceNote": "句尾和声与下一句起音相叠。主唱进入下一行时切换高亮，这里保留短暂的收音。"
+    },
+    {
+      "id": "o006",
+      "segmentId": "s006",
+      "sectionId": "chorus-1",
+      "startMs": 35755,
+      "endMs": 41745,
+      "performanceNote": "句尾和声与下一句起音相叠。主唱进入下一行时切换高亮，这里保留短暂的收音。"
+    },
+    {
+      "id": "o007",
+      "segmentId": "s007",
+      "sectionId": "chorus-1",
+      "startMs": 41670,
+      "endMs": 47675,
+      "performanceNote": "句尾和声与下一句起音相叠。主唱进入下一行时切换高亮，这里保留短暂的收音。"
+    },
+    {
+      "id": "o008",
+      "segmentId": "s008",
+      "sectionId": "chorus-1",
+      "startMs": 47595,
+      "endMs": 53515
+    },
+    {
+      "id": "o009",
+      "segmentId": "s009",
+      "sectionId": "verse-2",
+      "startMs": 53545,
+      "endMs": 59095,
+      "performanceNote": "上句的和声仍在，按低声的「味わえ」切入。"
+    },
+    {
+      "id": "o010",
+      "segmentId": "s010",
+      "sectionId": "verse-2",
+      "startMs": 59200,
+      "endMs": 64880
+    },
+    {
+      "id": "o011",
+      "segmentId": "s011",
+      "sectionId": "verse-2",
+      "startMs": 65200,
+      "endMs": 71140
+    },
+    {
+      "id": "o012",
+      "segmentId": "s012",
+      "sectionId": "verse-2",
+      "startMs": 71230,
+      "endMs": 77210
+    },
+    {
+      "id": "o013",
+      "segmentId": "s005",
+      "sectionId": "chorus-2",
+      "startMs": 77225,
+      "endMs": 83245,
+      "performanceNote": "句尾和声与下一句起音相叠。主唱进入下一行时切换高亮，这里保留短暂的收音。"
+    },
+    {
+      "id": "o014",
+      "segmentId": "s006",
+      "sectionId": "chorus-2",
+      "startMs": 83180,
+      "endMs": 89165,
+      "performanceNote": "句尾和声与下一句起音相叠。主唱进入下一行时切换高亮，这里保留短暂的收音。"
+    },
+    {
+      "id": "o015",
+      "segmentId": "s007",
+      "sectionId": "chorus-2",
+      "startMs": 89080,
+      "endMs": 95110,
+      "performanceNote": "句尾和声与下一句起音相叠。主唱进入下一行时切换高亮，这里保留短暂的收音。"
+    },
+    {
+      "id": "o016",
+      "segmentId": "s008",
+      "sectionId": "chorus-2",
+      "startMs": 95035,
+      "endMs": 101285
+    },
+    {
+      "id": "o017",
+      "segmentId": "s013",
+      "sectionId": "bridge",
+      "startMs": 101660,
+      "endMs": 113760
+    },
+    {
+      "id": "o018",
+      "segmentId": "s014",
+      "sectionId": "bridge",
+      "startMs": 114110,
+      "endMs": 130375,
+      "performanceNote": "保留 Fine 后的长音和 Oh Yeah，下一次 Burn 单独起句。"
+    },
+    {
+      "id": "o019",
+      "segmentId": "s015",
+      "sectionId": "chorus-3",
+      "startMs": 130520,
+      "endMs": 136565,
+      "performanceNote": "句尾和声与下一句起音相叠。主唱进入下一行时切换高亮，这里保留短暂的收音。"
+    },
+    {
+      "id": "o020",
+      "segmentId": "s006",
+      "sectionId": "chorus-3",
+      "startMs": 136485,
+      "endMs": 142490,
+      "performanceNote": "句尾和声与下一句起音相叠。主唱进入下一行时切换高亮，这里保留短暂的收音。"
+    },
+    {
+      "id": "o021",
+      "segmentId": "s007",
+      "sectionId": "chorus-3",
+      "startMs": 142420,
+      "endMs": 148395,
+      "performanceNote": "句尾和声与下一句起音相叠。主唱进入下一行时切换高亮，这里保留短暂的收音。"
+    },
+    {
+      "id": "o022",
+      "segmentId": "s016",
+      "sectionId": "chorus-3",
+      "startMs": 148340,
+      "endMs": 154640
+    }
+  ]
+}

@@ -1,0 +1,405 @@
+{
+  "audioSourceHash": "dcbd9f3b325cefcf668c6d3e1b672a6aa02c1aa1d0ec0fe391214f4b828fa487",
+  "sections": [
+    {
+      "id": "intro",
+      "label": "Intro",
+      "startMs": 0,
+      "endMs": 7320
+    },
+    {
+      "id": "opening",
+      "label": "Opening",
+      "startMs": 7320,
+      "endMs": 34600
+    },
+    {
+      "id": "interlude-1",
+      "label": "Interlude 1",
+      "startMs": 34600,
+      "endMs": 53230
+    },
+    {
+      "id": "verse-1",
+      "label": "Verse 1",
+      "startMs": 53230,
+      "endMs": 66275
+    },
+    {
+      "id": "pre-chorus-1",
+      "label": "Pre-Chorus 1",
+      "startMs": 66275,
+      "endMs": 90395
+    },
+    {
+      "id": "chorus-1",
+      "label": "Chorus 1",
+      "startMs": 90395,
+      "endMs": 120590
+    },
+    {
+      "id": "interlude-2",
+      "label": "Interlude 2",
+      "startMs": 120590,
+      "endMs": 126070
+    },
+    {
+      "id": "verse-2",
+      "label": "Verse 2",
+      "startMs": 126070,
+      "endMs": 139000
+    },
+    {
+      "id": "pre-chorus-2",
+      "label": "Pre-Chorus 2",
+      "startMs": 139000,
+      "endMs": 162855
+    },
+    {
+      "id": "bridge",
+      "label": "Bridge",
+      "startMs": 162855,
+      "endMs": 178485
+    },
+    {
+      "id": "chorus-2",
+      "label": "Final Chorus",
+      "startMs": 178485,
+      "endMs": 211150
+    },
+    {
+      "id": "outro",
+      "label": "Outro",
+      "startMs": 211150,
+      "endMs": 233256
+    }
+  ],
+  "occurrences": [
+    {
+      "id": "o001",
+      "segmentId": "s001",
+      "sectionId": "opening",
+      "startMs": 7445,
+      "endMs": 13560
+    },
+    {
+      "id": "o002",
+      "segmentId": "s002",
+      "sectionId": "opening",
+      "startMs": 14490,
+      "endMs": 20290
+    },
+    {
+      "id": "o003",
+      "segmentId": "s003",
+      "sectionId": "opening",
+      "startMs": 20615,
+      "endMs": 24130
+    },
+    {
+      "id": "o004",
+      "segmentId": "s004",
+      "sectionId": "opening",
+      "startMs": 24265,
+      "endMs": 27585
+    },
+    {
+      "id": "o005",
+      "segmentId": "s005",
+      "sectionId": "opening",
+      "startMs": 27705,
+      "endMs": 32015
+    },
+    {
+      "id": "o006",
+      "segmentId": "s006",
+      "sectionId": "opening",
+      "startMs": 32250,
+      "endMs": 34490,
+      "performanceNote": "在「した」的气声落下后收束，随后的器乐单列。"
+    },
+    {
+      "id": "o007",
+      "segmentId": "s007",
+      "sectionId": "verse-1",
+      "startMs": 53330,
+      "endMs": 56005
+    },
+    {
+      "id": "o008",
+      "segmentId": "s008",
+      "sectionId": "verse-1",
+      "startMs": 56015,
+      "endMs": 59585
+    },
+    {
+      "id": "o009",
+      "segmentId": "s009",
+      "sectionId": "verse-1",
+      "startMs": 60350,
+      "endMs": 62070
+    },
+    {
+      "id": "o010",
+      "segmentId": "s010",
+      "sectionId": "verse-1",
+      "startMs": 62080,
+      "endMs": 66210
+    },
+    {
+      "id": "o011",
+      "segmentId": "s011",
+      "sectionId": "pre-chorus-1",
+      "startMs": 66350,
+      "endMs": 69885
+    },
+    {
+      "id": "o012",
+      "segmentId": "s012",
+      "sectionId": "pre-chorus-1",
+      "startMs": 69915,
+      "endMs": 73255
+    },
+    {
+      "id": "o013",
+      "segmentId": "s013",
+      "sectionId": "pre-chorus-1",
+      "startMs": 73320,
+      "endMs": 76880
+    },
+    {
+      "id": "o014",
+      "segmentId": "s014",
+      "sectionId": "pre-chorus-1",
+      "startMs": 76955,
+      "endMs": 82195
+    },
+    {
+      "id": "o015",
+      "segmentId": "s015",
+      "sectionId": "pre-chorus-1",
+      "startMs": 82810,
+      "endMs": 86955,
+      "performanceNote": "「軌跡／奇跡」只唱一遍 きせき，下一句短促的「壊せ」单独起。"
+    },
+    {
+      "id": "o016",
+      "segmentId": "s016",
+      "sectionId": "pre-chorus-1",
+      "startMs": 87080,
+      "endMs": 88700
+    },
+    {
+      "id": "o017",
+      "segmentId": "s017",
+      "sectionId": "chorus-1",
+      "startMs": 90555,
+      "endMs": 93925
+    },
+    {
+      "id": "o018",
+      "segmentId": "s018",
+      "sectionId": "chorus-1",
+      "startMs": 93965,
+      "endMs": 97695
+    },
+    {
+      "id": "o019",
+      "segmentId": "s019",
+      "sectionId": "chorus-1",
+      "startMs": 97720,
+      "endMs": 101200
+    },
+    {
+      "id": "o020",
+      "segmentId": "s020",
+      "sectionId": "chorus-1",
+      "startMs": 101245,
+      "endMs": 104365
+    },
+    {
+      "id": "o021",
+      "segmentId": "s021",
+      "sectionId": "chorus-1",
+      "startMs": 104380,
+      "endMs": 107800
+    },
+    {
+      "id": "o022",
+      "segmentId": "s022",
+      "sectionId": "chorus-1",
+      "startMs": 107835,
+      "endMs": 111440
+    },
+    {
+      "id": "o023",
+      "segmentId": "s023",
+      "sectionId": "chorus-1",
+      "startMs": 111465,
+      "endMs": 115585
+    },
+    {
+      "id": "o024",
+      "segmentId": "s024",
+      "sectionId": "chorus-1",
+      "startMs": 115620,
+      "endMs": 120440,
+      "performanceNote": "与最后一遍的旋律相近，这次收在「因果」的长音。"
+    },
+    {
+      "id": "o025",
+      "segmentId": "s025",
+      "sectionId": "verse-2",
+      "startMs": 126300,
+      "endMs": 129740
+    },
+    {
+      "id": "o026",
+      "segmentId": "s026",
+      "sectionId": "verse-2",
+      "startMs": 129765,
+      "endMs": 132480
+    },
+    {
+      "id": "o027",
+      "segmentId": "s027",
+      "sectionId": "verse-2",
+      "startMs": 133120,
+      "endMs": 136165
+    },
+    {
+      "id": "o028",
+      "segmentId": "s028",
+      "sectionId": "verse-2",
+      "startMs": 136185,
+      "endMs": 138910
+    },
+    {
+      "id": "o029",
+      "segmentId": "s029",
+      "sectionId": "pre-chorus-2",
+      "startMs": 139055,
+      "endMs": 142545
+    },
+    {
+      "id": "o030",
+      "segmentId": "s012",
+      "sectionId": "pre-chorus-2",
+      "startMs": 142800,
+      "endMs": 146085
+    },
+    {
+      "id": "o031",
+      "segmentId": "s030",
+      "sectionId": "pre-chorus-2",
+      "startMs": 146125,
+      "endMs": 149555
+    },
+    {
+      "id": "o032",
+      "segmentId": "s031",
+      "sectionId": "pre-chorus-2",
+      "startMs": 149675,
+      "endMs": 154785
+    },
+    {
+      "id": "o033",
+      "segmentId": "s032",
+      "sectionId": "pre-chorus-2",
+      "startMs": 155565,
+      "endMs": 159620
+    },
+    {
+      "id": "o034",
+      "segmentId": "s033",
+      "sectionId": "pre-chorus-2",
+      "startMs": 159705,
+      "endMs": 161310
+    },
+    {
+      "id": "o035",
+      "segmentId": "s034",
+      "sectionId": "bridge",
+      "startMs": 163105,
+      "endMs": 166380
+    },
+    {
+      "id": "o036",
+      "segmentId": "s035",
+      "sectionId": "bridge",
+      "startMs": 166470,
+      "endMs": 170090
+    },
+    {
+      "id": "o037",
+      "segmentId": "s036",
+      "sectionId": "bridge",
+      "startMs": 170250,
+      "endMs": 173760
+    },
+    {
+      "id": "o038",
+      "segmentId": "s037",
+      "sectionId": "bridge",
+      "startMs": 173800,
+      "endMs": 178365
+    },
+    {
+      "id": "o039",
+      "segmentId": "s017",
+      "sectionId": "chorus-2",
+      "startMs": 178595,
+      "endMs": 182035
+    },
+    {
+      "id": "o040",
+      "segmentId": "s018",
+      "sectionId": "chorus-2",
+      "startMs": 182060,
+      "endMs": 185815
+    },
+    {
+      "id": "o041",
+      "segmentId": "s019",
+      "sectionId": "chorus-2",
+      "startMs": 185870,
+      "endMs": 189385
+    },
+    {
+      "id": "o042",
+      "segmentId": "s020",
+      "sectionId": "chorus-2",
+      "startMs": 189420,
+      "endMs": 192425
+    },
+    {
+      "id": "o043",
+      "segmentId": "s021",
+      "sectionId": "chorus-2",
+      "startMs": 192445,
+      "endMs": 195840
+    },
+    {
+      "id": "o044",
+      "segmentId": "s022",
+      "sectionId": "chorus-2",
+      "startMs": 195865,
+      "endMs": 199525
+    },
+    {
+      "id": "o045",
+      "segmentId": "s023",
+      "sectionId": "chorus-2",
+      "startMs": 199555,
+      "endMs": 203710
+    },
+    {
+      "id": "o046",
+      "segmentId": "s038",
+      "sectionId": "chorus-2",
+      "startMs": 203755,
+      "endMs": 210950,
+      "performanceNote": "末句变为「未来」。人声收束后保留独立尾奏。"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
+import { useLayoutEffect } from 'react'
+import { loadRuntimeSongEditionCore } from '../runtime/song-edition-loader'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import {
   createAudioEngine,
   type AudioEngine,
@@ -72,7 +74,7 @@ const edition: RuntimeEdition = {
     },
   },
   artwork: {
-    coverSmallUrl: '/library-runtime/cover.webp',
+    coverSmallUrl: '/library-runtime/detail.webp',
     coverLargeUrl: '/library-runtime/cover-large.webp',
   },
 }
@@ -100,6 +102,34 @@ const practice: PracticeDocument = {
 }
 
 describe('SongEditionPage 学唱入口', () => {
+  it('commits the mode immediately and discards obsolete indicator frames', async () => {
+    const engine = createAudioEngine(new FakeMedia())
+    activeEngine = engine
+    render(<SongEditionPage {...propsFor(undefined, engine)} />)
+    const nav = await screen.findByRole('navigation', { name: '歌曲任务' })
+    const full = screen.getByRole('button', { name: '全曲' })
+    const practiceTab = screen.getByRole('button', { name: '学唱' })
+    const pending = new Map<number, FrameRequestCallback>()
+    let count = 0
+    const request = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(fn => {
+      pending.set(++count, fn)
+      return count
+    })
+    const cancel = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(id => { pending.delete(id) })
+    try {
+      fireEvent.click(full)
+      expect(full).toHaveAttribute('aria-current', 'page')
+      expect(nav).toHaveAttribute('data-indicator', 'practice')
+      fireEvent.click(practiceTab)
+      expect(practiceTab).toHaveAttribute('aria-current', 'page')
+      act(() => { for (const callback of [...pending.values()]) callback(16) })
+      expect(nav).toHaveAttribute('data-indicator', 'practice')
+    } finally {
+      request.mockRestore()
+      cancel.mockRestore()
+    }
+  })
+
   it.each([true, false])('restores playing=%s through the actual Explain quote integration', async (playing) => {
     const media = new FakeMedia()
     const engine = createAudioEngine(media)
@@ -107,7 +137,7 @@ describe('SongEditionPage 学唱入口', () => {
     const props = propsFor(undefined, engine)
     vi.mocked(props.runtimeClient.loadFeature).mockResolvedValue('# Quote\n\n[[segment:s001]]')
     render(<SongEditionPage {...props} />)
-    await screen.findByRole('heading', { name: 'First Light' })
+    await screen.findByRole('main', { name: 'First Light' })
     fireEvent.click(screen.getByRole('button', { name: '全曲' }))
     if (playing) {
       fireEvent.click(screen.getByRole('button', { name: '播放' }))
@@ -128,7 +158,7 @@ describe('SongEditionPage 学唱入口', () => {
     const props = propsFor()
     vi.mocked(props.runtimeClient.loadEdition).mockResolvedValue({ ...edition, features: [...edition.features, { id: 'second', url: '/library-runtime/second.md' }] })
     const { container } = render(<SongEditionPage {...props} />)
-    await screen.findByRole('heading', { name: 'First Light' })
+    await screen.findByRole('main', { name: 'First Light' })
     fireEvent.click(screen.getByRole('button', { name: '连续播放' }))
     fireEvent.click(screen.getByRole('button', { name: '渐速练习' }))
     fireEvent.click(screen.getByRole('button', { name: '讲解' }))
@@ -154,7 +184,7 @@ describe('SongEditionPage 学唱入口', () => {
     const engine = createAudioEngine(media)
     activeEngine = engine
     render(<SongEditionPage {...propsFor(undefined, engine)} />)
-    await screen.findByRole('heading', { name: 'First Light' })
+    await screen.findByRole('main', { name: 'First Light' })
     fireEvent.click(screen.getByRole('button', { name: '全曲' }))
     fireEvent.click(screen.getByRole('button', { name: '播放' }))
     await waitFor(() => expect(media.paused).toBe(false))
@@ -173,7 +203,8 @@ describe('SongEditionPage 学唱入口', () => {
   it('defaults to the Chinese Practice workspace without Focus or Immersive primary controls', async () => {
     render(<SongEditionPage {...propsFor()} />)
 
-    expect(await screen.findByRole('heading', { name: 'First Light' })).toBeInTheDocument()
+    await screen.findByRole('main', { name: 'First Light' })
+    expect(screen.getByRole('heading', { name: 'First Light' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '学唱' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('region', { name: '学唱工作台' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '主歌 A' })).toBeInTheDocument()
@@ -182,10 +213,22 @@ describe('SongEditionPage 学唱入口', () => {
     expect(screen.queryByRole('button', { name: 'Immersive' })).not.toBeInTheDocument()
   })
 
-  it('opens the high-quality cover in a centered backdrop without a close button', async () => {
+  // jsdom has the dialog element but does not implement its top-layer methods.
+  beforeAll(() => {
+    const prototype = HTMLDialogElement.prototype
+    if (typeof prototype.showModal === 'function') return
+    prototype.showModal = function () { this.open = true }
+    prototype.close = function () { this.open = false }
+    return () => {
+      Reflect.deleteProperty(prototype, 'showModal')
+      Reflect.deleteProperty(prototype, 'close')
+    }
+  })
+
+  it('opens the large cover with a close action and dismisses only from the backdrop or controls', async () => {
     render(<SongEditionPage {...propsFor()} />)
 
-    await screen.findByRole('heading', { name: 'First Light' })
+    await screen.findByRole('main', { name: 'First Light' })
     const trigger = screen.getByRole('button', {
       name: '查看First Light封面大图',
     })
@@ -202,22 +245,30 @@ describe('SongEditionPage 学唱入口', () => {
       'src',
       '/app/library-runtime/cover-large.webp',
     )
-    expect(dialog.querySelector('button')).toBeNull()
+    expect(dialog).toHaveAttribute('open')
+    expect(screen.getByRole('button', { name: '关闭封面预览' })).toBeInTheDocument()
     expect(document.body.style.overflow).toBe('hidden')
 
     fireEvent.click(image)
     expect(screen.getByRole('dialog', { name: 'First Light封面预览' })).toBeInTheDocument()
+    fireEvent.error(image)
+    expect(image).not.toBeVisible()
+    expect(dialog.querySelector('.cover-viewer-placeholder')).toHaveAttribute('src', '/app/library-runtime/cover.webp')
 
-    fireEvent.click(dialog.parentElement!)
+    fireEvent.click(dialog)
     expect(screen.queryByRole('dialog', { name: 'First Light封面预览' })).not.toBeInTheDocument()
     expect(document.body.style.overflow).toBe('')
     expect(trigger).toHaveFocus()
+    fireEvent.click(trigger)
+    fireEvent.click(screen.getByRole('button', { name: '关闭封面预览' }))
+    expect(trigger).toHaveFocus()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('closes the cover backdrop with Escape', async () => {
     render(<SongEditionPage {...propsFor()} />)
 
-    await screen.findByRole('heading', { name: 'First Light' })
+    await screen.findByRole('main', { name: 'First Light' })
     const trigger = screen.getByRole('button', {
       name: '查看First Light封面大图',
     })
@@ -233,7 +284,7 @@ describe('SongEditionPage 学唱入口', () => {
 
   it('keeps 全曲 and 讲解 as explicit transition tabs', async () => {
     render(<SongEditionPage {...propsFor()} />)
-    await screen.findByRole('heading', { name: 'First Light' })
+    await screen.findByRole('main', { name: 'First Light' })
 
     fireEvent.click(screen.getByRole('button', { name: '全曲' }))
     expect(screen.getByRole('region', { name: '全曲歌词' })).toBeInTheDocument()
@@ -254,7 +305,7 @@ describe('SongEditionPage 学唱入口', () => {
     const engine = createAudioEngine(media)
     activeEngine = engine
     render(<SongEditionPage {...propsFor(undefined, engine)} />)
-    await screen.findByRole('heading', { name: 'First Light' })
+    await screen.findByRole('main', { name: 'First Light' })
 
     fireEvent.click(screen.getByRole('button', { name: '全曲' }))
     fireEvent.click(
@@ -280,7 +331,7 @@ describe('SongEditionPage 学唱入口', () => {
     const props = propsFor(undefined, engine)
     vi.mocked(props.runtimeClient.loadFeature).mockResolvedValue('# Quote\n\n[[segment:s001]]')
     const { container } = render(<SongEditionPage {...props} />)
-    await screen.findByRole('heading', { name: 'First Light' })
+    await screen.findByRole('main', { name: 'First Light' })
     expect(props.runtimeClient.loadFeature).not.toHaveBeenCalled()
     expect(media.play).not.toHaveBeenCalled()
 
@@ -305,7 +356,7 @@ describe('SongEditionPage 学唱入口', () => {
     vi.mocked(props.runtimeClient.loadFeature).mockResolvedValue('# Quote\n\n[[segment:s001]]')
     const { container } = render(<SongEditionPage {...props} />)
 
-    await screen.findByRole('heading', { name: 'First Light' })
+    await screen.findByRole('main', { name: 'First Light' })
     fireEvent.click(screen.getByRole('button', { name: '全曲' }))
     expect(screen.getByRole('region', { name: '全曲歌词' })).toBeInTheDocument()
     expect(props.runtimeClient.loadFeature).not.toHaveBeenCalled()
@@ -314,6 +365,8 @@ describe('SongEditionPage 学唱入口', () => {
     fireEvent.click(screen.getByRole('button', { name: '暂停' }))
     await waitFor(() => expect(media.paused).toBe(true))
     const playCountBeforeExplain = media.play.mock.calls.length
+    const offscreen = container.querySelector<HTMLElement>('.full-song-occurrence.is-selected')!
+    vi.spyOn(offscreen, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, -720, 320, 100))
     fireEvent.click(screen.getByRole('button', { name: '看相关讲解' }))
 
     expect(await screen.findByRole('region', { name: '讲解工作台' })).toBeInTheDocument()
@@ -324,7 +377,20 @@ describe('SongEditionPage 学唱入口', () => {
       .toHaveAttribute('data-selected-occurrence-id', 'o001')
     expect(media.play).toHaveBeenCalledTimes(playCountBeforeExplain)
 
-    fireEvent.click(screen.getByRole('button', { name: '返回来源位置' }))
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const original = HTMLElement.prototype.getBoundingClientRect
+    const readRect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains('full-song-occurrence')) return new DOMRect(0, 360, 320, 100)
+      if (this.classList.contains('full-song-original')) return new DOMRect(0, 370, 320, 44)
+      return original.call(this)
+    })
+    try {
+      fireEvent.click(screen.getByRole('button', { name: '返回来源位置' }))
+      expect(scroll).toHaveBeenCalledWith({ top: 358, behavior: 'auto' })
+    } finally {
+      readRect.mockRestore()
+      scroll.mockRestore()
+    }
     expect(await screen.findByRole('region', { name: '全曲歌词' })).toBeInTheDocument()
     expect(container.querySelector('.full-song-workspace'))
       .toHaveAttribute('data-selected-occurrence-id', 'o001')
@@ -348,7 +414,7 @@ describe('SongEditionPage 学唱入口', () => {
     })
 
     const { container } = render(<SongEditionPage {...propsFor(undefined, engine)} continueLastRequested />)
-    await screen.findByRole('heading', { name: 'First Light' })
+    await screen.findByRole('main', { name: 'First Light' })
     expect(screen.getByRole('region', { name: '全曲歌词' })).toBeInTheDocument()
     expect(container.querySelector('.full-song-workspace')).toHaveAttribute('data-selected-occurrence-id', 'o002')
     expect(media.play).not.toHaveBeenCalled()
@@ -491,12 +557,40 @@ describe('SongEditionPage 学唱入口', () => {
     expect(media.play).not.toHaveBeenCalled()
   })
 
+  it('can play on the first committed lyric, before passive effects run', async () => {
+    const media = new FakeMedia()
+    const engine = createAudioEngine(media)
+    activeEngine = engine
+    const props = propsFor(undefined, engine)
+    const core = await loadRuntimeSongEditionCore(props.runtimeClient, catalogEdition)
+    const prepared = { songId: catalogEdition.songId, editionUrl: catalogEdition.editionUrl,
+      state: { status: 'ready' as const, core } }
+    // A sibling layout effect sees the first committed buttons. Waiting for
+    // findByRole here would hide the interval before the session was activated.
+    function FirstInteraction() {
+      useLayoutEffect(() => {
+        expect(media.play).not.toHaveBeenCalled()
+        document.querySelector<HTMLButtonElement>('.practice-original')!.click()
+      }, [])
+      return null
+    }
+    const view = render(<>
+      <SongEditionPage {...props} preparedLoad={prepared} />
+      <FirstInteraction />
+    </>)
+    await waitFor(() => expect(media.play).toHaveBeenCalledOnce())
+    expect(media.load).toHaveBeenCalledOnce()
+    expect(media.currentTime).toBeCloseTo(timeline.occurrences[0].startMs / 1000)
+    view.unmount()
+    expect(media.paused).toBe(true)
+  })
+
   it('keeps the same audio session across Full Song to Practice without reload, reset, or autoplay', async () => {
     const media = new FakeMedia()
     const engine = createAudioEngine(media)
     activeEngine = engine
     render(<SongEditionPage {...propsFor(undefined, engine)} />)
-    await screen.findByRole('heading', { name: 'First Light' })
+    await screen.findByRole('main', { name: 'First Light' })
 
     fireEvent.click(screen.getByRole('button', { name: '全曲' }))
     await waitFor(() => expect(media.load).toHaveBeenCalledOnce())
@@ -519,7 +613,7 @@ describe('SongEditionPage 学唱入口', () => {
     const engine = createAudioEngine(media)
     activeEngine = engine
     const view = render(<SongEditionPage {...propsFor(undefined, engine)} />)
-    await screen.findByRole('heading', { name: 'First Light' })
+    await screen.findByRole('main', { name: 'First Light' })
     fireEvent.click(screen.getByRole('button', { name: '全曲' }))
     await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())
     fireEvent.click(screen.getByRole('button', { name: '播放' }))
@@ -540,7 +634,7 @@ describe('SongEditionPage 学唱入口', () => {
 
   it('keeps Full Song structure stable while switching tabs', async () => {
     render(<SongEditionPage {...propsFor()} />)
-    await screen.findByRole('heading', { name: 'First Light' })
+    await screen.findByRole('main', { name: 'First Light' })
     fireEvent.click(screen.getByRole('button', { name: '全曲' }))
 
     const before = screen
@@ -560,7 +654,7 @@ describe('SongEditionPage 学唱入口', () => {
     activeEngine = engine
     const loadCountBeforeRender = media.load.mock.calls.length
     render(<SongEditionPage {...propsFor(undefined, engine)} />)
-    await screen.findByRole('heading', { name: 'First Light' })
+    await screen.findByRole('main', { name: 'First Light' })
     await waitFor(() => expect(media.load).toHaveBeenCalledTimes(loadCountBeforeRender + 1))
 
     fireEvent.click(screen.getByRole('button', { name: '播放第 01 句' }))
@@ -577,9 +671,7 @@ describe('SongEditionPage 学唱入口', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       '无法读取这首歌的内容，请重试。',
     )
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'The edition resources returned an unexpected error.',
-    )
+    expect(screen.getByRole('alert')).not.toHaveTextContent('Runtime')
     expect(screen.getByRole('button', { name: '重试' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '返回曲库' })).toHaveAttribute(
       'href',
@@ -598,7 +690,7 @@ describe('SongEditionPage 学唱入口', () => {
     ],
     [
       'schema',
-      '歌曲 Runtime 数据格式无效，请联网重试或重新下载。',
+      '歌曲内容无法识别，请联网重试或重新下载。',
     ],
   ] satisfies Array<[RuntimeClientErrorKind, string]>)(
     'distinguishes the %s recovery message',

@@ -1,20 +1,37 @@
 :root {
-  --color-paper: #f4f1ea;
-  --color-surface: #fbfaf6;
-  --color-ink: #171717;
-  --color-muted: #716f6a;
-  --color-line: #d8d2c8;
-  --color-red: #b12730;
-  --color-accent-ink: #872830;
-  --color-selected: #f6e6de;
+  color-scheme: light dark;
+  accent-color: var(--color-red);
+  --color-paper: #f8f8f6;
+  --color-surface: #ffffff;
+  --color-raised: var(--color-surface);
+  --color-well: #ededf0;
+  --color-ink: #19191d;
+  --color-secondary: #484850;
+  --color-muted: #626269;
+  --color-line: #e1e0de;
+  --color-red: #c2213c;
+  --color-fill: #d52d4b;
+  --color-mode: var(--color-ink);
+  --color-choice: var(--color-ink);
+  --color-sung: #82172e;
+  --color-track: #85858e;
+  --color-shadow: #19191d;
+  --color-accent-ink: #a21d35;
+  --color-selected: #fbe9eb;
   --color-success: #345c45;
+  --color-success-surface: #e4eee6;
+  --color-warning: #785217;
   --color-error: #83252d;
   --color-error-surface: #f5dfdc;
   --color-utility-ink: #30292a;
   --color-reading-muted: #625952;
   --touch-target: 44px;
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "PingFang SC",
+    "Noto Sans SC", "Microsoft YaHei UI", "Hiragino Sans", "Noto Sans CJK SC", sans-serif;
+  --font-lyric: "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", var(--font-sans);
+  --ease-out: cubic-bezier(.2, .75, .25, 1);
+  --motion-quick: 140ms;
+  --motion-sheet: 220ms;
   --font-display: Iowan Old Style, "Palatino Linotype", Palatino, Georgia, serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --radius-control-sm: 0.7rem;
@@ -30,12 +47,12 @@
   --control-group-gap: 0.5rem;
   --control-sheet-padding-inline: 0.9rem;
   --control-sheet-padding-block: 0.8rem;
-  --control-sheet-bg: color-mix(in srgb, var(--color-surface) 78%, transparent);
+  --control-sheet-bg: color-mix(in srgb, var(--color-surface) 96%, transparent);
   --control-sheet-border: color-mix(in srgb, var(--color-ink) 14%, transparent);
-  --control-sheet-shadow: 0 -0.7rem 2.2rem color-mix(in srgb, var(--color-ink) 13%, transparent);
+  --control-sheet-shadow: 0 -0.7rem 2.2rem color-mix(in srgb, var(--color-shadow) 13%, transparent);
   --control-sheet-blur: blur(22px) saturate(118%);
-  --player-glass-bg: color-mix(in srgb, var(--color-surface) 38%, transparent);
-  --player-glass-control-bg: color-mix(in srgb, var(--color-surface) 46%, transparent);
+  --player-glass-bg: color-mix(in srgb, var(--color-surface) 96%, transparent);
+  --player-glass-control-bg: color-mix(in srgb, var(--color-surface) 92%, transparent);
   --player-glass-border: color-mix(in srgb, var(--color-ink) 14%, transparent);
   --player-glass-blur: blur(2px) saturate(108%);
   --z-player: 20;
@@ -49,6 +66,61 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* The playing surface and raised controls use solid colors, even over bright lyrics. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #101014;
+    --color-surface: #1c1c22;
+    --color-raised: #25252d;
+    --color-well: #282830;
+    --color-ink: #f3f2f5;
+    --color-secondary: #d4d2dc;
+    --color-muted: #b3b1bf;
+    --color-line: #36363f;
+    --color-red: #ff8196;
+    --color-accent-ink: #ff9faf;
+    --color-selected: #42212d;
+    --color-sung: #ffc0ca;
+    --color-mode: #686573;
+    --color-choice: #cecbd5;
+    --color-track: #878794;
+    --color-success: #93deb2;
+    --color-success-surface: #17352b;
+    --color-warning: #ffd28a;
+    --color-error: #ffacaf;
+    --color-error-surface: #481f29;
+    --color-utility-ink: #eee4e5;
+    --color-reading-muted: #c4bcc0;
+    --color-shadow: #000;
+    --control-sheet-bg: var(--color-raised);
+    --player-glass-bg: var(--color-raised);
+    --player-glass-control-bg: var(--color-well);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-secondary: var(--color-ink);
+    --color-muted: var(--color-ink);
+    --color-line: var(--color-ink);
+    --color-reading-muted: var(--color-ink);
+    --color-track: var(--color-ink);
+    --color-mode: var(--color-ink);
+    --color-fill: #bc1839;
+    --color-choice: var(--color-ink);
+  }
+}
+
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  :root {
+    --control-sheet-bg: var(--color-raised);
+    --player-glass-bg: var(--color-raised);
+    --player-glass-control-bg: var(--color-well);
+    --control-sheet-blur: none;
+    --player-glass-blur: none;
+  }
 }
 
 * {
@@ -85,16 +157,19 @@ a {
 }
 
 ::selection {
-  color: var(--color-surface);
-  background: var(--color-red);
+  color: white;
+  background: var(--color-fill);
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+    /* Even a sub-frame transition defers measured layout during restoration. */
+    transition-duration: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }

@@ -10,6 +10,10 @@ const fullSongCss = readFileSync(
   path.join(process.cwd(), 'src', 'edition', 'full-song-reader.css'),
   'utf8',
 )
+const navigationCss = readFileSync(
+  path.join(process.cwd(), 'src', 'edition', 'song-navigation.css'),
+  'utf8',
+)
 const timingCss = readFileSync(
   path.join(process.cwd(), 'src', 'debugger', 'timing-debugger.css'),
   'utf8',
@@ -46,23 +50,32 @@ describe('mobile player layout contracts', () => {
     )
   })
 
-  it('keeps the Full Song rail translucent and Timing values on opaque paper', () => {
-    expect(fullSongCss).toContain('--player-glass-bg: color-mix(in srgb, var(--color-surface) 94%, transparent)')
-    expect(fullSongCss).toContain('backdrop-filter: var(--player-glass-blur)')
+  it('keeps lyrics behind the Full Song and Timing controls from showing through', () => {
+    const player = fullSongCss.match(/\.full-song-player\s*\{([^}]+)\}/)?.[1]
+    expect(player).toContain('background: var(--color-raised)')
+    expect(fullSongCss).not.toContain('backdrop-filter')
     const timingConsole = timingCss.match(/\.timing-debugger-console\s*\{([^}]+)\}/)?.[1]
-    expect(timingConsole).toContain('background: var(--color-surface)')
+    expect(timingConsole).toContain('background: var(--color-raised)')
     expect(timingConsole).not.toContain('backdrop-filter')
-    expect(indexCss).toContain('--color-surface:')
+    // An opaque alias is safe on the dock. A translucent color lets a moving lyric show through.
+    const light = indexCss.match(/:root\s*\{([^}]+)\}/)?.[1]
+    const dark = indexCss.match(/prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([^}]+)\}/)?.[1]
+    expect(light).toMatch(/--color-surface:\s*#[\da-f]{6};/i)
+    expect(light).toContain('--color-raised: var(--color-surface)')
+    expect(dark).toMatch(/--color-raised:\s*#[\da-f]{6};/i)
   })
 
-  it('keeps the Practice mobile dock edge-to-edge with safe-area padding inside', () => {
+  it('places both mobile docks above a single safe-area navigation bar', () => {
     expect(practiceMobileCss).toMatch(
-      /\.practice-controls\.practice-dock\s*\{[^}]*left: 0;[^}]*right: 0;[^}]*bottom: 0;[^}]*width: 100%;/s,
+      /\.practice-controls\.practice-dock\s*\{[^}]*left: 0;[^}]*right: 0;[^}]*bottom: var\(--song-bar-height\);[^}]*width: 100%;/s,
     )
     expect(practiceMobileCss).toContain('margin: 0;')
-    expect(practiceMobileCss).toContain(
-      'calc(0.65rem + env(safe-area-inset-bottom))',
+    expect(navigationCss).toContain('--song-safe-bottom: env(safe-area-inset-bottom, 0px)')
+    expect(navigationCss).toContain('--song-bar-height: calc(var(--song-tab-height) + .625rem + var(--song-safe-bottom))')
+    expect(navigationCss).toMatch(
+      /@media \(max-width: 640px\)[\s\S]*?\.practice-page-tools\s*\{[^}]*position: fixed;[^}]*height: var\(--song-bar-height\);[^}]*var\(--song-safe-bottom\)/,
     )
+    expect(practiceMobileCss).not.toContain('env(safe-area-inset-bottom)')
     expect(practiceMobileCss).toContain('border-inline: 0;')
     expect(practiceMobileCss).toContain(
       'border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;',
@@ -71,13 +84,13 @@ describe('mobile player layout contracts', () => {
 
   it('keeps the Full Song play button beside speeds and reserves the measured safe-area dock', () => {
     expect(fullSongCss).toContain(
-      'grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(5.4rem, 5.4rem);',
+      'grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(4.7rem, 1.35fr);',
     )
     expect(fullSongCss).toMatch(
-      /\.full-song-player-toggle\s*\{[^}]*min-width: 5\.4rem;[^}]*min-height: 44px;/s,
+      /\.full-song-player-toggle\s*\{[^}]*min-height: 44px;/s,
     )
-    expect(fullSongCss).toContain('calc(0.95rem + env(safe-area-inset-bottom))')
-    expect(fullSongCss).toContain('padding-bottom: calc(var(--full-song-dock-height, 13rem) + .75rem)')
+    expect(fullSongCss).toMatch(/\.full-song-player\s*\{[^}]*position: fixed;[^}]*bottom: var\(--song-bar-height\);/)
+    expect(fullSongCss).toContain('padding-bottom: calc(var(--full-song-dock-height, 13rem) + var(--song-bar-height) + .75rem)')
   })
 
   it('makes the mobile Timing Debugger console an edge-to-edge safe-area sheet', () => {

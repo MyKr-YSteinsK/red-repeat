@@ -6,6 +6,7 @@ import { fetchVersionProbe, type RemoteBuildInfo } from './version-probe'
 
 export type UpdateStatus =
   | 'checking'
+  | 'available'
   | 'installing'
   | 'ready-next-launch'
   | 'up-to-date'
@@ -15,6 +16,7 @@ export interface UpdateSnapshot {
   status: UpdateStatus
   remote?: RemoteBuildInfo
   error?: string
+  failure?: 'installation'
   checkedAt?: number
 }
 
@@ -50,18 +52,31 @@ export function describeUpdateStatus(snapshot: UpdateSnapshot): string {
   if (snapshot.status === 'checking') {
     return '正在后台检查…'
   }
-  if (snapshot.status === 'installing') {
-    return snapshot.remote?.version
-      ? `发现新版本 ${snapshot.remote.version}，正在后台准备…`
-      : '发现新版本，正在后台准备…'
+  if (snapshot.status === 'available') {
+    const remote = snapshot.remote
+    return remote && compareSemVer(remote.version, buildInfo.version) > 0
+      ? `发现新版本 ${remote.version}`
+      : '发现同版本的新构建'
   }
-  if (snapshot.status === 'ready-next-launch') {
-    return snapshot.remote?.version
-      ? `新版本 ${snapshot.remote.version} 已准备，下次重新打开后生效`
-      : '新版本已准备，下次重新打开后生效'
+  if (snapshot.status === 'installing' || snapshot.status === 'ready-next-launch') {
+    const { remote } = snapshot
+    const ready = snapshot.status === 'ready-next-launch'
+    if (remote && compareSemVer(remote.version, buildInfo.version) > 0) {
+      return ready
+        ? `新版本 ${remote.version} 已准备，下次重新打开后生效`
+        : `发现新版本 ${remote.version}，正在后台准备…`
+    }
+    if (remote?.version === buildInfo.version && remote.commit !== buildInfo.commit) {
+      return ready
+        ? '新构建已准备，下次重新打开后生效'
+        : '发现同版本的新构建，正在后台准备…'
+    }
+    return ready ? '更新已准备，下次重新打开后生效' : '正在后台准备更新…'
   }
   if (snapshot.status === 'error') {
-    return '检查失败（当前 App 不受影响）'
+    return snapshot.failure === 'installation'
+      ? '更新未完成。可重试，当前版本仍可用。'
+      : '检查失败（当前 App 不受影响）'
   }
   return snapshot.checkedAt !== undefined ? '当前已是最新版本' : '尚未检查'
 }
@@ -79,9 +94,7 @@ class UpdateManagerImpl implements UpdateManager {
   private readonly onVisibilityChange: (listener: () => void) => () => void
   private registration: ServiceWorkerRegistration | undefined
   private registered = false
-  private waitingWorker = false
-  private installingWorker: ServiceWorker | undefined
-  private installingWorkerStateChange: (() => void) | undefined
+  private observed: ServiceWorker[] = []
   private lastAutomaticCheckAt = Number.NEGATIVE_INFINITY
   private checkPromise: Promise<UpdateSnapshot> | undefined
   private probeSequence = 0
@@ -115,13 +128,17 @@ class UpdateManagerImpl implements UpdateManager {
     try {
       registerSW(
         createServiceWorkerRegistrationOptions({
-          onNeedRefresh: () => this.handleWaitingWorker(),
-          // A controller change is diagnostic only. The manager never reloads or
-          // asks a waiting worker to take over the active document.
-          onNeedReload: () => this.handleControllerChange(),
+          onNeedRefresh: () => {
+            // A plugin hint may precede registration or arrive after a replacement.
+            if (this.registration) this.syncRegistrationState()
+            else this.showWorker('ready-next-launch')
+          },
+          // Reflect controller changes without taking over or reloading a page.
+          onNeedReload: () => {
+            if (this.registration) this.syncRegistrationState()
+          },
           onRegisteredSW: (_scriptUrl, registration) => {
-            this.registration = registration
-            this.syncRegistrationState()
+            this.observeRegistration(registration)
             void this.checkForUpdate()
           },
           onRegisterError: (error) => this.handleError(error),
@@ -135,145 +152,126 @@ class UpdateManagerImpl implements UpdateManager {
 
   checkForUpdate({ manual = false }: { manual?: boolean } = {}): Promise<UpdateSnapshot> {
     const currentTime = this.now()
-    if (
-      !manual &&
-      currentTime - this.lastAutomaticCheckAt < this.checkIntervalMs
-    ) {
+    if (!manual && currentTime - this.lastAutomaticCheckAt < this.checkIntervalMs) {
       return Promise.resolve(this.snapshot)
     }
-    if (this.checkPromise) {
+    // An install can fail while version.json is still pending. A retry must
+    // start a new check, and the old probe must not finish it or change its UI.
+    if (this.checkPromise && !(manual && this.snapshot.status === 'error')) {
       return this.checkPromise
     }
 
     if (!manual) {
       this.lastAutomaticCheckAt = currentTime
     }
-    if (!this.waitingWorker && !this.installingWorker) {
-      this.publish({ status: 'checking', error: undefined })
+    if (!this.workerStatus) {
+      this.publish({ status: 'checking', error: undefined, failure: undefined })
     }
 
-    const promise = this.performCheck().finally(() => {
-      this.checkPromise = undefined
+    const sequence = ++this.probeSequence
+    const promise = this.performCheck(sequence).finally(() => {
+      if (sequence === this.probeSequence) this.checkPromise = undefined
     })
     this.checkPromise = promise
     return promise
   }
 
-  private async performCheck(): Promise<UpdateSnapshot> {
+  private async performCheck(sequence: number): Promise<UpdateSnapshot> {
     this.requestBackgroundUpdate()
-    const probePromise = fetchVersionProbe({
+    const [result] = await Promise.allSettled([fetchVersionProbe({
       fetchImpl: this.fetchImpl,
       locationHref: this.locationHref(),
-      cacheBust: `${this.now()}-${++this.probeSequence}`,
-    })
-    const [probeResult] = await Promise.allSettled([probePromise])
+      cacheBust: `${this.now()}-${sequence}`,
+    })])
 
-    if (probeResult.status === 'rejected') {
-      this.publish({
-        status: 'error',
-        error: describeError(probeResult.reason),
-        checkedAt: this.now(),
-      })
+    if (sequence !== this.probeSequence || this.snapshot.status === 'error') {
+      return this.snapshot
+    }
+    if (result.status === 'rejected') {
+      this.handleError(result.reason)
       return this.snapshot
     }
 
-    if (this.snapshot.status === 'error') {
-      return this.snapshot
-    }
-
-    const remote = probeResult.value
-    const hasUpdate = this.waitingWorker || isRemoteUpdate(remote)
     this.publish({
-      status: this.waitingWorker
-        ? 'ready-next-launch'
-        : hasUpdate
-          ? 'installing'
-          : 'up-to-date',
-      remote,
+      status: this.workerStatus ?? probeStatus(result.value),
+      remote: result.value,
       checkedAt: this.now(),
       error: undefined,
+      failure: undefined,
     })
     return this.snapshot
   }
 
   private requestBackgroundUpdate(): void {
     const registration = this.registration
-    if (!registration || registration.waiting) {
-      return
-    }
+    if (!registration || registration.waiting) return
 
     const requestSequence = ++this.updateRequestSequence
     const updatePromise = Promise.resolve().then(() => registration.update())
     void withTimeout(updatePromise, SERVICE_WORKER_UPDATE_TIMEOUT_MS).catch((error) => {
-      if (requestSequence !== this.updateRequestSequence || this.waitingWorker) {
-        return
-      }
-      this.handleError(error)
+      if (requestSequence === this.updateRequestSequence) this.handleError(error)
     })
   }
 
-  private handleWaitingWorker(): void {
-    this.waitingWorker = true
-    this.publish({
-      status: 'ready-next-launch',
-      error: undefined,
-    })
+  private observeRegistration(registration: ServiceWorkerRegistration | undefined): void {
+    if (registration !== this.registration) {
+      this.updateRequestSequence++
+      this.registration?.removeEventListener('updatefound', this.syncRegistrationState)
+      this.watchWorkers([])
+      this.registration = registration
+      registration?.addEventListener('updatefound', this.syncRegistrationState)
+    }
+    this.syncRegistrationState()
   }
 
-  private syncRegistrationState(): void {
-    const registration = this.registration
-    if (!registration) {
-      return
+  private watchWorkers(next: ServiceWorker[]): void {
+    for (const worker of this.observed) {
+      if (!next.includes(worker)) worker.removeEventListener('statechange', this.syncRegistrationState)
     }
+    for (const worker of next) {
+      if (!this.observed.includes(worker)) worker.addEventListener('statechange', this.syncRegistrationState)
+    }
+    this.observed = next
+  }
 
-    if (registration.waiting) {
-      this.handleWaitingWorker()
-    }
-    if (registration.installing) {
-      this.observeInstallingWorker(registration.installing)
+  private syncRegistrationState = (): void => {
+    const { active, installing, waiting } = this.registration ?? {}
+    const failed = this.observed.some(worker => worker.state === 'redundant')
+    // A first install also passes through installed. Only a different,
+    // active incumbent can keep a new worker waiting for old tabs to close.
+    const pending = [installing, waiting].filter((worker): worker is ServiceWorker =>
+      !!worker && worker !== active && (worker.state === 'installing' || worker.state === 'installed'),
+    )
+    this.watchWorkers(pending)
+    if (active && waiting && waiting !== active && waiting.state === 'installed') {
+      this.showWorker('ready-next-launch')
+    } else if (active && pending.length) {
+      this.showWorker('installing')
+    } else if (failed && !pending.length) {
+      this.publish({
+        status: 'error',
+        failure: 'installation',
+        error: '浏览器未能完成应用安装。请检查网络连接后重试。',
+        checkedAt: this.now(),
+      })
+    } else if (this.workerStatus) {
+      this.publish({ status: probeStatus(this.snapshot.remote) })
     }
   }
 
-  private observeInstallingWorker(worker: ServiceWorker): void {
-    if (worker === this.installingWorker) {
-      return
-    }
-
-    this.stopObservingInstallingWorker()
-    this.installingWorker = worker
-    if (!this.waitingWorker) {
-      this.publish({ status: 'installing', error: undefined })
-    }
-    const onStateChange = (): void => {
-      if (
-        worker.state === 'installed' && this.registration?.waiting === worker
-      ) {
-        this.handleWaitingWorker()
-      }
-    }
-    this.installingWorkerStateChange = onStateChange
-    worker.addEventListener('statechange', onStateChange)
-    onStateChange()
+  private get workerStatus() {
+    const { status } = this.snapshot
+    return status === 'ready-next-launch' || status === 'installing' ? status : undefined
   }
 
-  private stopObservingInstallingWorker(): void {
-    if (this.installingWorker && this.installingWorkerStateChange) {
-      this.installingWorker.removeEventListener(
-        'statechange',
-        this.installingWorkerStateChange,
-      )
+  private showWorker(status: 'installing' | 'ready-next-launch'): void {
+    if (status !== this.snapshot.status) {
+      this.publish({ status, error: undefined, failure: undefined })
     }
-    this.installingWorker = undefined
-    this.installingWorkerStateChange = undefined
-  }
-
-  private handleControllerChange(): void {
-    // The current document stays pinned to its startup build. A normal waiting
-    // worker activates after all old clients finish; a controllerchange event
-    // must therefore never become an updater-driven navigation or reload.
   }
 
   private handleError(error: unknown): void {
+    if (this.workerStatus || this.snapshot.failure === 'installation') return
     this.publish({
       status: 'error',
       error: describeError(error),
@@ -287,11 +285,12 @@ class UpdateManagerImpl implements UpdateManager {
   }
 }
 
-function isRemoteUpdate(remote: RemoteBuildInfo): boolean {
-  const versionComparison = compareSemVer(remote.version, buildInfo.version)
-  return versionComparison > 0 || (
-    versionComparison === 0 && remote.commit !== buildInfo.commit
-  )
+function probeStatus(remote?: RemoteBuildInfo): 'available' | 'up-to-date' {
+  if (!remote) return 'up-to-date'
+  const comparison = compareSemVer(remote.version, buildInfo.version)
+  return comparison > 0 || (comparison === 0 && remote.commit !== buildInfo.commit)
+    ? 'available'
+    : 'up-to-date'
 }
 
 function describeError(error: unknown): string {

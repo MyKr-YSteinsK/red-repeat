@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -9,6 +10,7 @@ import {
   type RefObject,
 } from 'react'
 import type { Segment } from '../library/schema'
+import { getReadableViewport } from './lyric-viewport'
 
 export type LyricTextSize = 'small' | 'standard' | 'large'
 
@@ -99,13 +101,40 @@ export function LyricDisplayPreferencesControls({
   onBeforeChange?: () => void
 }) {
   const { preferences, update } = useLyricDisplayPreferences()
+  const menuRef = useRef<HTMLDetailsElement>(null)
+  const closeMenu = () => {
+    const menu = menuRef.current!
+    menu.open = false
+    menu.querySelector('summary')?.focus({ preventScroll: true })
+  }
+  useEffect(() => {
+    const menu = menuRef.current!
+    const dismissOutside = (event: Event) => {
+      if (menu.open && event.target instanceof Node && !menu.contains(event.target)) {
+        menu.open = false
+      }
+    }
+    const dismissWithEscape = (event: KeyboardEvent) => {
+      if (!menu.open || event.key !== 'Escape') return
+      event.preventDefault()
+      closeMenu()
+    }
+    document.addEventListener('pointerdown', dismissOutside, true)
+    document.addEventListener('focusin', dismissOutside)
+    document.addEventListener('keydown', dismissWithEscape)
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside, true)
+      document.removeEventListener('focusin', dismissOutside)
+      document.removeEventListener('keydown', dismissWithEscape)
+    }
+  }, [])
   const change = (patch: Partial<Omit<LyricDisplayPreferences, 'version'>>) => {
     onBeforeChange?.()
     update(patch)
   }
 
   return (
-    <details className="lyric-display-preferences">
+    <details ref={menuRef} className="lyric-display-preferences">
       <summary>歌词显示</summary>
       <div className="lyric-display-preferences-panel">
         <label>
@@ -143,6 +172,9 @@ export function LyricDisplayPreferencesControls({
             </label>
           ))}
         </fieldset>
+        <button type="button" className="lyric-display-done" onClick={closeMenu}>
+          完成
+        </button>
       </div>
     </details>
   )
@@ -168,14 +200,13 @@ export function useLyricAnchorPreservation(
   const capture = useCallback(() => {
     const container = containerRef.current
     if (!container) return
-    const navBottom =
-      document.querySelector('.practice-page-tools')?.getBoundingClientRect().bottom ??
-      0
-    const anchor = Array.from(
-      container.querySelectorAll<HTMLElement>('[data-reading-anchor-id]'),
-    ).find((element) => {
+    const rows = container.querySelectorAll<HTMLElement>('[data-reading-anchor-id]')
+    if (!rows.length) return
+    // The workspace may also span a player column beside these lines.
+    const { top, bottom } = getReadableViewport(rows[0].getBoundingClientRect())
+    const anchor = Array.from(rows).find((element) => {
       const rect = element.getBoundingClientRect()
-      return rect.bottom > navBottom + 4 && rect.top < window.innerHeight
+      return rect.bottom > top + 4 && rect.top < bottom
     })
     if (!anchor?.dataset.readingAnchorId) return
     pendingAnchorRef.current = {

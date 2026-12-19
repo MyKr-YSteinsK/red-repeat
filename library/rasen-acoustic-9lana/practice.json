@@ -1,0 +1,141 @@
+{
+  "units": [
+    {
+      "id": "p001",
+      "label": "记忆里的目光",
+      "sectionId": "opening",
+      "occurrenceIds": [
+        "o001",
+        "o002"
+      ]
+    },
+    {
+      "id": "p002",
+      "label": "把后背交出去",
+      "sectionId": "opening",
+      "occurrenceIds": [
+        "o003",
+        "o004",
+        "o005",
+        "o006"
+      ]
+    },
+    {
+      "id": "p003",
+      "label": "再点一盏灯",
+      "sectionId": "verse-1",
+      "occurrenceIds": [
+        "o007",
+        "o008",
+        "o009",
+        "o010"
+      ]
+    },
+    {
+      "id": "p004",
+      "label": "守住今天",
+      "sectionId": "pre-chorus-1",
+      "occurrenceIds": [
+        "o011",
+        "o012",
+        "o013",
+        "o014"
+      ]
+    },
+    {
+      "id": "p005",
+      "label": "轨迹与奇迹",
+      "sectionId": "pre-chorus-1",
+      "occurrenceIds": [
+        "o015",
+        "o016"
+      ]
+    },
+    {
+      "id": "p006",
+      "label": "喊出名字",
+      "sectionId": "chorus-1",
+      "occurrenceIds": [
+        "o017",
+        "o018",
+        "o019",
+        "o020"
+      ]
+    },
+    {
+      "id": "p007",
+      "label": "看见螺旋",
+      "sectionId": "chorus-1",
+      "occurrenceIds": [
+        "o021",
+        "o022",
+        "o023",
+        "o024"
+      ]
+    },
+    {
+      "id": "p008",
+      "label": "封闭的梦",
+      "sectionId": "verse-2",
+      "occurrenceIds": [
+        "o025",
+        "o026",
+        "o027",
+        "o028"
+      ]
+    },
+    {
+      "id": "p009",
+      "label": "长夜来临",
+      "sectionId": "pre-chorus-2",
+      "occurrenceIds": [
+        "o029",
+        "o030",
+        "o031",
+        "o032"
+      ]
+    },
+    {
+      "id": "p010",
+      "label": "夺走未来",
+      "sectionId": "pre-chorus-2",
+      "occurrenceIds": [
+        "o033",
+        "o034"
+      ]
+    },
+    {
+      "id": "p011",
+      "label": "掌心的声音",
+      "sectionId": "bridge",
+      "occurrenceIds": [
+        "o035",
+        "o036",
+        "o037",
+        "o038"
+      ]
+    },
+    {
+      "id": "p012",
+      "label": "夺回今天",
+      "sectionId": "chorus-2",
+      "occurrenceIds": [
+        "o039",
+        "o040",
+        "o041",
+        "o042"
+      ]
+    },
+    {
+      "id": "p013",
+      "label": "迈向未来",
+      "sectionId": "chorus-2",
+      "occurrenceIds": [
+        "o043",
+        "o044",
+        "o045",
+        "o046"
+      ]
+    }
+  ]
+}

@@ -34,6 +34,7 @@ import {
 import {
   restoreScrollPolicy,
 } from '../navigation/stable-context-transition'
+import { PracticeNotes } from './PracticeNotes'
 import { PracticeSegmentPicker } from './PracticeSegmentPicker'
 import { LyricText } from './LyricText'
 import { useSongEditionPlayback } from './use-song-edition-playback'
@@ -255,42 +256,26 @@ export function PracticeWorkspace({
       return
     }
 
+    const lyrics = workspace.querySelector<HTMLElement>('.practice-layout')
     const updateDockOcclusion = (): void => {
       const viewportHeight = window.visualViewport?.height ?? window.innerHeight
       const dockRect = dock.getBoundingClientRect()
       const bottomOffset = Math.max(0, viewportHeight - dockRect.bottom)
       const occlusion = Math.max(0, dockRect.height + bottomOffset)
-      workspace.style.setProperty(
-        '--practice-dock-occlusion',
-        `${Math.ceil(occlusion)}px`,
-      )
 
-      const scrollRoot = document.scrollingElement ?? document.documentElement
       const finalRow = workspace.querySelector<HTMLElement>(
         '.practice-lyric-row:last-child',
       )
-      const currentReserve = Math.max(
-        0,
-        Number.parseFloat(getComputedStyle(workspace).paddingBottom) || 0,
-      )
-      const finalRowDocumentBottom = finalRow
-        ? finalRow.getBoundingClientRect().bottom + scrollRoot.scrollTop
+      // A short unit may fit the document but still extend behind the player.
+      // Measure existing space after it in the lyric column, excluding the
+      // workspace's own padding and the viewport floor on root.scrollHeight.
+      const tail = lyrics && finalRow
+        ? Math.max(0, lyrics.getBoundingClientRect().bottom - finalRow.getBoundingClientRect().bottom)
         : 0
-      const baseScrollHeight = Math.max(
-        0,
-        scrollRoot.scrollHeight - currentReserve,
-      )
-      const breathingRoom =
-        Number.parseFloat(getComputedStyle(workspace).fontSize) || 16
-      const reachabilityReserve = finalRow
-        ? Math.max(
-            breathingRoom,
-            finalRowDocumentBottom -
-              baseScrollHeight +
-              occlusion +
-              breathingRoom,
-          )
-        : breathingRoom
+      const breathingRoom = Number.parseFloat(getComputedStyle(workspace).fontSize) || 16
+      const reachabilityReserve = breathingRoom + Math.max(0, occlusion - tail)
+      // Finish all geometry reads before invalidating inherited styles.
+      workspace.style.setProperty('--practice-dock-occlusion', `${Math.ceil(occlusion)}px`)
       workspace.style.setProperty(
         '--practice-dock-reachability-reserve',
         `${Math.ceil(reachabilityReserve)}px`,
@@ -302,8 +287,10 @@ export function PracticeWorkspace({
       typeof ResizeObserver === 'function'
         ? new ResizeObserver(updateDockOcclusion)
         : undefined
-    resizeObserver?.observe(workspace)
+    if (lyrics) resizeObserver?.observe(lyrics)
     resizeObserver?.observe(dock)
+    const bar = workspace.closest('.song-edition')?.querySelector('.practice-page-tools')
+    if (bar) resizeObserver?.observe(bar)
     window.addEventListener('resize', updateDockOcclusion)
     window.visualViewport?.addEventListener('resize', updateDockOcclusion)
 
@@ -470,9 +457,12 @@ export function PracticeWorkspace({
     followsPlayback
       ? audibleCurrentOccurrenceId ?? playbackGapOccurrenceId
       : currentOccurrence.occurrence.id
-  const currentOccurrenceIndex = currentUnitOccurrences.findIndex(
-    ({ occurrence }) => occurrence.id === currentOccurrence.occurrence.id,
+  const visibleIndex = currentUnitOccurrences.findIndex(
+    ({ occurrence }) => occurrence.id === visibleCurrentOccurrenceId,
   )
+  const visibleOccurrence = currentUnitOccurrences[visibleIndex]
+  const lineNumber = visibleOccurrence ? visibleIndex + 1 : '—'
+  const lineCount = `${lineNumber} / ${currentUnitOccurrences.length} 句`
   const unitIndex = practiceIndex.units.findIndex(({ id }) => id === currentUnit.id)
 
   return (
@@ -492,18 +482,54 @@ export function PracticeWorkspace({
           <section className="practice-lyrics" aria-labelledby="practice-unit-title">
             <header className="practice-unit-heading" ref={lyricsAnchorRef}>
               <div className="practice-unit-label">
-                <p className="eyebrow">学习段 {unitIndex + 1} / {practiceIndex.units.length}</p>
+                <p className="practice-unit-progress">
+                  <span className="eyebrow">学习段 {unitIndex + 1} / {practiceIndex.units.length}</span>
+                  <span className="practice-unit-count">{lineCount}</span>
+                </p>
                 <h2 id="practice-unit-title">{currentUnit.label}</h2>
               </div>
-              <div className="practice-unit-heading-tools">
-                <p className="practice-unit-count">
-                  {currentOccurrenceIndex + 1} / {currentUnitOccurrences.length} 句
-                </p>
-                <LyricDisplayPreferencesControls
-                  onBeforeChange={preserveLyricAnchor}
-                />
-              </div>
+              <LyricDisplayPreferencesControls onBeforeChange={preserveLyricAnchor} />
             </header>
+            {onShowRelatedExplain || createTimingDebuggerHref || onAddToQueue ? (
+              <div className="practice-current-actions">
+                <div
+                  className="practice-lyric-context-actions"
+                  role="group"
+                  aria-label={visibleOccurrence ? `第 ${lineNumber} 句操作` : '当前无选中句'}
+                  data-occurrence-target={visibleCurrentOccurrenceId}
+                >
+                  <span className="practice-line-index" aria-hidden="true">
+                    {visibleOccurrence ? String(lineNumber).padStart(2, '0') : '—'}
+                  </span>
+                  {onShowRelatedExplain ? (
+                    <button
+                      type="button"
+                      disabled={!visibleOccurrence}
+                      onClick={() => onShowRelatedExplain(visibleOccurrence.occurrence.id, visibleOccurrence.segment.id)}
+                    >
+                      看相关讲解
+                    </button>
+                  ) : null}
+                  {createTimingDebuggerHref ? (
+                    <a
+                      href={visibleOccurrence ? createTimingDebuggerHref(visibleOccurrence.occurrence.id) : undefined}
+                      aria-disabled={!visibleOccurrence}
+                    >
+                      校准这句
+                    </a>
+                  ) : null}
+                  {onAddToQueue ? (
+                    <button
+                      type="button"
+                      disabled={!visibleOccurrence}
+                      onClick={() => setMessage(`第 ${lineNumber} 句 · ${queueResultLabel(onAddToQueue(visibleOccurrence))}`)}
+                    >
+                      加入待练
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
             <ol className="practice-lyric-list">
               {currentUnitOccurrences.map((assembledOccurrence, index) => (
                 <PracticeLyricRow
@@ -514,9 +540,6 @@ export function PracticeWorkspace({
                   translationVisible={preferences.translationVisible}
                   romajiVisible={preferences.romajiVisible}
                   onPlay={() => handleOccurrenceClick(assembledOccurrence.occurrence.id)}
-                  onShowRelatedExplain={onShowRelatedExplain}
-                  createTimingDebuggerHref={createTimingDebuggerHref}
-                  onAddToQueue={onAddToQueue}
                 />
               ))}
             </ol>
@@ -551,8 +574,8 @@ export function PracticeWorkspace({
             onClick={() => setPickerOpen(true)}
           >
             <span>{currentUnit.label}</span>
-            <span>{currentOccurrenceIndex + 1} / {currentUnitOccurrences.length} 句</span>
-            <span className="practice-dock-context-chevron" aria-hidden="true">⌃</span>
+            <span>{lineCount}</span>
+            <span className="practice-dock-context-chevron" aria-hidden="true" />
           </button>
           <button
             className="practice-player-button practice-context-navigation"
@@ -671,9 +694,6 @@ function PracticeLyricRow({
   translationVisible,
   romajiVisible,
   onPlay,
-  onShowRelatedExplain,
-  createTimingDebuggerHref,
-  onAddToQueue,
 }: {
   assembledOccurrence: AssembledOccurrence
   lyricNumber: number
@@ -681,13 +701,9 @@ function PracticeLyricRow({
   translationVisible: boolean
   romajiVisible: boolean
   onPlay: () => void
-  onShowRelatedExplain?: (occurrenceId: string, segmentId: string) => void
-  createTimingDebuggerHref?: (occurrenceId: string) => string
-  onAddToQueue?: (occurrence: AssembledOccurrence) => 'added' | 'duplicate' | 'full' | 'unavailable'
 }) {
   const { occurrence, segment } = assembledOccurrence
   const visibleLayers = visibleLyricLayers(segment.layers, romajiVisible)
-  const [queueFeedback, setQueueFeedback] = useState<string>()
   return (
     <li
       className={`practice-lyric-row${isCurrent ? ' is-current' : ''}`}
@@ -717,40 +733,7 @@ function PracticeLyricRow({
             ))}
           </div>
         ) : null}
-        {segment.notes?.length ? (
-          <details className="practice-note">
-            <summary>查看提示</summary>
-            <div>
-              {segment.notes.map((note, index) => (
-                <p key={`${note.title ?? 'note'}-${index}`}>
-                  {note.title ? <strong>{note.title}</strong> : null}
-                  {note.body}
-                </p>
-              ))}
-            </div>
-          </details>
-        ) : null}
-        {isCurrent ? (
-          <div className="practice-lyric-context-actions" aria-label="当前句操作">
-            {onShowRelatedExplain ? (
-              <button type="button" onClick={() => onShowRelatedExplain(occurrence.id, segment.id)}>
-                看相关讲解
-              </button>
-            ) : null}
-            {createTimingDebuggerHref ? (
-              <a href={createTimingDebuggerHref(occurrence.id)}>校准这句</a>
-            ) : null}
-            {onAddToQueue ? (
-              <button
-                type="button"
-                onClick={() => setQueueFeedback(queueResultLabel(onAddToQueue(assembledOccurrence)))}
-              >
-                加入待练
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-        {queueFeedback ? <p className="practice-queue-feedback" role="status">{queueFeedback}</p> : null}
+        {segment.notes?.length ? <PracticeNotes notes={segment.notes} /> : null}
       </div>
     </li>
   )

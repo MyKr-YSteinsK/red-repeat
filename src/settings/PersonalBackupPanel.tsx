@@ -64,11 +64,11 @@ export function PersonalBackupPanel({
   return (
     <section className="settings-card settings-personal-backup" aria-labelledby="personal-backup-title">
       <h2 id="personal-backup-title">个人状态备份</h2>
-      <p>导出和恢复当前兼容的学唱进度、播放速度、歌词显示、最近位置、待练队列和微调。</p>
+      <p>备份学唱进度、播放速度、歌词显示、最近位置、待练队列和微调。恢复前可以先预览。</p>
       <details className="settings-disclosure">
         <summary>文件范围和导入规则</summary>
-        <p>历史 Timing 保留记录不包含在此备份中，请单独导出。文件只由浏览器读取或下载，不含音频、歌曲 Runtime、离线下载记录、cookie 或未知本机数据。</p>
-        <p>预览无写入。多键写入失败时逐键尝试补偿回滚和核验。浏览器 localStorage 不提供跨键断电原子事务。</p>
+        <p>历史 Timing 保留记录不包含在此备份中，请单独导出。备份只在浏览器里处理，不含音频、曲库文件、离线下载记录、Cookie 或其他本机数据。</p>
+        <p>预览不会改动本机数据。导入失败时会尝试逐项还原并核对。若意外断电，部分数据可能已写入。</p>
       </details>
       <div className="personal-backup-actions">
         <button
@@ -94,7 +94,7 @@ export function PersonalBackupPanel({
           />
         </label>
       </div>
-      {!ready ? <p className="settings-muted">曲库就绪后可核验备份身份。</p> : null}
+      {!ready ? <p className="settings-muted">曲库加载完成后就能核对备份。</p> : null}
       {message && !backup ? (
         <p className="personal-backup-message" ref={feedback} tabIndex={-1}
           role={message.kind === 'error' ? 'alert' : 'status'}
@@ -144,7 +144,7 @@ export function PersonalBackupPanel({
                   onConfirm()
                 }}
               >
-                确认导入所选数据域
+                确认导入所选内容
               </button>
             </div>
           </div>
@@ -166,12 +166,12 @@ function BackupDomains({
     ...candidates.map(({ domain }) => domain),
     ...(Object.keys(skipped) as PersonalBackupDomain[]),
   ])
-  if (domains.size === 0) return <p>备份中没有可恢复的白名单数据。</p>
+  if (domains.size === 0) return <p>这份备份里没有可恢复的内容。</p>
 
   return (
     <fieldset className="personal-backup-domains">
-      <legend>选择要恢复的数据域</legend>
-      <p>默认保留本机的已有值。需要替换时，为对应数据域单独选择覆盖。</p>
+      <legend>选择要恢复的内容</legend>
+      <p>默认保留本机数据。遇到冲突时，可以单独为每一类选择覆盖。</p>
       <ul>
         {[...domains].map((domain) => {
           const selected = backup.selectedDomains.includes(domain)
@@ -200,7 +200,7 @@ function BackupDomains({
                     disabled={!selected}
                     onChange={(event) => onOverwriteDomain(domain, event.currentTarget.checked)}
                   />
-                  <span>明确覆盖该域中身份相同的已有值</span>
+                  <span>用备份覆盖这类数据中匹配的本机记录</span>
                 </label>
               ) : null}
             </li>
@@ -220,8 +220,8 @@ function BackupWriteSummary({ backup }: { backup: BackupImportUiState }) {
   return (
     <p className="personal-backup-write-summary" aria-live="polite" data-overwrite={overwrites > 0}>
       {backup.selectedDomains.length > 0
-        ? `确认后会新增 ${additions} 项、覆盖 ${overwrites} 项，保留所选域中 ${conflicts.length - overwrites} 项冲突的本机值。`
-        : '选择数据域后可确认导入。未选中的数据域保留本机原值。'}
+        ? `确认后会新增 ${additions} 项、覆盖 ${overwrites} 项，保留所选内容中 ${conflicts.length - overwrites} 项冲突的本机值。`
+        : '请先选择要恢复的内容。未选中的内容会保留原样。'}
     </p>
   )
 }

@@ -330,7 +330,7 @@ def measure_surfaces(pw, options):
     trace("full", p.locator(".full-song-player"))
     p.locator(".full-song-original").first.click()
     p.get_by_role("button", name="暂停", exact=True).click()
-    p.locator(".full-song-occurrence").first.get_by_role(
+    p.locator(".full-song-workspace").get_by_role(
         "button", name="看相关讲解"
     ).click()
     quote = p.locator(".is-related-target .explain-lyric-quote")

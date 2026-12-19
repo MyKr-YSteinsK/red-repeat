@@ -1,3 +1,4 @@
+import { Profiler } from 'react'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -100,6 +101,21 @@ describe('ExplainLyricQuote', () => {
     })
   })
 
+  it('shows the requested occurrence on first commit and still accepts a manual change', () => {
+    const selections: (string | null | undefined)[] = []
+    render(
+      <Profiler id="quote" onRender={() => {
+        selections.push(document.querySelector('.explain-lyric-quote')?.getAttribute('data-selected-occurrence-id'))
+      }}>
+        <ExplainLyricQuote model={model} segmentId="s021" preferredOccurrenceId="o002" />
+      </Profiler>,
+    )
+    expect(selections[0]).toBe('o002')
+    const position = screen.getByRole('combobox', { name: '选择出现位置' })
+    fireEvent.change(position, { target: { value: 'o001' } })
+    expect(position).toHaveValue('o001')
+  })
+
   it('defaults to the chronological first occurrence and lets the selector choose the second', async () => {
     const media = new FakeMedia()
     const engine = createAudioEngine(media)
@@ -117,8 +133,8 @@ describe('ExplainLyricQuote', () => {
       'data-selected-occurrence-id',
       'o001',
     )
-    expect(screen.getByRole('option', { name: '第1次·主歌 A·00:00' })).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: '第2次·主歌 A·00:00' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: '第1次·00:00·主歌 A' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: '第2次·00:00·主歌 A' })).toBeInTheDocument()
     expect(screen.queryByText('o001')).not.toBeInTheDocument()
     expect(screen.queryByText('p001')).not.toBeInTheDocument()
 
@@ -137,6 +153,12 @@ describe('ExplainLyricQuote', () => {
         endMs: 700,
       })
     })
+    fireEvent.change(screen.getByRole('combobox', { name: '选择出现位置' }), {
+      target: { value: 'o001' },
+    })
+    expect(screen.getByRole('button', { name: '试听这句' })).toBeInTheDocument()
+    await waitFor(() => expect(engine.getState().activeRange).toBeUndefined())
+    expect(media.paused).toBe(true)
   })
 
   it('keeps the quote focused on listening without a Practice CTA', () => {

@@ -92,6 +92,7 @@ export function TimingDebuggerPage({
       <TimingDebuggerSelector
         editions={catalogState.catalog.editions}
         homeHref={homeHref}
+        runtimeClient={runtimeClient}
         runtimeLocation={window.location}
       />
     )
@@ -415,10 +416,7 @@ function TimingDebuggerReady({
       data-debugger-state="ready"
     >
       <header className="timing-debugger-header">
-        <div>
-          <h1>播放切口调试</h1>
-          <p className="timing-debugger-lede">试听每句的起点和终点。保存后，学唱、全曲和讲解使用这份本机微调。</p>
-        </div>
+        <h1>播放切口调试</h1>
         <a
           className="text-link return-link"
           href={returnToEdition
@@ -427,10 +425,12 @@ function TimingDebuggerReady({
         >
           {returnToEdition ? '返回刚才的歌曲' : '返回曲库'}
         </a>
+        <p className="timing-debugger-lede">保存后，本机的学唱、全曲和讲解都会使用微调后的起止点。</p>
       </header>
 
       <section className="timing-debugger-panel" aria-labelledby="timing-song-title">
         <div className="timing-debugger-song-heading">
+          <img className="timing-debugger-cover" src={runtimeClient.resolveAsset(core.edition.artwork.coverSmallUrl)} alt="" />
           <div>
             <h2 id="timing-song-title">{core.edition.song.title}</h2>
             <p>{core.edition.song.artist}</p>
@@ -452,7 +452,8 @@ function TimingDebuggerReady({
                   {occurrences.map((assembledOccurrence) => {
                     const occurrence = assembledOccurrence.occurrence
                     const isSelected = selectedOccurrenceId === occurrence.id
-                    const isPrimary = playback.resolution.primaryOccurrence?.id === occurrence.id
+                    const isPrimary = playback.audioState.status === 'playing' &&
+                      playback.resolution.primaryOccurrence?.id === occurrence.id
                     return (
                       <li
                         key={occurrence.id}
@@ -473,7 +474,7 @@ function TimingDebuggerReady({
                   })}
                 </ol>
               ) : (
-                <p className="timing-debugger-gap">器乐段 / {section.label}</p>
+                <p className="timing-debugger-gap">器乐段</p>
               )}
             </section>
           ))}
@@ -487,17 +488,19 @@ function TimingDebuggerReady({
           <div className="timing-debugger-console-body" tabIndex={0} role="region" aria-label="当前句和时间微调">
             <div className="timing-debugger-console-heading">
               <h2>当前句</h2>
+              {selectedRow ? (
+                <span className="timing-debugger-position">
+                  {selectedRow.occurrence.id} · {selectedIndex + 1} / {chronologicalOccurrences.length}
+                </span>
+              ) : null}
               <p className="timing-debugger-save-state" role="status" data-dirty={dirty}>
-                {saving ? '正在保存…' : dirty ? '有未保存的微调' : '没有未保存的微调'}
+                {saving ? '正在保存…' : dirty ? '有未保存的微调' : '无待保存修改'}
               </p>
             </div>
             {selectedRow && displayedTiming ? (
               <>
                 <div className="timing-debugger-selection">
-                  <p>
-                    <span className="timing-debugger-position">
-                      {selectedRow.occurrence.id} · {selectedIndex + 1} / {chronologicalOccurrences.length}
-                    </span>
+                  <p key={selectedRow.occurrence.id}>
                     <LyricText segment={selectedRow.segment} />
                   </p>
                   <div className="timing-debugger-transport" role="group" aria-label="选择相邻歌词">
@@ -621,10 +624,12 @@ function revealTimingRow(occurrenceId: string): void {
 function TimingDebuggerSelector({
   editions,
   homeHref,
+  runtimeClient,
   runtimeLocation,
 }: {
   editions: readonly CatalogEdition[]
   homeHref: string
+  runtimeClient: RuntimeClient
   runtimeLocation: Location
 }) {
   return (
@@ -633,14 +638,15 @@ function TimingDebuggerSelector({
         <div>
           <p className="timing-debugger-context">播放切口调试</p>
           <h1>选择一首歌</h1>
-          <p className="timing-debugger-lede">打开一首歌，试听并微调每句歌词的播放起止点。</p>
         </div>
         <a className="text-link return-link" href={homeHref}>返回曲库</a>
+        <p className="timing-debugger-lede">选择歌词，试听并微调这句的起止点。</p>
       </header>
       <ol className="timing-debugger-song-list">
         {editions.map((edition) => (
           <li key={edition.songId}>
             <a href={createTimingDebuggerHref(edition.songId, runtimeLocation)}>
+              <img className="timing-debugger-cover" src={runtimeClient.resolveAsset(edition.coverUrl)} alt="" loading="lazy" />
               <span className="timing-debugger-song-link-copy">
                 <strong>{edition.title}</strong>
                 <small>{edition.artist}</small>

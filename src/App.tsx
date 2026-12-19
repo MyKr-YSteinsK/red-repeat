@@ -1,16 +1,21 @@
 import {
   lazy,
+  memo,
+  useCallback,
   Suspense,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentType,
 } from 'react'
+import { cueSongCover } from './navigation/song-cue'
 import './App.css'
 import './library/collection.css'
 import './edition/practice-reader.css'
 import './edition/full-song-reader.css'
 import './edition/explain-reader.css'
+import './edition/song-navigation.css'
 import { CatalogLibrary, type CatalogViewportState } from './library/CatalogLibrary'
 import type { Catalog } from './library/runtime-schema'
 import {
@@ -26,7 +31,8 @@ import {
 } from './runtime/runtime-client'
 import { SongEditionPage } from './edition/SongEditionPage'
 import type { PreparedSongEditionLoad } from './edition/use-song-edition-core'
-import { hasWarmSongEditionCore, loadRuntimeSongEditionCore } from './runtime/song-edition-loader'
+import { SongEntryStatus } from './edition/SongEntryStatus'
+import { loadRuntimeSongEditionCore } from './runtime/song-edition-loader'
 import {
   getUpdateManager,
   type UpdateManager,
@@ -50,6 +56,8 @@ if (import.meta.env.DEV) {
 }
 
 const defaultRuntimeClient = createRuntimeClient()
+// A pending navigation notice must not rebuild the list or reread learning state.
+const LibraryContent = memo(CatalogLibrary)
 
 interface AppProps {
   runtimeClient?: RuntimeClient
@@ -75,34 +83,79 @@ function App({
   })
   const [catalogQuery, setCatalogQuery] = useState('')
   const [catalogOfflineOnly, setCatalogOfflineOnly] = useState(false)
+  const [queueOpen, setQueueOpen] = useState(false)
   const [downloadTasks] = useState(() => new SongDownloadTaskManager())
   const [preparedEntry, setPreparedEntry] = useState<PreparedSongEditionLoad>()
+  const [openingTitle, setOpeningTitle] = useState<string>()
+  const openingRequestRef = useRef<AbortController | undefined>(undefined)
   const handledHrefRef = useRef(window.location.href)
   const catalogViewportRef = useRef<CatalogViewportState>({
     hasPosition: false,
     scrollY: 0,
   })
 
+  const openedSong = route.kind === 'edition' && !route.continueLast && !route.practiceQueueItemId &&
+    preparedEntry?.songId === route.songId && preparedEntry.state.status === 'ready'
+    ? route.songId : undefined
+
+  useLayoutEffect(() => {
+    if (openedSong) return cueSongCover(document.querySelector('.practice-page-cover'), 'open')
+  }, [openedSong])
+
+  const cancelCatalogEntry = useCallback((): void => {
+    const request = openingRequestRef.current
+    if (!request || window.location.href !== handledHrefRef.current) return
+    request.abort()
+    openingRequestRef.current = undefined
+    setOpeningTitle(undefined)
+    // The hash changed before the manifest check. Keep the current Catalog
+    // mounted and replace only this abandoned history entry.
+    window.history.replaceState(window.history.state, '', createLibraryHref(window.location))
+    handledHrefRef.current = window.location.href
+  }, [])
+
+  const stayInLibrary = (): void => {
+    const origin = Array.from(document.links).find(link => link.href === handledHrefRef.current)
+    cancelCatalogEntry()
+    origin?.focus({ preventScroll: true })
+  }
+  const changeQuery = useCallback((query: string) => {
+    cancelCatalogEntry()
+    setQueueOpen(false)
+    setCatalogQuery(query)
+  }, [cancelCatalogEntry])
+  const changeQueueOpen = useCallback((open: boolean) => {
+    cancelCatalogEntry()
+    setQueueOpen(open)
+  }, [cancelCatalogEntry])
+  const changeOfflineOnly = useCallback((offlineOnly: boolean) => {
+    cancelCatalogEntry()
+    setCatalogOfflineOnly(offlineOnly)
+  }, [cancelCatalogEntry])
+
   useEffect(() => {
-    let active = true
-    let controller: AbortController | undefined
     const updateRoute = (): void => {
       const href = window.location.href
       if (handledHrefRef.current === href) return
       handledHrefRef.current = href
-      controller?.abort()
+      openingRequestRef.current?.abort()
+      openingRequestRef.current = undefined
+      setOpeningTitle(undefined)
       const nextRoute = parseAppRoute(window.location)
       const edition = nextRoute.kind === 'edition' && catalogState.status === 'ready'
         ? catalogState.catalog.editions.find(candidate => candidate.songId === nextRoute.songId)
         : undefined
 
-      if (route.kind === 'library' && edition && hasWarmSongEditionCore(runtimeClient, edition.songId)) {
+      if (route.kind === 'library' && edition) {
         // Keep the mounted Catalog while checking the manifest. Only this
         // entry's resolved result may seed the destination's first render.
         const requestController = new AbortController()
-        controller = requestController
+        openingRequestRef.current = requestController
+        setOpeningTitle(edition.title)
         const finish = (state: PreparedSongEditionLoad['state']): void => {
-          if (!active || requestController.signal.aborted || window.location.href !== href) return
+          if (requestController.signal.aborted || window.location.href !== href) return
+          openingRequestRef.current = undefined
+          setOpeningTitle(undefined)
           setPreparedEntry({ songId: edition.songId, editionUrl: edition.editionUrl, state })
           setRoute(nextRoute)
         }
@@ -116,18 +169,19 @@ function App({
         return
       }
 
+      if (nextRoute.kind === 'library') catalogViewportRef.current.returnSongId = openedSong
       setPreparedEntry(undefined)
       setRoute(nextRoute)
     }
     window.addEventListener('hashchange', updateRoute)
     window.addEventListener('popstate', updateRoute)
     return () => {
-      active = false
-      controller?.abort()
+      openingRequestRef.current?.abort()
+      openingRequestRef.current = undefined
       window.removeEventListener('hashchange', updateRoute)
       window.removeEventListener('popstate', updateRoute)
     }
-  }, [catalogState, route, runtimeClient])
+  }, [catalogState, route, runtimeClient, openedSong])
 
   useEffect(() => {
     let active = true
@@ -164,15 +218,23 @@ function App({
   return (
     <div className="app-shell">
       <SiteHeader homeHref={homeHref} settingsHref={settingsHref} routeKind={route.kind} />
+      {openingTitle && (
+        <div className="catalog-opening">
+          <span role="status">正在打开《{openingTitle}》…</span>
+          <button type="button" aria-label="取消打开" onClick={stayInLibrary}>取消</button>
+        </div>
+      )}
       {route.kind === 'library' ? (
         <LibraryRoute
           state={catalogState}
           runtimeClient={runtimeClient}
           onRetry={retryCatalog}
           query={catalogQuery}
-          onQueryChange={setCatalogQuery}
+          onQueryChange={changeQuery}
+          queueOpen={queueOpen}
+          onQueueChange={changeQueueOpen}
           offlineOnly={catalogOfflineOnly}
-          onOfflineOnlyChange={setCatalogOfflineOnly}
+          onOfflineOnlyChange={changeOfflineOnly}
           viewportRef={catalogViewportRef}
           downloadTasks={downloadTasks}
         />
@@ -231,7 +293,9 @@ function App({
           runtimeClient={runtimeClient}
           onRetry={retryCatalog}
           query={catalogQuery}
-          onQueryChange={setCatalogQuery}
+          onQueryChange={changeQuery}
+          queueOpen={queueOpen}
+          onQueueChange={changeQueueOpen}
           offlineOnly={catalogOfflineOnly}
           onOfflineOnlyChange={setCatalogOfflineOnly}
           viewportRef={catalogViewportRef}
@@ -247,7 +311,7 @@ function App({
           preparedLoad={preparedEntry}
         />
       )}
-      <SiteFooter editionCount={getEditionCount(catalogState)} />
+      <SiteFooter editionCount={catalogState.status === 'ready' ? catalogState.catalog.editions.length : undefined} />
     </div>
   )
 }
@@ -267,7 +331,14 @@ function SiteHeader({ homeHref, settingsHref, routeKind }: { homeHref: string; s
       </a>
       <div className="site-header-actions">
         <p className="imprint">Curated by MyKr</p>
-        <a className="site-settings-link" href={settingsHref} aria-current={routeKind === 'settings' ? 'page' : undefined}>设置</a>
+        <a className="site-settings-link" href={settingsHref} aria-current={routeKind === 'settings' ? 'page' : undefined}>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <path d="M3 7h3m6 0h9M3 17h9m6 0h3" />
+            <circle cx="9" cy="7" r="3" />
+            <circle cx="15" cy="17" r="3" />
+          </svg>
+          设置
+        </a>
       </div>
     </header>
   )
@@ -280,6 +351,8 @@ function LibraryRoute({
   onRetry,
   query,
   onQueryChange,
+  queueOpen,
+  onQueueChange,
   offlineOnly,
   onOfflineOnlyChange,
   viewportRef,
@@ -290,57 +363,25 @@ function LibraryRoute({
   onRetry: () => void
   query: string
   onQueryChange: (query: string) => void
+  queueOpen: boolean
+  onQueueChange: (open: boolean) => void
   offlineOnly: boolean
   onOfflineOnlyChange: (offlineOnly: boolean) => void
   viewportRef: { current: CatalogViewportState }
 }) {
-  if (state.status === 'loading') {
-    return (
-      <main className="library library-status" aria-labelledby="library-title">
-        <div className="library-heading">
-          <p className="eyebrow">曲库</p>
-          <h1 id="library-title">正在打开曲库…</h1>
-          <p className="library-lede">正在读取歌曲列表。</p>
-        </div>
-        <p className="status-line" role="status">
-          正在加载…
-        </p>
-      </main>
-    )
-  }
-
-  if (state.status === 'error') {
-    return (
-      <main className="library library-status" aria-labelledby="library-title">
-        <div className="library-heading">
-          <p className="eyebrow">曲库</p>
-          <h1 id="library-title">曲库暂时无法打开</h1>
-          <p className="library-lede">暂时无法读取歌曲列表，请稍后重试。</p>
-        </div>
-        <section className="error-state" role="alert" aria-label="曲库错误">
-          <p className="empty-kicker">可恢复错误</p>
-          <p>{describeRuntimeError(state.error)}</p>
-          <button type="button" className="text-button" onClick={onRetry}>
-            重试
-          </button>
-        </section>
-      </main>
-    )
-  }
-
-  const { catalog } = state
-  if (catalog.editions.length === 0) {
-    return <EmptyLibrary />
-  }
+  const catalog = state.status === 'ready' ? state.catalog : undefined
+  if (catalog?.editions.length === 0) return <EmptyLibrary />
 
   return (
-    <CatalogLibrary
-      key={catalog.contentHash}
+    <LibraryContent
       catalog={catalog}
+      failure={state.status === 'error' ? { message: describeCatalogError(state.error), onRetry } : undefined}
       runtimeClient={runtimeClient}
       downloadTasks={downloadTasks}
       query={query}
       onQueryChange={onQueryChange}
+      queueOpen={queueOpen}
+      onQueueChange={onQueueChange}
       offlineOnly={offlineOnly}
       onOfflineOnlyChange={onOfflineOnlyChange}
       viewportRef={viewportRef}
@@ -389,42 +430,12 @@ function EditionRoute({
   onRetry: () => void
   preparedLoad?: PreparedSongEditionLoad
 }) {
-  if (state.status === 'loading') {
+  if (state.status !== 'ready') {
     return (
-      <main className="library library-status" aria-labelledby="edition-title">
-        <div className="library-heading">
-          <p className="eyebrow">歌曲 / 打开中</p>
-          <h1 id="edition-title">正在打开歌曲…</h1>
-          <p className="library-lede">正在读取歌曲内容。</p>
-        </div>
-        <a className="text-link" href={homeHref}>
-          返回曲库
-        </a>
-      </main>
-    )
-  }
-
-  if (state.status === 'error') {
-    return (
-      <main className="library library-status" aria-labelledby="edition-title">
-        <div className="library-heading">
-          <p className="eyebrow">歌曲 / 错误</p>
-          <h1 id="edition-title">歌曲暂时无法打开</h1>
-          <p className="library-lede">无法读取这首歌的内容，请重试。</p>
-        </div>
-        <section className="error-state" role="alert" aria-label="歌曲错误">
-          <p className="empty-kicker">可恢复错误</p>
-          <p>{describeRuntimeError(state.error)}</p>
-          <div className="song-status-actions">
-            <button type="button" className="text-button" onClick={onRetry}>
-              重试
-            </button>
-            <a className="text-link" href={homeHref}>
-              返回曲库
-            </a>
-          </div>
-        </section>
-      </main>
+      <SongEntryStatus
+        homeHref={homeHref}
+        failure={state.status === 'error' ? { message: describeCatalogError(state.error), onRetry } : undefined}
+      />
     )
   }
 
@@ -458,13 +469,13 @@ function EditionRoute({
   )
 }
 
-function SiteFooter({ editionCount }: { editionCount: number }) {
+function SiteFooter({ editionCount }: { editionCount?: number }) {
   return (
     <footer className="site-footer">
       <p>
         一个专注于<span className="footer-signal">反复学唱</span>的曲库。
       </p>
-      <p>曲库 / {String(editionCount).padStart(2, '0')}</p>
+      {editionCount !== undefined && <p>曲库 / {String(editionCount).padStart(2, '0')}</p>}
     </footer>
   )
 }
@@ -552,24 +563,11 @@ function AsyncRoutePage<Props extends object>({
   return <LoadedPage {...pageProps} />
 }
 
-function getEditionCount(state: CatalogState): number {
-  return state.status === 'ready' ? state.catalog.editions.length : 0
-}
-
-function describeRuntimeError(error: unknown): string {
-  if (error instanceof RuntimeClientError) {
-    if (error.kind === 'offline-not-downloaded') {
-      return '这首歌的当前版本尚未下载，离线时无法打开。'
-    }
-    if (error.kind === 'download-incomplete') {
-      return '这首歌的本地下载不完整，请联网后重新下载。'
-    }
-    if (error.kind === 'json-parse' || error.kind === 'schema') {
-      return 'Runtime 数据格式无效，请重新联网后重试。'
-    }
-    return `Runtime ${error.kind} while reading ${error.logicalPath}.`
+function describeCatalogError(error: unknown): string {
+  if (error instanceof RuntimeClientError && (error.kind === 'json-parse' || error.kind === 'schema')) {
+    return '曲库内容不完整，请联网后重试。'
   }
-  return 'The runtime catalog returned an unexpected error.'
+  return '暂时读不到曲库，请检查网络后重试。'
 }
 
 export default App

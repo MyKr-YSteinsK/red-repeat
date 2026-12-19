@@ -21,13 +21,9 @@ export function SystemSettings({
   )
   const offlineStatus = useOfflineStatus()
   const remote = snapshot.remote
-  const remoteHasUpdate = Boolean(remote && (
-    compareSemVer(remote.version, buildInfo.version) > 0 ||
-    (remote.version === buildInfo.version && remote.commit !== buildInfo.commit)
-  ))
-  const remoteRelease = remoteHasUpdate && remote?.release?.version === remote?.version
-    ? remote?.release
-    : undefined
+  const newerProduct = remote && compareSemVer(remote.version, buildInfo.version) > 0 &&
+    (snapshot.status === 'available' || snapshot.status === 'installing' || snapshot.status === 'ready-next-launch')
+  const remoteRelease = remote?.release?.version === remote?.version ? remote?.release : undefined
   const missingCatalog = catalogLoading ? '读取中…' : '暂不可用'
 
   return (
@@ -66,7 +62,10 @@ export function SystemSettings({
           {describeUpdateStatus(snapshot)}
         </p>
         {snapshot.status === 'error' && snapshot.error ? (
-          <p className="settings-update-error">{snapshot.error}</p>
+          <details className="settings-disclosure" data-update-error>
+            <summary>查看错误详情</summary>
+            <p className="settings-update-error">{snapshot.error}</p>
+          </details>
         ) : null}
         {snapshot.checkedAt !== undefined ? (
           <details className="settings-disclosure" data-update-build>
@@ -84,7 +83,7 @@ export function SystemSettings({
             </dl>
           </details>
         ) : null}
-        {remoteHasUpdate ? (
+        {newerProduct ? (
           remoteRelease ? (
             <section className="settings-remote-release" data-remote-release aria-labelledby="remote-release-title">
               <h4 id="remote-release-title">远端更新说明</h4>

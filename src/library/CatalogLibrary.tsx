@@ -5,13 +5,10 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type MouseEvent as ReactMouseEvent,
-  type ReactNode,
 } from 'react'
-import { createContinueHref } from '../navigation'
-import { PracticeQueuePanel } from '../practice/PracticeQueuePanel'
-import { readPracticeResumeMetadata } from '../practice/practice-state'
-import { readResumeContext } from '../practice/resume-context'
+import { cueSongCover } from '../navigation/song-cue'
+import { CatalogJacket } from './CatalogJacket'
+import { CatalogLists } from './CatalogLists'
 import { readSongDownloadState, type SongDownloadState } from '../pwa/song-download'
 import type { SongDownloadTaskManager, SongDownloadTaskSnapshot } from '../pwa/song-download-tasks'
 import type { RuntimeClient } from '../runtime/runtime-client'
@@ -25,24 +22,36 @@ export interface CatalogViewportState {
   hasPosition: boolean
   scrollY: number
   anchorSongId?: string
+  returnSongId?: string
   anchorTop?: number
+  queue?: {
+    id: string
+    width: number
+    lineHeights: Map<string, number>
+  }
 }
 
 export function CatalogLibrary({
   catalog,
+  failure,
   runtimeClient,
   downloadTasks,
   query,
   onQueryChange,
+  queueOpen,
+  onQueueChange,
   offlineOnly,
   onOfflineOnlyChange,
   viewportRef,
 }: {
-  catalog: Catalog
+  catalog?: Catalog
+  failure?: { message: string; onRetry: () => void }
   runtimeClient: RuntimeClient
   downloadTasks: SongDownloadTaskManager
   query: string
   onQueryChange: (query: string) => void
+  queueOpen: boolean
+  onQueueChange: (open: boolean) => void
   offlineOnly: boolean
   onOfflineOnlyChange: (offlineOnly: boolean) => void
   viewportRef: { current: CatalogViewportState }
@@ -70,6 +79,7 @@ export function CatalogLibrary({
     new Set(),
   )
   const searchRef = useRef<HTMLInputElement>(null)
+  const stopReturnCue = useRef<(() => void) | undefined>(undefined)
   const pendingReturn = useRef<CatalogViewportState | null>(null)
   const [openSongId, setOpenSongId] = useState<string | null>(null)
   const [downloadStateCheckComplete, setDownloadStateCheckComplete] =
@@ -109,30 +119,38 @@ export function CatalogLibrary({
 
   useLayoutEffect(() => {
     pendingReturn.current = viewportRef.current.hasPosition ? { ...viewportRef.current } : null
+    return () => stopReturnCue.current?.()
   }, [viewportRef])
 
   useLayoutEffect(() => {
     const saved = pendingReturn.current
-    if (!saved || (offlineOnly && !downloadStateStorageUnavailable && !downloadStateCheckComplete)) {
+    if (!saved || (!queueOpen && offlineOnly && !downloadStateStorageUnavailable && !downloadStateCheckComplete)) {
       return
     }
 
-    const anchor = saved.anchorSongId
-      ? [...document.querySelectorAll<HTMLElement>('.catalog-entry[data-song-id]')]
-          .find((entry) => entry.dataset.songId === saved.anchorSongId)
-      : undefined
+    const queueItem = queueOpen && saved.queue ? restoreQueueLayout(saved.queue) : undefined
+    const entries = [...document.querySelectorAll<HTMLElement>('.catalog-entry[data-song-id]')]
+    const anchor = entries.find((entry) => entry.dataset.songId === saved.anchorSongId)
     pendingReturn.current = null
     const anchorOffset = saved.anchorTop ?? 0
-    const targetScrollY = anchor
-      ? window.scrollY + anchor.getBoundingClientRect().top - anchorOffset
+    const savedEntry = queueItem ?? anchor
+    const targetScrollY = savedEntry
+      ? window.scrollY + savedEntry.getBoundingClientRect().top - anchorOffset
       : saved.scrollY
     const nextScrollY = Math.max(0, targetScrollY)
     if (Math.abs(nextScrollY - window.scrollY) > 1) {
       window.scrollTo({ top: nextScrollY, behavior: 'auto' })
     }
-  }, [downloadStateCheckComplete, downloadStateStorageUnavailable, offlineOnly])
+    queueItem?.focus({ preventScroll: true })
+    if (saved.returnSongId && !queueOpen) {
+      const row = entries.find(entry => entry.dataset.songId === saved.returnSongId)
+      if (row) stopReturnCue.current = cueSongCover(row.querySelector('.catalog-cover'), 'return')
+    }
+  }, [downloadStateCheckComplete, downloadStateStorageUnavailable, offlineOnly, queueOpen])
 
-  useEffect(() => {
+  // Detach before the destination's layout effects scroll to the first lyric.
+  // A passive cleanup can otherwise save the song's scrollY over this list.
+  useLayoutEffect(() => {
     const captureViewport = (): void => captureCatalogViewport(viewportRef)
     // Route changes can clamp the viewport and emit scroll while the list is still loading.
     const onWheel = (event: WheelEvent): void => {
@@ -167,7 +185,7 @@ export function CatalogLibrary({
   useEffect(() => {
     let active = true
 
-    if (typeof caches === 'undefined') {
+    if (!catalog || typeof caches === 'undefined') {
       return () => {
         active = false
       }
@@ -258,12 +276,32 @@ export function CatalogLibrary({
 
   const changeQuery = (value: string): void => {
     cancelPendingReturn()
+    setOpenSongId(null)
     onQueryChange(value)
   }
 
   const captureBeforeNavigation = (): void => {
     pendingReturn.current = null
     captureCatalogViewport(viewportRef)
+  }
+
+  const captureQueueEntry = (entry: HTMLElement): void => {
+    pendingReturn.current = null
+    const id = entry.dataset.queueItemId
+    if (!id) return
+    const lineHeights = new Map<string, number>()
+    for (const row of document.querySelectorAll<HTMLElement>('.practice-queue-entry')) {
+      const line = row.firstElementChild
+      if (line && row.dataset.queueItemId) {
+        lineHeights.set(row.dataset.queueItemId, line.getBoundingClientRect().height)
+      }
+    }
+    viewportRef.current = {
+      hasPosition: true,
+      scrollY: window.scrollY,
+      queue: { id, width: entry.getBoundingClientRect().width, lineHeights },
+      anchorTop: entry.getBoundingClientRect().top,
+    }
   }
 
   const handleDownload = (edition: CatalogEdition): void => {
@@ -304,6 +342,51 @@ export function CatalogLibrary({
     }
   }
 
+  // The search field stays mounted through the first catalog read and retries.
+  const heading = (
+    <header className="library-heading">
+      <CatalogJacket
+        catalog={catalog}
+        failed={Boolean(failure)}
+        runtimeClient={runtimeClient}
+        onBeforeNavigate={captureBeforeNavigation}
+      />
+      <form className="library-search" role="search" onSubmit={(event) => {
+        event.preventDefault()
+        searchRef.current?.blur()
+      }}>
+        <span className="search-lens" aria-hidden="true" />
+        <input
+          ref={searchRef}
+          aria-label="搜索歌曲、歌手、专辑或罗马字"
+          type="search"
+          enterKeyHint="search"
+          value={query}
+          placeholder="歌名、歌手、专辑或罗马字"
+          onChange={(event) => changeQuery(event.currentTarget.value)}
+        />
+        {query && <button type="button" aria-label="清除搜索" onClick={() => {
+          changeQuery('')
+          searchRef.current?.focus()
+        }}>×</button>}
+      </form>
+    </header>
+  )
+
+  if (!catalog) {
+    return (
+      <main className="library library-populated" aria-labelledby="library-title">
+        {heading}
+        {failure && (
+          <div className="entry-recovery">
+            <p role="alert" aria-label="曲库错误">{failure.message}</p>
+            <button type="button" onClick={failure.onRetry}>重试</button>
+          </div>
+        )}
+      </main>
+    )
+  }
+
   const filteredEditions = catalog.editions.flatMap((catalogEdition) => {
     const task = taskBySongId[catalogEdition.songId]
     const taskResult = task?.kind === 'download' && task.status !== 'running'
@@ -329,72 +412,32 @@ export function CatalogLibrary({
   const hasUnverifiedOfflineState = Object.values(downloadBySongId).some(
     (download) => download.status === 'failed' || download.status === 'installing',
   ) || downloadStateStorageUnavailable
-  const savedResumeContext = readResumeContext()
-  const savedResumeEdition = savedResumeContext
-    ? catalog.editions.find(({ songId }) => songId === savedResumeContext.songId)
-    : undefined
-  const legacyPracticeResume = savedResumeEdition
-    ? undefined
-    : catalog.editions
-      .map((edition) => ({ edition, metadata: readPracticeResumeMetadata(edition.songId) }))
-      .filter((entry) => entry.metadata?.updatedAt !== undefined)
-      .sort((left, right) => (right.metadata?.updatedAt ?? 0) - (left.metadata?.updatedAt ?? 0))[0]
-  const lastContext = savedResumeEdition && savedResumeContext
-    ? savedResumeContext
-    : legacyPracticeResume?.metadata
-      ? {
-          songId: legacyPracticeResume.edition.songId,
-          mode: 'practice' as const,
-          occurrenceId: legacyPracticeResume.metadata.occurrenceId,
-          practiceUnitId: legacyPracticeResume.metadata.practiceUnitId,
-        }
-      : undefined
-  const lastEdition = savedResumeEdition ?? legacyPracticeResume?.edition
 
   return (
     <main className="library library-populated" aria-labelledby="library-title">
-      <header className="library-heading" data-searching={Boolean(query.trim())}>
-        <div className="collection-jacket">
-          <div>
-            <h1 id="library-title">曲库</h1>
-            <p>{catalog.editions.length} 首歌曲</p>
-          </div>
-          <div className="collection-sleeves" aria-hidden="true">
-            {catalog.editions.slice(0, 3).map((edition) => (
-              <img key={edition.songId} alt="" src={runtimeClient.resolveAsset(edition.coverUrl)} />
-            ))}
-          </div>
-        </div>
-        <form className="library-search" role="search" onSubmit={(event) => {
-          event.preventDefault()
-          searchRef.current?.blur()
-        }}>
-          <span className="search-lens" aria-hidden="true" />
-          <input
-            ref={searchRef}
-            aria-label="搜索歌曲、歌手、专辑或罗马字"
-            type="search"
-            enterKeyHint="search"
-            value={query}
-            placeholder="搜索歌曲、歌手、专辑或罗马字"
-            onChange={(event) => changeQuery(event.currentTarget.value)}
-          />
-          {query && <button type="button" aria-label="清除搜索" onClick={() => {
-            changeQuery('')
-            searchRef.current?.focus()
-          }}>×</button>}
-        </form>
-      </header>
+      {heading}
 
-      <CatalogSection
+      <CatalogLists
+        catalog={catalog}
+        songCount={filteredEditions.length}
+        runtimeClient={runtimeClient}
+        downloads={downloadBySongId}
+        queueOpen={queueOpen}
+        onQueueChange={(open) => {
+          cancelPendingReturn()
+          setOpenSongId(null)
+          onQueueChange(open)
+        }}
+        onQueueEntry={captureQueueEntry}
         title={query.trim() ? '搜索结果' : offlineOnly ? '离线可用歌曲' : '全部歌曲'}
         filter={<label className="catalog-offline-filter">
-          <input type="checkbox" checked={offlineOnly}
+          <input type="checkbox" aria-label="仅显示离线可用" checked={offlineOnly}
             onChange={(event) => {
               cancelPendingReturn()
+              setOpenSongId(null)
               onOfflineOnlyChange(event.currentTarget.checked)
             }} />
-          <span>仅显示离线可用</span>
+          <span>仅离线</span>
         </label>}
         onClick={(event) => {
           const target = event.target
@@ -472,56 +515,24 @@ export function CatalogLibrary({
             )}
           </div>
         )}
-      </CatalogSection>
-      {lastContext && lastEdition ? (
-        <section className="catalog-continue" aria-label="继续上次学习">
-          <div>
-            <p className="eyebrow">最近学习</p>
-            <h2>继续上次：{lastEdition.title}</h2>
-            <p>{resumeModeLabel(lastContext.mode)} · {lastContext.occurrenceId ?? '恢复到安全位置'}</p>
-          </div>
-          <a
-            className="catalog-continue-link"
-            href={createContinueHref(lastContext.songId, window.location)}
-            onClick={captureBeforeNavigation}
-          >
-            继续上次 →
-          </a>
-        </section>
-      ) : null}
-
-      <PracticeQueuePanel
-        catalog={catalog}
-        runtimeClient={runtimeClient}
-        onBeforeNavigate={captureBeforeNavigation}
-      />
+      </CatalogLists>
     </main>
   )
 }
 
-function resumeModeLabel(mode: 'practice' | 'all' | 'explain'): string {
-  return mode === 'practice' ? '学唱' : mode === 'all' ? '全曲' : '讲解'
-}
-
-function CatalogSection({
-  title,
-  filter,
-  children,
-  onClick,
-}: {
-  title: string
-  filter: ReactNode
-  children: ReactNode
-  onClick?: (event: ReactMouseEvent<HTMLDivElement>) => void
-}) {
-  return (
-    <section className="catalog-section">
-      <div className="catalog-section-heading"><h2>{title}</h2>{filter}</div>
-      <div className="catalog-list" aria-label={title} onClick={onClick}>
-        {children}
-      </div>
-    </section>
-  )
+// Do not scroll again when the verification promises resolve. Reserve each
+// old line's space for its temporary placeholder only, never its edit buttons.
+function restoreQueueLayout(saved: NonNullable<CatalogViewportState['queue']>) {
+  const rows = [...document.querySelectorAll<HTMLElement>('.practice-queue-entry')]
+  const anchor = rows.find(row => row.dataset.queueItemId === saved.id)
+  if (anchor && Math.abs(anchor.getBoundingClientRect().width - saved.width) < 1) {
+    for (const row of rows) {
+      const height = saved.lineHeights.get(row.dataset.queueItemId ?? '')
+      const placeholder = row.querySelector<HTMLElement>('[aria-busy="true"]')
+      if (height && placeholder) placeholder.style.setProperty('--queue-line-height', `${height}px`)
+    }
+  }
+  return anchor
 }
 
 function captureCatalogViewport(

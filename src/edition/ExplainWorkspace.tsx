@@ -11,6 +11,7 @@ import {
   explainArticleBlockDomId,
   getExplainArticleHeadingTargets,
 } from './explain-article-navigation'
+import { readerEdges } from './lyric-viewport'
 import { ExplainLyricQuote } from './ExplainLyricQuote'
 import { useSongEditionPlayback } from './use-song-edition-playback'
 import { useSessionViewState } from './song-playback-context'
@@ -150,9 +151,11 @@ export function ExplainWorkspace({
       )
     : undefined
   const topicStartRef = useRef<HTMLDivElement | null>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const pendingTopicNavigationRef = useRef<{
     anchor: ReturnType<typeof captureScrollAnchor>
     policy: TransitionPolicy
+    topOffset: number
   } | undefined>(undefined)
   const lastRelatedScrollKeyRef = useRef<string | undefined>(undefined)
 
@@ -297,10 +300,19 @@ export function ExplainWorkspace({
     if (nextTopicId === selectedTopic?.id) {
       return
     }
+    const anchor = captureScrollAnchor(topicStartRef.current)
+    const { top, bottom } = readerEdges()
+    const compact = bottom - top < 600
+    const start = top + 12
+    // Align the short-screen picker before the new article loads. Keeping
+    // the jacket above it can leave an opening quote's play button under the
+    // bar. Keep focus on the native select for the next keyboard change.
+    const offscreen = source === 'directory' && anchor && anchor.top < start
     pendingTopicNavigationRef.current = {
-      anchor: captureScrollAnchor(topicStartRef.current),
+      anchor: source === 'select' && anchor && compact ? { ...anchor, top: start } : anchor,
+      topOffset: compact ? start : Math.max(96, start),
       policy:
-        source === 'previous' || source === 'next'
+        source === 'previous' || source === 'next' || offscreen
           ? 'reveal-content-start'
           : 'preserve-anchor',
     }
@@ -317,8 +329,13 @@ export function ExplainWorkspace({
       pendingNavigation.policy,
       pendingNavigation.anchor,
       topicStartRef.current,
-      explainRevealOffset(topicStartRef.current, 96),
+      pendingNavigation.topOffset,
     )
+    // The same heading stays mounted while the next article loads. A late
+    // response can update its text without moving focus a second time.
+    if (pendingNavigation.policy === 'reveal-content-start') {
+      titleRef.current?.focus({ preventScroll: true })
+    }
   }, [selectedTopic?.id])
 
   useLayoutEffect(() => {
@@ -384,36 +401,6 @@ export function ExplainWorkspace({
       aria-label="讲解工作台"
       data-current-topic-id={selectedTopic?.id}
     >
-      <header className="explain-workspace-heading">
-        <div>
-          <h2>歌曲讲解</h2>
-          <p className="explain-topic-count">{topics.length} 篇</p>
-        </div>
-        {topics.length > 1 ? (
-          <label className="explain-topic-select">
-            <span>选择主题</span>
-            <select
-              aria-label="选择讲解主题"
-              value={selectedTopic?.id ?? ''}
-              onChange={(event) => {
-                const nextTopicId = event.currentTarget.value
-                if (topics.some(({ id }) => id === nextTopicId)) {
-                  navigateExplainTopic(nextTopicId, 'select')
-                }
-              }}
-            >
-              {topics.map((topic) => (
-                <option key={topic.id} value={topic.id}>
-                  {topic.article?.title ?? descriptorTitle(topic.descriptor.id)}
-                  {topic.status === 'loading' ? '（加载中）' : ''}
-                  {topic.status === 'error' ? '（暂不可用）' : ''}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-      </header>
-
       {activeRelatedLookup?.status === 'loading' ? <p className="explain-related-status" role="status">正在查找引用这句歌词的讲解…</p> : null}
       {activeRelatedLookup?.status === 'not-found' ? <p className="explain-related-status" role="status">暂无引用这句歌词的讲解。</p> : null}
       {activeRelatedLookup?.status === 'unavailable' ? <p className="explain-related-status" role="status">讲解暂时无法核对；学唱和全曲仍可使用。</p> : null}
@@ -432,39 +419,67 @@ export function ExplainWorkspace({
         </nav>
 
         <div className="explain-current-topic" ref={topicStartRef}>
+          <header className="explain-workspace-heading">
+            <p className="explain-reading-position">{String(selectedTopicIndex + 1).padStart(2, '0')} / {String(topics.length).padStart(2, '0')} 篇</p>
+            {topics.length > 1 ? (
+              <label className="explain-topic-select">
+                <span>换篇</span>
+                <select
+                  aria-label="选择讲解主题"
+                  value={selectedTopic?.id ?? ''}
+                  onChange={(event) => {
+                    const nextTopicId = event.currentTarget.value
+                    if (topics.some(({ id }) => id === nextTopicId)) {
+                      navigateExplainTopic(nextTopicId, 'select')
+                    }
+                  }}
+                >
+                  {topics.map((topic) => (
+                    <option key={topic.id} value={topic.id}>
+                      {topic.article?.title ?? descriptorTitle(topic.descriptor.id)}
+                      {topic.status === 'loading' ? '（加载中）' : ''}
+                      {topic.status === 'error' ? '（暂不可用）' : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            {chapterTargets.length > 0 ? (
+              <details key={selectedTopic.id} className="explain-chapter-navigation">
+                <summary>
+                  <span>本篇章节</span>
+                  <span className="explain-chapter-count">{chapterTargets.length}</span>
+                </summary>
+                <nav aria-label="本篇章节">
+                  {chapterTargets.map((heading, chapterIndex) => (
+                    <button
+                      key={heading.id}
+                      type="button"
+                      aria-label={chapterNavigationLabel(heading, chapterTargets)}
+                      style={{
+                        paddingInlineStart: `${Math.max(0, heading.level - 2) * 0.65}rem`,
+                      }}
+                      onClick={(event) => {
+                        dismissRelatedNavigation()
+                        const directory = event.currentTarget.closest('details')
+                        if (directory) directory.open = false
+                        const target = document.getElementById(heading.id)
+                        if (target instanceof HTMLElement) revealExplainTarget(target)
+                      }}
+                    >
+                      <span aria-hidden="true">{String(chapterIndex + 1).padStart(2, '0')}</span>
+                      {heading.text}
+                    </button>
+                  ))}
+                </nav>
+              </details>
+            ) : null}
+          </header>
+          <h2 id="explain-reading-title" ref={titleRef} tabIndex={-1}>
+            {selectedArticle?.title ?? `第 ${selectedTopicIndex + 1} 篇讲解`}
+          </h2>
           {selectedTopic?.status === 'ready' && selectedTopic.article ? (
             <article className="explain-article" aria-labelledby="explain-reading-title">
-              <p className="explain-reading-position">第 {selectedTopicIndex + 1} 篇 / 共 {topics.length} 篇</p>
-              <h3 id="explain-reading-title">{selectedTopic.article.title}</h3>
-              {chapterTargets.length > 0 ? (
-                <details className="explain-chapter-navigation">
-                  <summary>
-                    <span>本篇章节</span>
-                    <span className="explain-chapter-count">{chapterTargets.length} 节</span>
-                  </summary>
-                  <nav aria-label="本篇章节">
-                    {chapterTargets.map((heading) => (
-                      <button
-                        key={heading.id}
-                        type="button"
-                        aria-label={chapterNavigationLabel(heading, chapterTargets)}
-                        style={{
-                          paddingInlineStart: `${Math.max(0, heading.level - 2) * 0.65}rem`,
-                        }}
-                        onClick={(event) => {
-                          dismissRelatedNavigation()
-                          const directory = event.currentTarget.closest('details')
-                          if (directory) directory.open = false
-                          const target = document.getElementById(heading.id)
-                          if (target instanceof HTMLElement) revealExplainTarget(target)
-                        }}
-                      >
-                        {heading.text}
-                      </button>
-                    ))}
-                  </nav>
-                </details>
-              ) : null}
               <ExplainArticleBody
                 article={selectedTopic.article}
                 model={model}
@@ -490,6 +505,7 @@ export function ExplainWorkspace({
                 className="text-button"
                 type="button"
                 onClick={() => {
+                  titleRef.current?.focus({ preventScroll: true })
                   const url = selectedTopic.descriptor.url
                   setRetryByUrl((current) => ({
                     ...current,
@@ -517,6 +533,10 @@ export function ExplainWorkspace({
             </button>
             <button className="control-button control-button--quiet explain-scroll-top" type="button" onClick={() => {
               dismissRelatedNavigation()
+              const navigation = topicStartRef.current?.closest('.song-edition')
+                ?.querySelector<HTMLElement>('.edition-task-nav [aria-current="page"]')
+              const target = navigation ?? titleRef.current
+              target?.focus({ preventScroll: true })
               scrollExplainToTop()
             }}>
               回到顶部
@@ -572,15 +592,8 @@ function resolveRelatedReferenceBlockIndex(
   return currentMatch >= 0 ? currentMatch : undefined
 }
 
-function explainRevealOffset(target: HTMLElement | null, minimum: number): number {
-  const tools = target?.closest('.song-edition')?.querySelector<HTMLElement>('.practice-page-tools')
-  if (!tools) return minimum
-  const safeTop = Number.parseFloat(getComputedStyle(tools).top) || 0
-  return Math.max(minimum, safeTop + tools.offsetHeight + 12)
-}
-
 function revealExplainTarget(target: HTMLElement): void {
-  restoreScrollPolicy('reveal-content-start', undefined, target, explainRevealOffset(target, 112))
+  restoreScrollPolicy('reveal-content-start', undefined, target, Math.max(112, readerEdges().top + 12))
   target.focus({ preventScroll: true })
 }
 

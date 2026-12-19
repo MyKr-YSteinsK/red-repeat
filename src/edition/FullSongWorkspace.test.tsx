@@ -406,6 +406,87 @@ describe('FullSongWorkspace', () => {
     ])
   })
 
+  it('changes voices exactly at both overlap boundaries', async () => {
+    const { engine, frames } = renderWorkspace()
+    await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())
+    await engine.playContinuous()
+    for (const [ms, main, other] of [
+      [399, 'o001', undefined], [400, 'o001', 'o002'],
+      [549, 'o001', 'o002'], [550, 'o002', undefined],
+    ] as const) {
+      await act(async () => {
+        mediaFor(engine).currentTime = ms / 1000
+        frames.flush()
+      })
+      expect(document.querySelector('.is-primary-active')?.getAttribute('data-occurrence-id')).toBe(main)
+      expect(document.querySelector('.is-secondary-active')?.getAttribute('data-occurrence-id')).toBe(other)
+    }
+  })
+
+  it('retains the action but no active voice during a 40 ms gap', async () => {
+    const narrowGap = assembleRuntimeSongEdition({
+      ...gappedModel,
+      timeline: {
+        ...gappedModel.timeline,
+        occurrences: gappedModel.timeline.occurrences.map(row =>
+          row.id === 'go002' ? { ...row, startMs: 290 } : row),
+      },
+    })
+    const { engine, frames } = renderWorkspace({ model: narrowGap })
+    await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())
+    await engine.playContinuous()
+    for (const [ms, active, selected] of [
+      [249, 'go001', 'go001'], [250, undefined, 'go001'],
+      [289, undefined, 'go001'], [290, 'go002', 'go002'],
+    ] as const) {
+      await act(async () => {
+        mediaFor(engine).currentTime = ms / 1000
+        frames.flush()
+      })
+      expect(document.querySelector('.is-primary-active')?.getAttribute('data-occurrence-id')).toBe(active)
+      expect(document.querySelector('.full-song-occurrence.is-selected')?.getAttribute('data-occurrence-id')).toBe(selected)
+    }
+  })
+
+  it('jumps to distant instrumentals and restores marker focus after manual browsing', async () => {
+    const { engine, frames } = renderWorkspace({ model: gappedModel })
+    await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())
+    const marker = document.querySelector<HTMLElement>('.full-song-instrumental-marker')!
+    vi.spyOn(marker, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 3600, 300, 44))
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    scroll.mockClear()
+    await engine.playContinuous()
+    await act(async () => {
+      mediaFor(engine).currentTime = 1.7
+      frames.flush()
+    })
+    expect(scroll).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'auto' }))
+    fireEvent.wheel(marker)
+    scroll.mockClear()
+    fireEvent.click(screen.getByRole('button', { name: '回到当前句' }))
+    expect(marker).toHaveFocus()
+    expect(scroll).toHaveBeenCalledTimes(1)
+    scroll.mockRestore()
+  })
+
+  it.each(['pause', 'browse'])('interrupts only the ongoing follow glide on %s', async action => {
+    const { engine, frames } = renderWorkspace()
+    await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())
+    mockLyricRowsRect(window.innerHeight + 20)
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    await engine.playContinuous()
+    await act(async () => {
+      mediaFor(engine).currentTime = .15
+      frames.flush()
+    })
+    expect(scroll).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'smooth' }))
+    scroll.mockClear()
+    if (action === 'pause') await act(async () => engine.pause())
+    else fireEvent.wheel(document.querySelector('.full-song-lyrics-stream')!)
+    expect(scroll).toHaveBeenCalledExactlyOnceWith({ top: window.scrollY, behavior: 'instant' })
+    scroll.mockRestore()
+  })
+
   it('does not carry a lyric cursor through a real instrumental section', async () => {
     const { engine, frames } = renderWorkspace({ model: gappedModel })
     await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())
@@ -648,6 +729,70 @@ describe('FullSongWorkspace', () => {
     expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'smooth' }))
   })
 
+  it('clears the expanded player only when it covers the lyric just tapped', async () => {
+    const { engine } = renderWorkspace({ createTimingDebuggerHref: id => `/timing/${id}` })
+    await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())
+    const player = screen.getByRole('complementary', { name: '全曲播放器' })
+    player.style.position = 'fixed'
+    vi.spyOn(player, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 348, 393, 222))
+    const target = screen.getByRole('button', { name: '从这里连续播放：Stay near' })
+    vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(new DOMRect(12, 368, 320, 44))
+    const next = screen.getByRole('button', { name: '从这里连续播放：Counterpoint line' })
+    vi.spyOn(next, 'getBoundingClientRect').mockReturnValue(new DOMRect(12, 210, 320, 44))
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    scroll.mockClear()
+    try {
+      fireEvent.click(target)
+      expect(scroll).toHaveBeenCalledExactlyOnceWith({ top: 76, behavior: 'auto' })
+      fireEvent.click(next)
+      expect(scroll).toHaveBeenCalledTimes(1)
+    } finally {
+      scroll.mockRestore()
+    }
+  })
+
+  it('reveals a resumed line once without seeking or starting playback', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    scrollTo.mockClear()
+    const originalRect = HTMLElement.prototype.getBoundingClientRect
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.dataset.occurrenceId === 'o004') return new DOMRect(0, 1800, 320, 100)
+      return originalRect.call(this)
+    })
+    try {
+      const { engine } = renderWorkspace({ initialOccurrenceId: 'o004' })
+      await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())
+      expect(scrollTo).toHaveBeenCalledExactlyOnceWith({
+        top: 1800 - (window.innerHeight - 100) / 2,
+        behavior: 'auto',
+      })
+      expect(screen.getByRole('button', { name: '从这里连续播放：One more light' })).toHaveFocus()
+      expect(mediaFor(engine).play).not.toHaveBeenCalled()
+      expect(mediaFor(engine).currentTime).toBe(0)
+    } finally {
+      rect.mockRestore()
+      scrollTo.mockRestore()
+    }
+  })
+
+  it('keeps the lyric stream free of controls as the action target advances', async () => {
+    const { engine, frames } = renderWorkspace({ createTimingDebuggerHref: id => `/timing/${id}` })
+    await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())
+    fireEvent.click(screen.getByRole('button', { name: '从这里连续播放：Stay near' }))
+    await waitFor(() => expect(engine.getState().status).toBe('playing'))
+    const player = screen.getByRole('complementary', { name: '全曲播放器' })
+    const initialAction = within(player).getByRole('link', { name: '校准这句' })
+    expect(initialAction).toHaveAttribute('href', '/timing/o002')
+    await act(async () => {
+      mediaFor(engine).currentTime = 1
+      frames.flush()
+    })
+    expect(initialAction).not.toBeInTheDocument()
+    expect(within(player).getByRole('link', { name: '校准这句' })).toHaveAttribute('href', '/timing/o003')
+    expect(within(player).getByRole('group', { name: '当前句操作：Counterpoint line' })).toBeInTheDocument()
+    expect(document.querySelector('.full-song-lyrics-stream .full-song-quick-actions')).toBeNull()
+  })
+
   it('plays an instrumental section without inventing a lyric occurrence', async () => {
     const { engine } = renderWorkspace()
     await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())
@@ -875,6 +1020,7 @@ describe('FullSongWorkspace', () => {
 })
 
 function renderWorkspace(options: {
+  initialOccurrenceId?: string
   onStartPracticeUnit?: (practiceUnitId: string) => void
   createTimingDebuggerHref?: (occurrenceId: string) => string
   model?: typeof model
@@ -892,6 +1038,7 @@ function renderWorkspace(options: {
         model={options.model ?? model}
         runtimeClient={runtimeClientFor()}
         audioEngine={engine}
+        initialOccurrenceId={options.initialOccurrenceId}
         onStartPracticeUnit={options.onStartPracticeUnit}
         createTimingDebuggerHref={options.createTimingDebuggerHref}
       />

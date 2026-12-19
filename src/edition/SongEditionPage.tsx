@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { getAudioEngine } from '../audio/audio-engine'
 import type { RuntimeSongEditionCore } from '../runtime/song-edition-loader'
+import { SongEntryStatus } from './SongEntryStatus'
 import { SongPlaybackSession } from './song-playback-session'
 import { SongPlaybackContext } from './song-playback-context'
 import { LyricDisplayPreferencesProvider } from './LyricDisplayPreferences'
@@ -15,6 +16,7 @@ import {
 } from '../practice/resume-context'
 import { addPracticeQueueItem, readPracticeQueueStatus } from '../practice/practice-queue'
 import type { PracticeQueueItem } from '../practice/practice-queue'
+import { resolveQueueLine } from '../practice/resolve-queue-line'
 import { createPracticeQueueHref, createTimingDebuggerHref } from '../navigation'
 import { readPracticeResumeMetadata } from '../practice/practice-state'
 import type { AudioEngine } from '../audio/audio-engine'
@@ -23,6 +25,8 @@ import {
   RuntimeClient,
   RuntimeClientError,
 } from '../runtime/runtime-client'
+import { getReadableViewport, visibleLyricTop } from './lyric-viewport'
+import { prefersReducedMotion } from '../navigation/stable-context-transition'
 import { FullSongWorkspace } from './FullSongWorkspace'
 import { PracticeWorkspace } from './PracticeWorkspace'
 import { ExplainWorkspace } from './ExplainWorkspace'
@@ -72,38 +76,31 @@ export function SongEditionPage({
   const [retryKey, setRetryKey] = useState(0)
   const state = useSongEditionCore(runtimeClient, catalogEdition, retryKey, preparedLoad)
 
-  if (state.status === 'loading') {
-    return <SongEditionStatus homeHref={homeHref} />
-  }
+  const entry = state.status === 'ready'
+    ? resolveEntryContext(state.core, continueLastRequested, practiceQueueItemId)
+    : undefined
 
-  if (state.status === 'error') {
+  useLayoutEffect(() => {
+    // A direct swap from a long catalog can carry its scroll offset into the
+    // new page. A full-song resume already positions its own selected row.
+    if (entry?.fullSongOccurrenceId || (!preparedLoad && (state.status !== 'ready' || window.scrollY > 0))) return
+    const top = continueLastRequested || practiceQueueItemId ? 0 : catalogEntryTop()
+    if (Math.abs(window.scrollY - top) > .5) window.scrollTo({ top, behavior: 'auto' })
+  }, [preparedLoad, state.status, entry?.fullSongOccurrenceId, continueLastRequested, practiceQueueItemId])
+
+  if (state.status !== 'ready' || !entry) {
     return (
-        <main
-          className="song-edition song-edition-status"
-          aria-labelledby="song-title"
-          role="alert"
-        >
-          <p className="eyebrow">歌曲 / 错误</p>
-          <h1 id="song-title">歌曲暂时无法打开</h1>
-          <p className="song-status-copy">无法读取这首歌的内容，请重试。</p>
-          <p className="song-status-detail">{describeEditionError(state.error)}</p>
-          <div className="song-status-actions">
-            <button
-              className="text-button"
-              type="button"
-              onClick={() => setRetryKey((value) => value + 1)}
-            >
-              重试
-            </button>
-            <a className="text-link return-link" href={homeHref}>
-              返回曲库
-            </a>
-          </div>
-        </main>
+      <SongEntryStatus
+        homeHref={homeHref}
+        edition={catalogEdition}
+        cover={runtimeClient.resolveAsset(catalogEdition.coverUrl)}
+        failure={state.status === 'error' ? {
+          message: describeEditionError(state.error),
+          onRetry: () => setRetryKey(value => value + 1),
+        } : undefined}
+      />
     )
   }
-
-  const entry = resolveEntryContext(state.core, continueLastRequested, practiceQueueItemId)
 
   return (
     <ReadySongEdition
@@ -145,19 +142,20 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
   const [explainSourceMode, setExplainSourceMode] = useState<Exclude<SongEditionTab, 'explain'> | undefined>()
   const [coverViewerOpen, setCoverViewerOpen] = useState(false)
   const coverTriggerRef = useRef<HTMLButtonElement | null>(null)
-  const coverViewerRef = useRef<HTMLDivElement | null>(null)
+  const coverViewerRef = useRef<HTMLDialogElement | null>(null)
   const coverViewerWasOpenRef = useRef(false)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!coverViewerOpen) {
       if (coverViewerWasOpenRef.current) {
         coverViewerWasOpenRef.current = false
-        coverTriggerRef.current?.focus()
+        coverTriggerRef.current?.focus({ preventScroll: true })
       }
       return
     }
 
     coverViewerWasOpenRef.current = true
+    const dialog = coverViewerRef.current!
     const previousOverflow = document.body.style.overflow
     const closeOnEscape = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
@@ -168,9 +166,10 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
 
     document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', closeOnEscape)
-    coverViewerRef.current?.focus()
+    dialog.showModal()
 
     return () => {
+      dialog.close()
       document.body.style.overflow = previousOverflow
       window.removeEventListener('keydown', closeOnEscape)
     }
@@ -190,7 +189,9 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
     [engine, identity, sourceUrl, core.edition.song.songId],
   )
   const context = useMemo(() => ({ session, views: new Map<string, unknown>() }), [session])
-  useEffect(() => {
+  // The first rendered lyric is already interactive. Claim the existing session
+  // before paint so an immediate tap cannot be discarded as a stale command.
+  useLayoutEffect(() => {
     session?.activate()
     return () => session?.close()
   }, [session])
@@ -267,13 +268,22 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
     const anchor = pendingSourceReturn.current
     pendingSourceReturn.current = undefined
     const row = anchor ? findReadingRow(pageRef.current, anchor.occurrenceId) : undefined
-    const top = row && anchor
-      ? Math.max(0, window.scrollY + row.getBoundingClientRect().top - anchor.top)
-      : scrollByMode.current.get(tab) ?? 0
+    const target = row?.querySelector<HTMLElement>('.full-song-original, .practice-original')
+    let top = scrollByMode.current.get(tab) ?? 0
+    if (row && anchor) {
+      const rowTop = row.getBoundingClientRect().top
+      const rect = (target ?? row).getBoundingClientRect()
+      const wanted = anchor.top + (rect.top - rowTop)
+      top = Math.max(0, window.scrollY + rect.top - visibleLyricTop(rect, wanted))
+    }
     if (Math.abs(window.scrollY - top) > 0.5) window.scrollTo({ top, behavior: 'auto' })
-    row?.querySelector<HTMLElement>('.full-song-original, .practice-original')?.focus({ preventScroll: true })
+    target?.focus({ preventScroll: true })
   }, [tab])
   const song = core.edition.song
+  const album = song.album === song.title ? undefined : song.album
+  // Use the verified snapshot's thumbnail for both the small sleeve and its
+  // blurred backdrop. The viewer still gets the larger edition artwork.
+  const thumbnail = runtimeClient.resolveAsset(core.catalogEdition.coverUrl)
   return (
     <SongPlaybackContext.Provider value={context}>
       <LyricDisplayPreferencesProvider>
@@ -285,20 +295,18 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
         >
           <header className="practice-page-header">
             <div className="practice-page-identity">
-              <a className="text-link return-link" href={homeHref}>
-                返回曲库
-              </a>
+              <img
+                className="edition-cover-wash"
+                alt=""
+                src={thumbnail}
+              />
               <div className="practice-page-song">
-                <p className="eyebrow">学唱</p>
                 <h1 id="song-title">{song.title}</h1>
-                <p className="practice-page-artist">{song.artist}</p>
-                {song.album || song.year !== undefined ? (
-                  <p className="practice-page-meta">
-                    {song.album ?? ''}
-                    {song.album && song.year !== undefined ? ' / ' : ''}
-                    {song.year ?? ''}
-                  </p>
-                ) : null}
+                <p className="practice-page-artist">
+                  {song.artist}
+                  {song.year !== undefined && <span className="practice-page-year"> · {song.year}</span>}
+                </p>
+                {album && <p className="practice-page-meta">{album}</p>}
               </div>
               <button
                 ref={coverTriggerRef}
@@ -311,47 +319,32 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
               >
                 <img
                   className="practice-page-cover"
-                  src={runtimeClient.resolveAsset(core.edition.artwork.coverSmallUrl)}
+                  src={thumbnail}
                   alt=""
                 />
               </button>
             </div>
           </header>
-          <div className="practice-page-tools" data-source-return={tab === 'explain' && !!explainSourceMode}>
-            <nav className="edition-task-nav" aria-label="歌曲任务">
-              <button
-                type="button"
-                className={tab === 'practice' ? 'is-active' : ''}
-                aria-current={tab === 'practice' ? 'page' : undefined}
-                onClick={() => {
-                  setPracticeNavigationRequest(undefined)
-                  setRelatedExplainIntent(undefined)
-                  setExplainSourceMode(undefined)
-                  changeTab('practice')
-                }}
-              >
-                学唱
-              </button>
-              <button
-                type="button"
-                className={tab === 'all' ? 'is-active' : ''}
-                aria-current={tab === 'all' ? 'page' : undefined}
-                onClick={() => { setRelatedExplainIntent(undefined); setExplainSourceMode(undefined); changeTab('all') }}
-              >
-                全曲
-              </button>
-              <button
-                type="button"
-                className={tab === 'explain' ? 'is-active' : ''}
-                aria-current={tab === 'explain' ? 'page' : undefined}
-                onClick={() => changeTab('explain')}
-              >
-                讲解
-              </button>
-            </nav>
+          <div className="practice-page-tools">
+            <a className="text-link return-link" href={homeHref} aria-label="返回曲库">
+              <span>曲库</span>
+            </a>
+            <SongModeNav mode={tab} onSelect={next => {
+              if (next === 'practice') setPracticeNavigationRequest(undefined)
+              if (next !== 'explain') {
+                setRelatedExplainIntent(undefined)
+                setExplainSourceMode(undefined)
+              }
+              changeTab(next)
+            }} />
             {tab === 'explain' && explainSourceMode ? (
-              <button className="explain-return-source" type="button" onClick={returnToExplainSource}>
-                <span aria-hidden="true">‹</span> 返回来源位置
+              <button
+                className="explain-return-source"
+                type="button"
+                onClick={returnToExplainSource}
+                aria-label="返回来源位置"
+              >
+                回原句
               </button>
             ) : null}
           </div>
@@ -402,26 +395,34 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
             />
           )}
           {coverViewerOpen ? (
-            <div
+            <dialog
+              ref={coverViewerRef}
               className="cover-viewer-backdrop"
-              onClick={() => setCoverViewerOpen(false)}
+              aria-label={`${song.title}封面预览`}
+              onClick={(event) => {
+                if (event.target === event.currentTarget) setCoverViewerOpen(false)
+              }}
+              onCancel={(event) => {
+                event.preventDefault()
+                setCoverViewerOpen(false)
+              }}
             >
-              <div
-                ref={coverViewerRef}
-                className="cover-viewer"
-                role="dialog"
-                aria-modal="true"
-                aria-label={`${song.title}封面预览`}
-                tabIndex={-1}
-              >
+              <div className="cover-viewer">
+                <img className="cover-viewer-placeholder" alt="" src={thumbnail} />
+                <button
+                  type="button"
+                  className="cover-viewer-close"
+                  aria-label="关闭封面预览"
+                  onClick={() => setCoverViewerOpen(false)}
+                >×</button>
                 <img
                   className="cover-viewer-image"
+                  onError={(event) => { event.currentTarget.hidden = true }}
                   src={runtimeClient.resolveAsset(core.edition.artwork.coverLargeUrl)}
                   alt={`${song.title}封面大图`}
-                  onClick={(event) => event.stopPropagation()}
                 />
               </div>
-            </div>
+            </dialog>
           ) : null}
         </main>
       </LyricDisplayPreferencesProvider>
@@ -429,21 +430,49 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
   )
 }
 
-function SongEditionStatus({
-  homeHref,
-}: {
-  homeHref: string
+const modes = [['practice', '学唱'], ['all', '全曲'], ['explain', '讲解']] as const
+
+function SongModeNav({ mode, onSelect }: {
+  mode: SongEditionTab
+  onSelect: (mode: SongEditionTab) => void
 }) {
+  // WebKit can consume the entire transition during the first typesetting
+  // pass. Only the visual indicator waits for a frame, never the mode itself.
+  const [indicator, setIndicator] = useState(mode)
+  useLayoutEffect(() => {
+    if (indicator === mode) return
+    const frame = requestAnimationFrame(() => setIndicator(mode))
+    return () => cancelAnimationFrame(frame)
+  }, [indicator, mode])
+  const visible = prefersReducedMotion() ? mode : indicator
   return (
-    <main className="song-edition song-edition-status" aria-labelledby="song-title">
-      <p className="eyebrow">歌曲 / 打开中</p>
-      <h1 id="song-title">正在打开歌曲…</h1>
-      <p className="song-status-copy">正在读取歌曲内容。</p>
-      <a className="text-link return-link" href={homeHref}>
-        返回曲库
-      </a>
-    </main>
+    <nav className="edition-task-nav" aria-label="歌曲任务" data-indicator={visible}>
+      {modes.map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          className={visible === id ? 'is-active' : ''}
+          aria-current={mode === id ? 'page' : undefined}
+          onClick={() => onSelect(id)}
+        >
+          {label}
+        </button>
+      ))}
+    </nav>
   )
+}
+
+// On a short screen the global wordmark can take the space needed for the
+// first line. Align the song header once before paint.
+function catalogEntryTop(): number {
+  const line = document.querySelector('.practice-original')?.getBoundingClientRect()
+  if (!line?.height || line.bottom + window.scrollY <= getReadableViewport(line).bottom - 8) return 0
+
+  const header = document.querySelector('.practice-page-identity')
+  const shell = header?.closest('.app-shell')
+  if (!header || !shell) return 0
+  const inset = parseFloat(getComputedStyle(shell).paddingTop) || 0
+  return Math.max(0, header.getBoundingClientRect().top + window.scrollY - inset)
 }
 
 function findReadingRow(page: HTMLElement | null, occurrenceId: string): HTMLElement | undefined {
@@ -460,11 +489,11 @@ function describeEditionError(error: unknown): string {
       return '这首歌的本地下载不完整，请联网后重新下载。'
     }
     if (error.kind === 'json-parse' || error.kind === 'schema') {
-      return '歌曲 Runtime 数据格式无效，请联网重试或重新下载。'
+      return '歌曲内容无法识别，请联网重试或重新下载。'
     }
-    return `Runtime ${error.kind} while reading ${error.logicalPath}.`
+    return '暂时读不到这首歌，请检查网络后重试。'
   }
-  return 'The edition resources returned an unexpected error.'
+  return '无法读取这首歌的内容，请重试。'
 }
 
 function playbackIdentity(edition: RuntimeSongEditionCore['edition']): string {
@@ -492,16 +521,7 @@ function resolveEntryContext(
     if (queue.invalid || !item) {
       return { tab: 'practice', message: '待练项目无法验证，已安全打开普通学唱。' }
     }
-    const matches = item.songId === core.edition.song.songId &&
-      item.editionContentHash === core.edition.contentHash &&
-      item.audioSourceHash === core.edition.audio.sourceHash &&
-      item.timelineUrl === core.edition.timelineUrl &&
-      item.practiceUnitId === practiceIndex.unitIdByOccurrenceId.get(item.occurrenceId) &&
-      core.assembled.segmentsById[item.segmentId] !== undefined &&
-      core.timeline.occurrences.some(({ id, segmentId }) =>
-        id === item.occurrenceId && segmentId === item.segmentId,
-      )
-    return matches
+    return resolveQueueLine(item, core.assembled, practiceIndex)
       ? {
           tab: 'practice',
           practiceTarget: { practiceUnitId: item.practiceUnitId, occurrenceId: item.occurrenceId },

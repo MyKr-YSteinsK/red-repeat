@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Catalog, CatalogEdition } from '../library/runtime-schema'
 import {
   getTimingOverridesStorageKey,
@@ -10,7 +10,7 @@ import {
   type TimingOverrideIdentity,
 } from '../practice/practice-timing-overrides'
 import { buildInfo } from '../release/build-info'
-import type { RuntimeClient } from '../runtime/runtime-client'
+import { RuntimeClientError, type RuntimeClient } from '../runtime/runtime-client'
 import { getUpdateManager, type UpdateManager } from '../pwa/update-manager'
 import { createTimingDebuggerHref } from '../navigation'
 import { ReleaseHistory } from './ReleaseHistory'
@@ -76,7 +76,7 @@ type ExportState =
   | { status: 'loading' }
   | { status: 'empty'; detail: string }
   | { status: 'error'; detail: string }
-  | { status: 'success'; filename: string; markdown: string }
+  | { status: 'success'; filename: string; markdown: string; songCount: number; errors: string[] }
 
 export function SettingsPage({
   catalogState,
@@ -88,6 +88,8 @@ export function SettingsPage({
 }: SettingsPageProps) {
   const [selection, setSelection] = useState<ExportSelection>('all')
   const [exportState, setExportState] = useState<ExportState>({ status: 'idle' })
+  const exportRequest = useRef<AbortController | null>(null)
+  useLayoutEffect(() => () => exportRequest.current?.abort(), [])
   const [backupBusy, setBackupBusy] = useState(false)
   const [backupMessage, setBackupMessage] = useState<BackupFeedback>()
   const [backupImport, setBackupImport] = useState<BackupImportUiState>()
@@ -121,24 +123,27 @@ export function SettingsPage({
       return
     }
 
-    const editions = selectedEdition
-      ? [selectedEdition]
-      : [...catalog.editions]
+    const editions = selectedEdition ? [selectedEdition] : catalog.editions
+    exportRequest.current?.abort()
+    const controller = new AbortController()
+    exportRequest.current = controller
     setExportState({ status: 'loading' })
 
     const loaded = await Promise.all(
       editions.map(async (catalogEdition) => {
         try {
           return {
-            song: await loadTimingExportSong(runtimeClient, catalogEdition),
+            song: await loadTimingExportSong(runtimeClient, catalogEdition, controller.signal),
           }
         } catch (error) {
           return {
-            error: `${catalogEdition.title}: ${describeExportError(error)}`,
+            error: `${catalogEdition.title}：${describeExportError(error)}`,
           }
         }
       }),
     )
+    if (controller.signal.aborted) return
+    exportRequest.current = null
     const songs = loaded.flatMap(({ song }) => (song ? [song] : []))
     const errors = loaded.flatMap(({ error }) => (error ? [error] : []))
 
@@ -153,10 +158,14 @@ export function SettingsPage({
       return
     }
 
-    const markdown = createTimingExportMarkdown(songs, buildInfo)
-    const filename = createTimingExportFilename(selectedEdition?.songId)
-    downloadTextFile(filename, markdown)
-    setExportState({ status: 'success', filename, markdown })
+    try {
+      const markdown = createTimingExportMarkdown(songs, buildInfo)
+      const filename = createTimingExportFilename(selectedEdition?.songId)
+      downloadTextFile(filename, markdown)
+      setExportState({ status: 'success', filename, markdown, songCount: songs.length, errors })
+    } catch (error) {
+      setExportState({ status: 'error', detail: `导出失败，请重试。${describeExportError(error)}` })
+    }
   }
 
   const handlePersonalBackupExport = async (): Promise<void> => {
@@ -285,7 +294,7 @@ export function SettingsPage({
       <div className="settings-grid">
         <section className="settings-card settings-card-action" aria-labelledby="timing-settings-title">
           <h2 id="timing-settings-title">播放切口调试</h2>
-          <p>逐句试听并调整播放起止点。学唱、全曲和讲解会使用这首歌的本机微调。</p>
+          <p>边听边调整每句的起止时间。保存后，学唱、全曲和讲解会一起生效。</p>
           <a className="control-button control-button--primary settings-primary-link" href={timingDebuggerHref}>打开播放切口调试 →</a>
         </section>
 
@@ -322,7 +331,7 @@ export function SettingsPage({
 
         <section className="settings-card settings-export" aria-labelledby="timing-export-title">
           <h2 id="timing-export-title">微调导出</h2>
-          <p>把当前 Edition 的本机微调下载为 Markdown 修复包，供合入歌曲源。</p>
+          <p>把当前歌曲版本的微调打包成 Markdown 文件，供修订歌曲时使用。</p>
           {catalogState.status === 'loading' ? (
             <p className="settings-muted" role="status">正在读取曲库…</p>
           ) : catalogState.status === 'error' ? (
@@ -338,6 +347,7 @@ export function SettingsPage({
                   aria-label="导出范围"
                   value={selection}
                   onChange={(event) => {
+                    exportRequest.current?.abort()
                     setSelection(event.currentTarget.value)
                     setExportState({ status: 'idle' })
                   }}
@@ -355,14 +365,22 @@ export function SettingsPage({
           ) : (
             <p className="settings-muted">曲库里还没有歌曲。</p>
           )}
+          {exportState.status === 'loading' ? (
+            <p className="settings-export-message" role="status">正在读取微调，切换范围会取消本次导出。</p>
+          ) : null}
           {exportState.status === 'empty' || exportState.status === 'error' ? (
             <p className="settings-export-message" role={exportState.status === 'error' ? 'alert' : 'status'}>
               {exportState.detail}
             </p>
           ) : null}
           {exportState.status === 'success' ? (
-            <div className="settings-export-success" role="status">
-              <p>已下载 {exportState.filename}。</p>
+            <div className="settings-export-success">
+              <p role="status">已生成 {exportState.songCount} 首歌的修复包，已请求下载 {exportState.filename}。</p>
+              {exportState.errors.length > 0 ? (
+                <p className="settings-export-message" role="alert">
+                  另有 {exportState.errors.length} 首歌读取失败，未包含在修复包中。{exportState.errors.join('；')}
+                </p>
+              ) : null}
               <details>
                 <summary>查看导出内容</summary>
                 <pre>{exportState.markdown}</pre>
@@ -373,7 +391,7 @@ export function SettingsPage({
 
         <section className="settings-card settings-timing-archive" aria-labelledby="timing-archive-title">
           <h2 id="timing-archive-title">Timing 保留记录</h2>
-          <p>旧 Edition 的微调会按完整 song、Edition、audio 与 Timeline identity 保留，不会仅凭同一首歌自动应用于新版；只有活动 Edition 完整匹配时才参与播放。此导出不能直接作为当前版 Timing Correction Export 合入。</p>
+          <p>旧版微调保留在本机，不会仅凭同一首歌自动应用于新版。只有歌曲、版本、音频和时间轴都匹配时才会生效。导出的记录不能直接用作新版修复包。</p>
           {timingArchiveListing.status === 'unavailable' ? (
             <p className="settings-inline-error" role="alert">无法读取本机 Timing 保留记录。</p>
           ) : timingArchiveListing.entries.length > 0 ? (
@@ -638,12 +656,15 @@ function describeBackupError(error: unknown): string {
 async function loadTimingExportSong(
   runtimeClient: RuntimeClient,
   catalogEdition: CatalogEdition,
+  signal: AbortSignal,
 ): Promise<TimingExportSong | undefined> {
-  const edition = await runtimeClient.loadEdition(catalogEdition.editionUrl)
+  const edition = await runtimeClient.loadEdition(catalogEdition.editionUrl, { signal })
+  if (signal.aborted) return undefined
   const [lyrics, timeline] = await Promise.all([
-    runtimeClient.loadLyrics(edition.lyricsUrl),
-    runtimeClient.loadTimeline(edition.timelineUrl),
+    runtimeClient.loadLyrics(edition.lyricsUrl, { signal }),
+    runtimeClient.loadTimeline(edition.timelineUrl, { signal }),
   ])
+  if (signal.aborted) return undefined
   const identity: TimingOverrideIdentity = {
     songId: edition.song.songId,
     editionContentHash: edition.contentHash,
@@ -666,13 +687,24 @@ function downloadTextFile(filename: string, content: string): void {
   const anchor = document.createElement('a')
   anchor.href = url
   anchor.download = filename
-  anchor.click()
-  window.setTimeout(() => URL.revokeObjectURL(url), 0)
+  try {
+    anchor.click()
+  } finally {
+    window.setTimeout(() => URL.revokeObjectURL(url), 0)
+  }
 }
 
 function describeExportError(error: unknown): string {
-  if (error instanceof Error) {
-    return error.message
+  if (error instanceof RuntimeClientError) {
+    switch (error.kind) {
+      case 'offline-not-downloaded': return '当前版本尚未下载，请联网后重试'
+      case 'download-incomplete': return '离线资源不完整，请重新下载'
+      case 'network': return '网络不可用，请检查连接后重试'
+      case 'http': return `歌曲资源暂不可用${error.status ? `（HTTP ${error.status}）` : ''}，请稍后重试`
+      case 'json-parse':
+      case 'schema': return '歌曲资源格式异常'
+      case 'abort': return '读取已取消'
+    }
   }
-  return 'Runtime 内容读取失败。'
+  return error instanceof Error ? error.message : '请稍后重试。'
 }

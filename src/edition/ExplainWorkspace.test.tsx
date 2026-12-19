@@ -377,6 +377,7 @@ describe('ExplainWorkspace', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '重试加载' }))
     expect(await screen.findByText('Second body.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'History' })).toHaveFocus()
     expect(loadFeature).toHaveBeenCalledTimes(3)
   })
 
@@ -457,10 +458,47 @@ describe('ExplainWorkspace', () => {
       fireEvent.click(screen.getByRole('button', { name: '回到顶部' }))
 
       expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
-      expect(screen.getByRole('heading', { name: 'Context' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Context' })).toHaveFocus()
     } finally {
       scrollTo.mockRestore()
     }
+  })
+
+  it('places focus at the start during paging and respects newer input during a slow read', async () => {
+    let finishRead: (text: string) => void = () => {}
+    const delayedArticle = new Promise<string>((resolve) => { finishRead = resolve })
+    const loadFeature = vi.fn()
+      .mockResolvedValueOnce('# Context\n\nFirst body.')
+      .mockReturnValueOnce(delayedArticle)
+    render(<ExplainWorkspace model={model} runtimeClient={runtimeClientFor(loadFeature)} />)
+    await screen.findByText('First body.')
+    const next = screen.getByRole('button', { name: '下一篇 →' })
+    next.focus()
+    fireEvent.click(next)
+    expect(screen.getByRole('heading', { name: '第 2 篇讲解' })).toHaveFocus()
+    expect(screen.getByText('正在加载这篇讲解…')).toBeInTheDocument()
+    const selector = screen.getByRole('combobox', { name: '选择讲解主题' })
+    selector.focus()
+    await act(async () => { finishRead('# History\n\nSecond body.') })
+    expect(await screen.findByText('Second body.')).toBeInTheDocument()
+    expect(selector).toHaveFocus()
+    fireEvent.click(screen.getByRole('button', { name: '← 上一篇' }))
+    expect(screen.getByRole('heading', { name: 'Context' })).toHaveFocus()
+  })
+
+  it('keeps the picker focused and leaves room for the new article on a short screen', async () => {
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(570)
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const { container } = render(<ExplainWorkspace model={model} runtimeClient={runtimeClientFor()} />)
+    await screen.findByRole('heading', { name: 'Context' })
+    const start = container.querySelector('.explain-current-topic')!
+    vi.spyOn(start, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 148, 294, 524))
+    const picker = screen.getByRole('combobox', { name: '选择讲解主题' }) as HTMLSelectElement
+    picker.focus()
+    fireEvent.change(picker, { target: { value: picker.options[1].value } })
+    await screen.findByRole('heading', { name: 'History' })
+    expect(scroll).toHaveBeenCalledExactlyOnceWith({ top: 136, behavior: 'auto' })
+    expect(picker).toHaveFocus()
   })
 
   it('keeps directory changes anchored and reveals pager changes at a stable offset', async () => {
@@ -489,6 +527,23 @@ describe('ExplainWorkspace', () => {
       scrollTo.mockClear()
       fireEvent.click(screen.getByRole('button', { name: '← 上一篇' }))
       expect(scrollTo).toHaveBeenCalledWith({ top: 324, behavior: 'auto' })
+    } finally {
+      rect.mockRestore()
+      scrollTo.mockRestore()
+    }
+  })
+
+  it('reveals the new heading when choosing a topic from deep in a long article', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        return { top: this.classList.contains('explain-current-topic') ? -850 : 0 } as DOMRect
+      })
+    try {
+      render(<ExplainWorkspace model={model} runtimeClient={runtimeClientFor()} />)
+      await screen.findByRole('heading', { name: 'Context' })
+      fireEvent.click(screen.getByRole('button', { name: 'History' }))
+      expect(await screen.findByRole('heading', { name: 'History' })).toHaveFocus()
     } finally {
       rect.mockRestore()
       scrollTo.mockRestore()
