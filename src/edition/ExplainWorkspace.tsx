@@ -298,10 +298,13 @@ export function ExplainWorkspace({
     if (nextTopicId === selectedTopic?.id) {
       return
     }
+    const anchor = captureScrollAnchor(topicStartRef.current)
+    const offscreen = source === 'directory' && anchor &&
+      anchor.top < explainRevealOffset(topicStartRef.current, 0)
     pendingTopicNavigationRef.current = {
-      anchor: captureScrollAnchor(topicStartRef.current),
+      anchor,
       policy:
-        source === 'previous' || source === 'next'
+        source === 'previous' || source === 'next' || offscreen
           ? 'reveal-content-start'
           : 'preserve-anchor',
     }
@@ -409,10 +412,10 @@ export function ExplainWorkspace({
 
         <div className="explain-current-topic" ref={topicStartRef}>
           <header className="explain-workspace-heading">
-            <p className="explain-reading-position">第 {selectedTopicIndex + 1} 篇 / 共 {topics.length} 篇</p>
+            <p className="explain-reading-position">{String(selectedTopicIndex + 1).padStart(2, '0')} / {String(topics.length).padStart(2, '0')} 篇</p>
             {topics.length > 1 ? (
               <label className="explain-topic-select">
-                <span>切换主题</span>
+                <span>换篇</span>
                 <select
                   aria-label="选择讲解主题"
                   value={selectedTopic?.id ?? ''}
@@ -433,41 +436,42 @@ export function ExplainWorkspace({
                 </select>
               </label>
             ) : null}
+            {chapterTargets.length > 0 ? (
+              <details key={selectedTopic.id} className="explain-chapter-navigation">
+                <summary>
+                  <span>本篇章节</span>
+                  <span className="explain-chapter-count">{chapterTargets.length}</span>
+                </summary>
+                <nav aria-label="本篇章节">
+                  {chapterTargets.map((heading, chapterIndex) => (
+                    <button
+                      key={heading.id}
+                      type="button"
+                      aria-label={chapterNavigationLabel(heading, chapterTargets)}
+                      style={{
+                        paddingInlineStart: `${Math.max(0, heading.level - 2) * 0.65}rem`,
+                      }}
+                      onClick={(event) => {
+                        dismissRelatedNavigation()
+                        const directory = event.currentTarget.closest('details')
+                        if (directory) directory.open = false
+                        const target = document.getElementById(heading.id)
+                        if (target instanceof HTMLElement) revealExplainTarget(target)
+                      }}
+                    >
+                      <span aria-hidden="true">{String(chapterIndex + 1).padStart(2, '0')}</span>
+                      {heading.text}
+                    </button>
+                  ))}
+                </nav>
+              </details>
+            ) : null}
           </header>
           <h2 id="explain-reading-title" ref={titleRef} tabIndex={-1}>
             {selectedArticle?.title ?? `第 ${selectedTopicIndex + 1} 篇讲解`}
           </h2>
           {selectedTopic?.status === 'ready' && selectedTopic.article ? (
             <article className="explain-article" aria-labelledby="explain-reading-title">
-              {chapterTargets.length > 0 ? (
-                <details key={selectedTopic.id} className="explain-chapter-navigation">
-                  <summary>
-                    <span>本篇章节</span>
-                    <span className="explain-chapter-count">{chapterTargets.length} 节</span>
-                  </summary>
-                  <nav aria-label="本篇章节">
-                    {chapterTargets.map((heading) => (
-                      <button
-                        key={heading.id}
-                        type="button"
-                        aria-label={chapterNavigationLabel(heading, chapterTargets)}
-                        style={{
-                          paddingInlineStart: `${Math.max(0, heading.level - 2) * 0.65}rem`,
-                        }}
-                        onClick={(event) => {
-                          dismissRelatedNavigation()
-                          const directory = event.currentTarget.closest('details')
-                          if (directory) directory.open = false
-                          const target = document.getElementById(heading.id)
-                          if (target instanceof HTMLElement) revealExplainTarget(target)
-                        }}
-                      >
-                        {heading.text}
-                      </button>
-                    ))}
-                  </nav>
-                </details>
-              ) : null}
               <ExplainArticleBody
                 article={selectedTopic.article}
                 model={model}

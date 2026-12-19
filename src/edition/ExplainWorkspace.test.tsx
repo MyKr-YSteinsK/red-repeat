@@ -518,6 +518,23 @@ describe('ExplainWorkspace', () => {
     }
   })
 
+  it('reveals the new heading when choosing a topic from deep in a long article', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        return { top: this.classList.contains('explain-current-topic') ? -850 : 0 } as DOMRect
+      })
+    try {
+      render(<ExplainWorkspace model={model} runtimeClient={runtimeClientFor()} />)
+      await screen.findByRole('heading', { name: 'Context' })
+      fireEvent.click(screen.getByRole('button', { name: 'History' }))
+      expect(await screen.findByRole('heading', { name: 'History' })).toHaveFocus()
+    } finally {
+      rect.mockRestore()
+      scrollTo.mockRestore()
+    }
+  })
+
   it('keeps previous, top, and next actions in a symmetric footer order', async () => {
     render(
       <ExplainWorkspace

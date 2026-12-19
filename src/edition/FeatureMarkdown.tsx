@@ -61,9 +61,7 @@ export function ExplainArticleBody({
         }
         if (block.kind === 'paragraph') {
           return (
-            <p key={`paragraph-${index}`}>
-              <InlineMarkdown text={block.text} />
-            </p>
+            <Paragraph key={`paragraph-${article.id}-${index}`} text={block.text} />
           )
         }
 
@@ -235,6 +233,35 @@ function ExplainHeading({
 }) {
   const Heading = `h${Math.min(6, Math.max(3, level + 1))}` as ElementType
   return <Heading id={id} tabIndex={-1}>{children}</Heading>
+}
+
+// Some editions append consecutive citations to a paragraph. Keep the
+// addresses copyable offline, without turning arbitrary Markdown into links.
+function Paragraph({ text }: { text: string }) {
+  const sources = [...text.matchAll(/\[([^[\]\n]+)\]\((https:\/\/[^\s()]+)\)/g)]
+  let end = text.length
+  let first = sources.length
+  while (first > 0) {
+    const source = sources[first - 1]
+    if (source.index + source[0].length !== end) break
+    end = source.index
+    first--
+  }
+  if (!end || first === sources.length) return <p><InlineMarkdown text={text} /></p>
+
+  return (
+    <>
+      <p><InlineMarkdown text={text.slice(0, end)} /></p>
+      <details className="explain-sources">
+        <summary>资料来源 · {sources.length - first}</summary>
+        <ul>
+          {sources.slice(first).map(([raw, title, url], index) => (
+            <li key={`${index}-${raw}`}>{title}<span>{url}</span></li>
+          ))}
+        </ul>
+      </details>
+    </>
+  )
 }
 
 function InlineMarkdown({ text }: { text: string }) {

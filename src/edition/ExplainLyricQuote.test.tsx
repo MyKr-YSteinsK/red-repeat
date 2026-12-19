@@ -153,6 +153,12 @@ describe('ExplainLyricQuote', () => {
         endMs: 700,
       })
     })
+    fireEvent.change(screen.getByRole('combobox', { name: '选择出现位置' }), {
+      target: { value: 'o001' },
+    })
+    expect(screen.getByRole('button', { name: '试听这句' })).toBeInTheDocument()
+    await waitFor(() => expect(engine.getState().activeRange).toBeUndefined())
+    expect(media.paused).toBe(true)
   })
 
   it('keeps the quote focused on listening without a Practice CTA', () => {
