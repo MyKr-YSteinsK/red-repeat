@@ -189,7 +189,9 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
     [engine, identity, sourceUrl, core.edition.song.songId],
   )
   const context = useMemo(() => ({ session, views: new Map<string, unknown>() }), [session])
-  useEffect(() => {
+  // The first rendered lyric is already interactive. Claim the existing session
+  // before paint so an immediate tap cannot be discarded as a stale command.
+  useLayoutEffect(() => {
     session?.activate()
     return () => session?.close()
   }, [session])

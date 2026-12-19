@@ -1,3 +1,5 @@
+import { useLayoutEffect } from 'react'
+import { loadRuntimeSongEditionCore } from '../runtime/song-edition-loader'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import {
@@ -553,6 +555,34 @@ describe('SongEditionPage 学唱入口', () => {
     await waitFor(() => expect(workspace).toHaveAttribute('data-current-occurrence-id', 'o002'))
     expect(screen.getByRole('heading', { name: '副歌 B' })).toBeInTheDocument()
     expect(media.play).not.toHaveBeenCalled()
+  })
+
+  it('can play on the first committed lyric, before passive effects run', async () => {
+    const media = new FakeMedia()
+    const engine = createAudioEngine(media)
+    activeEngine = engine
+    const props = propsFor(undefined, engine)
+    const core = await loadRuntimeSongEditionCore(props.runtimeClient, catalogEdition)
+    const prepared = { songId: catalogEdition.songId, editionUrl: catalogEdition.editionUrl,
+      state: { status: 'ready' as const, core } }
+    // A sibling layout effect sees the first committed buttons. Waiting for
+    // findByRole here would hide the interval before the session was activated.
+    function FirstInteraction() {
+      useLayoutEffect(() => {
+        expect(media.play).not.toHaveBeenCalled()
+        document.querySelector<HTMLButtonElement>('.practice-original')!.click()
+      }, [])
+      return null
+    }
+    const view = render(<>
+      <SongEditionPage {...props} preparedLoad={prepared} />
+      <FirstInteraction />
+    </>)
+    await waitFor(() => expect(media.play).toHaveBeenCalledOnce())
+    expect(media.load).toHaveBeenCalledOnce()
+    expect(media.currentTime).toBeCloseTo(timeline.occurrences[0].startMs / 1000)
+    view.unmount()
+    expect(media.paused).toBe(true)
   })
 
   it('keeps the same audio session across Full Song to Practice without reload, reset, or autoplay', async () => {
