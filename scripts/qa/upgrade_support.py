@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 from time import monotonic
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 BASE = "/red-repeat/"
 ARTICLE_SONG = "night-dancer-imase"
@@ -44,6 +44,8 @@ class BuildHandler(SimpleHTTPRequestHandler):
             return
         if target == self.server.unavailable:
             self.server.failed.set()
+            # A status test can hold this one response while it observes the in-flight install.
+            self.server.respond.wait(timeout=20)
             self.send_error(503)
             return
         self.target = target
@@ -77,6 +79,8 @@ def preview(previous):
         server.build = previous
         server.unavailable = None
         server.failed = threading.Event()
+        server.respond = threading.Event()
+        server.respond.set()
         server.offline = False
         server.base = f"http://127.0.0.1:{server.server_port}{BASE}"
         worker = threading.Thread(target=server.serve_forever, daemon=True)
@@ -86,6 +90,59 @@ def preview(previous):
         finally:
             server.shutdown()
             worker.join()
+
+
+class Shell:
+    def __init__(self, root, sha):
+        self.root = root.resolve(strict=True)
+        meta = read(root, "version.json")
+        assert meta["commit"] == sha[:12], meta["commit"]
+        self.identity = [meta["version"], meta["commit"]]
+        assert (root / "sw.js").is_file()
+        self.script = re.search(
+            r'src="/red-repeat/(assets/index-[^"]+\.js)"', (root / "index.html").read_text("utf8")
+        )[1]
+        assert self.script in (root / "sw.js").read_text("utf8")
+
+
+def identity(page, server, build):
+    page.goto(server.base + "#settings")
+    headings = page.locator(".settings-installed-build dd")
+    headings.first.wait_for()
+    assert headings.all_text_contents() == build.identity, headings.all_text_contents()
+
+
+def observe(monitor, server):
+    monitor.goto(urljoin(server.base, "/observe.html"))
+    return monitor.evaluate(
+        """async scope=>{
+      if(navigator.serviceWorker.controller) throw Error('observer must not be controlled')
+      window.reg=await navigator.serviceWorker.getRegistration(scope)
+      window.first=reg.active
+      window.changes=[]
+      reg.addEventListener('updatefound',()=>{
+        const worker=reg.installing
+        const log=[worker.state]
+        changes.push(log)
+        worker.addEventListener('statechange',()=>log.push(worker.state))
+      })
+      return [reg.scope,first.state,!!reg.waiting]
+    }""",
+        server.base,
+    )
+
+
+def check_active(page, monitor):
+    assert page.evaluate("window.held && held===navigator.serviceWorker.controller && !window.swaps")
+    assert monitor.evaluate("reg.active===first && first.state==='activated'")
+
+
+def hold_controller(page):
+    page.evaluate("""()=>{
+      window.held=navigator.serviceWorker.controller
+      window.swaps=0
+      navigator.serviceWorker.addEventListener('controllerchange',()=>++window.swaps)
+    }""")
 
 
 def fixture(root, old):

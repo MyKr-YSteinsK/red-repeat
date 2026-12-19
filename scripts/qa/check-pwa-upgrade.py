@@ -9,16 +9,21 @@ import hashlib
 import re
 from pathlib import Path
 from time import monotonic
-from urllib.parse import unquote, urljoin
+from urllib.parse import unquote
 
 from playwright.sync_api import sync_playwright
 from upgrade_support import (
     ARTICLE_SONG,
     BASE,
     CACHE,
+    Shell,
     backups,
+    check_active,
     fixture,
+    hold_controller,
+    identity,
     new_page,
+    observe,
     preview,
     read,
     report,
@@ -29,20 +34,12 @@ from upgrade_support import (
 )
 
 
-class Build:
+class Build(Shell):
     def __init__(self, root, sha):
-        self.root = root.resolve(strict=True)
-        meta = read(root, "version.json")
-        assert meta["commit"] == sha[:12], meta["commit"]
-        self.identity = [meta["version"], meta["commit"]]
+        super().__init__(root, sha)
         self.catalog = read(root, "library-runtime/catalog.json")
         self.cards = {card["songId"]: card for card in self.catalog["editions"]}
         self.tracks = {key: read(root, card["editionUrl"]) for key, card in self.cards.items()}
-        assert (root / "sw.js").is_file()
-        self.script = re.search(
-            r'src="/red-repeat/(assets/index-[^"]+\.js)"', (root / "index.html").read_text("utf8")
-        )[1]
-        assert self.script in (root / "sw.js").read_text("utf8")
         self.assets = {}
         for key in self.tracks:
             files = (root / "library-runtime" / "songs" / key).rglob("*")
@@ -143,38 +140,6 @@ def network(context, server, offline):
             page.wait_for_function("value=>navigator.onLine!==value", arg=offline)
 
 
-def identity(page, server, build):
-    page.goto(server.base + "#settings")
-    headings = page.locator(".settings-installed-build dd")
-    headings.first.wait_for()
-    assert headings.all_text_contents() == build.identity, headings.all_text_contents()
-
-
-def observe(monitor, server):
-    monitor.goto(urljoin(server.base, "/observe.html"))
-    return monitor.evaluate(
-        """async scope=>{
-      if(navigator.serviceWorker.controller) throw Error('observer must not be controlled')
-      window.reg=await navigator.serviceWorker.getRegistration(scope)
-      window.first=reg.active
-      window.changes=[]
-      reg.addEventListener('updatefound',()=>{
-        const worker=reg.installing
-        const log=[worker.state]
-        changes.push(log)
-        worker.addEventListener('statechange',()=>log.push(worker.state))
-      })
-      return [reg.scope,first.state,!!reg.waiting]
-    }""",
-        server.base,
-    )
-
-
-def check_active(page, monitor):
-    assert page.evaluate("window.held && held===navigator.serviceWorker.controller && !window.swaps")
-    assert monitor.evaluate("reg.active===first && first.state==='activated'")
-
-
 def handover(context, server, old, new, records, clip_id, start, errors):
     player = new_page(context, errors)
     player.goto(server.base)
@@ -195,11 +160,7 @@ def handover(context, server, old, new, records, clip_id, start, errors):
     monitor = new_page(context, errors)
     assert observe(monitor, server) == [server.base, "activated", False]
     for tab in [settings, player]:
-        tab.evaluate("""()=>{
-          window.held=navigator.serviceWorker.controller
-          window.swaps=0
-          navigator.serviceWorker.addEventListener('controllerchange',()=>++window.swaps)
-        }""")
+        hold_controller(tab)
     update = settings.get_by_role("button", name=re.compile("^(检查更新|重试检查)$"))
     update.wait_for()
     server.unavailable = new.root / new.script
@@ -334,6 +295,10 @@ def replace_catalog(context, server, page, old, new, records, start, clip_id):
     # after both exports have been read. Check the actual UI before leaving.
     page.locator('.settings-update-panel:not([data-status="checking"])').wait_for()
     wait_catalog(page, new.catalog["contentHash"])
+    if server.cache_only:
+        # Windows WebKit can still be reading the last response at this point.
+        # Let it finish before the server denies traffic and this page closes.
+        page.wait_for_load_state("networkidle")
     return previous, complete
 
 
