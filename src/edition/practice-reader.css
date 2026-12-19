@@ -18,11 +18,14 @@
   position: absolute;
   z-index: -2;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  /* Blur only the decorative crop. A 1/8-size surface with a 10x scale
+     keeps the 1.25x framing and the same apparent radius on dense screens. */
+  width: 12.5%;
+  height: 12.5%;
+  margin: auto;
   object-fit: cover;
-  filter: blur(28px) saturate(155%);
-  transform: scale(1.25);
+  filter: blur(3.5px) saturate(155%);
+  transform: scale(10);
   pointer-events: none;
 }
 
@@ -88,7 +91,9 @@
 .practice-page-identity .entry-cover { grid-row: 2; }
 .entry-cover { background: radial-gradient(circle, #fff 3%, #e73852 4% 24%, #151318 25% 65%, #fff2 66%); }
 .entry-cover img { width: 100%; height: 100%; object-fit: cover; }
-.practice-page-cover-trigger:active { transform: scale(.95); }
+@media (prefers-reduced-motion: no-preference) {
+  .practice-page-cover-trigger:active { transform: scale(.95); }
+}
 @media (forced-colors: active) {
   .practice-dock button[aria-pressed="true"] { text-decoration: underline; }
 }
@@ -209,12 +214,17 @@
   gap: .55rem;
   width: fit-content;
   min-height: var(--touch-target);
+  margin-inline-start: -.4rem;
+  padding-inline: .4rem;
+  border-radius: .5rem;
   list-style: none;
   cursor: pointer;
   color: var(--color-accent-ink);
   font: 650 .83rem/1.35 var(--font-sans);
 }
-.practice-note summary::-webkit-details-marker,
+.practice-note summary:focus-visible { outline-offset: -2px; }
+.practice-note[open] { padding-bottom: .5rem; }
+.practice-note summary::-webkit-details-marker { display: none; }
 .practice-note:not([open]) .practice-note-hide,
 .practice-note[open] .practice-note-show { display: none; }
 .practice-note summary::after {

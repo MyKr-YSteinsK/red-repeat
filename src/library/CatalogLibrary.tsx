@@ -6,6 +6,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
+import { cueSongCover } from '../navigation/song-cue'
 import { CatalogJacket } from './CatalogJacket'
 import { CatalogLists } from './CatalogLists'
 import { readSongDownloadState, type SongDownloadState } from '../pwa/song-download'
@@ -21,6 +22,7 @@ export interface CatalogViewportState {
   hasPosition: boolean
   scrollY: number
   anchorSongId?: string
+  returnSongId?: string
   anchorTop?: number
   queue?: {
     id: string
@@ -77,6 +79,7 @@ export function CatalogLibrary({
     new Set(),
   )
   const searchRef = useRef<HTMLInputElement>(null)
+  const stopReturnCue = useRef<(() => void) | undefined>(undefined)
   const pendingReturn = useRef<CatalogViewportState | null>(null)
   const [openSongId, setOpenSongId] = useState<string | null>(null)
   const [downloadStateCheckComplete, setDownloadStateCheckComplete] =
@@ -116,6 +119,7 @@ export function CatalogLibrary({
 
   useLayoutEffect(() => {
     pendingReturn.current = viewportRef.current.hasPosition ? { ...viewportRef.current } : null
+    return () => stopReturnCue.current?.()
   }, [viewportRef])
 
   useLayoutEffect(() => {
@@ -125,10 +129,8 @@ export function CatalogLibrary({
     }
 
     const queueItem = queueOpen && saved.queue ? restoreQueueLayout(saved.queue) : undefined
-    const anchor = saved.anchorSongId
-      ? [...document.querySelectorAll<HTMLElement>('.catalog-entry[data-song-id]')]
-          .find((entry) => entry.dataset.songId === saved.anchorSongId)
-      : undefined
+    const entries = [...document.querySelectorAll<HTMLElement>('.catalog-entry[data-song-id]')]
+    const anchor = entries.find((entry) => entry.dataset.songId === saved.anchorSongId)
     pendingReturn.current = null
     const anchorOffset = saved.anchorTop ?? 0
     const savedEntry = queueItem ?? anchor
@@ -140,6 +142,10 @@ export function CatalogLibrary({
       window.scrollTo({ top: nextScrollY, behavior: 'auto' })
     }
     queueItem?.focus({ preventScroll: true })
+    if (saved.returnSongId && !queueOpen) {
+      const row = entries.find(entry => entry.dataset.songId === saved.returnSongId)
+      if (row) stopReturnCue.current = cueSongCover(row.querySelector('.catalog-cover'), 'return')
+    }
   }, [downloadStateCheckComplete, downloadStateStorageUnavailable, offlineOnly, queueOpen])
 
   // Detach before the destination's layout effects scroll to the first lyric.

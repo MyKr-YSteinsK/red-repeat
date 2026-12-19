@@ -25,41 +25,41 @@ function prepare(top: number, height: number) {
 }
 
 describe('practice hints', () => {
-  it('reveals a bottom hint above the actual player and keeps native keyboard focus', () => {
+  it('reveals a bottom hint above the actual player and keeps native keyboard focus', async () => {
     const { details, scroll, summary } = prepare(618, 120)
     summary.focus()
     fireEvent.click(summary)
-    fireEvent(details, new Event('toggle'))
+    await Promise.resolve()
     expect(details.open).toBe(true)
     expect(document.activeElement).toBe(summary)
     expect(screen.getByText('跟唱提示').tagName).toBe('STRONG')
     expect(screen.getByText('在这里换气。').querySelector('strong')).toBeNull()
     expect(scroll).toHaveBeenCalledExactlyOnceWith({ top: 313, behavior: 'instant' })
     fireEvent.click(summary)
-    fireEvent(details, new Event('toggle'))
+    await Promise.resolve()
     expect(details.open).toBe(false)
     expect(scroll).toHaveBeenCalledTimes(1)
   })
 
-  it('leaves a fully visible explanation where it is', () => {
-    const { details, scroll, summary } = prepare(322, 160)
+  it('leaves a fully visible explanation where it is', async () => {
+    const { scroll, summary } = prepare(322, 160)
     fireEvent.click(summary)
-    fireEvent(details, new Event('toggle'))
+    await Promise.resolve()
     expect(scroll).not.toHaveBeenCalled()
   })
 
-  it('preserves the heading of a hint taller than the readable area', () => {
-    const { details, scroll, summary } = prepare(410, 760)
+  it('preserves the heading of a hint taller than the readable area', async () => {
+    const { scroll, summary } = prepare(410, 760)
     fireEvent.click(summary)
-    fireEvent(details, new Event('toggle'))
+    await Promise.resolve()
     expect(scroll).toHaveBeenCalledExactlyOnceWith({ top: 645, behavior: 'instant' })
   })
 
-  it('does not follow a late toggle after the reader has moved on', () => {
-    const { details, scroll, summary } = prepare(618, 120)
+  it('does not follow a late toggle after the reader has moved on', async () => {
+    const { scroll, summary } = prepare(618, 120)
     fireEvent.click(summary)
     vi.stubGlobal('scrollY', 170)
-    fireEvent(details, new Event('toggle'))
+    await Promise.resolve()
     expect(scroll).not.toHaveBeenCalled()
   })
 })

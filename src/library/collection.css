@@ -246,7 +246,9 @@
 .catalog-delete-tray:empty { background: none; }
 .catalog-entry-surface { display: block; padding: .54rem 0; background: var(--color-paper); }
 .catalog-entry-link .catalog-cover { transition: transform var(--motion-quick) var(--ease-out); }
-.catalog-entry-link:active .catalog-cover { transform: scale(.94); }
+@media (prefers-reduced-motion: no-preference) {
+  .catalog-entry-link:active .catalog-cover { transform: scale(.94); }
+}
 .catalog-entry-main { display: flex; align-items: center; gap: .3rem; min-height: 0; }
 .catalog-entry-link {
   flex: 1; grid-template-columns: 3.8rem minmax(0, 1fr); align-items: center;

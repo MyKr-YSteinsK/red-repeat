@@ -4,10 +4,12 @@ import {
   useCallback,
   Suspense,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentType,
 } from 'react'
+import { cueSongCover } from './navigation/song-cue'
 import './App.css'
 import './library/collection.css'
 import './edition/practice-reader.css'
@@ -92,6 +94,14 @@ function App({
     scrollY: 0,
   })
 
+  const openedSong = route.kind === 'edition' && !route.continueLast && !route.practiceQueueItemId &&
+    preparedEntry?.songId === route.songId && preparedEntry.state.status === 'ready'
+    ? route.songId : undefined
+
+  useLayoutEffect(() => {
+    if (openedSong) return cueSongCover(document.querySelector('.practice-page-cover'), 'open')
+  }, [openedSong])
+
   const cancelCatalogEntry = useCallback((): void => {
     const request = openingRequestRef.current
     if (!request || window.location.href !== handledHrefRef.current) return
@@ -159,6 +169,7 @@ function App({
         return
       }
 
+      if (nextRoute.kind === 'library') catalogViewportRef.current.returnSongId = openedSong
       setPreparedEntry(undefined)
       setRoute(nextRoute)
     }
@@ -170,7 +181,7 @@ function App({
       window.removeEventListener('hashchange', updateRoute)
       window.removeEventListener('popstate', updateRoute)
     }
-  }, [catalogState, route, runtimeClient])
+  }, [catalogState, route, runtimeClient, openedSong])
 
   useEffect(() => {
     let active = true
