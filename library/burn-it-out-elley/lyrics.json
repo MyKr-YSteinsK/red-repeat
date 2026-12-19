@@ -1,0 +1,495 @@
+{
+  "segments": [
+    {
+      "id": "s001",
+      "lyrics": "目覚める本能 動き出す衝動 Let’s Start The Show",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 2,
+          "base": "目覚",
+          "reading": "めざ"
+        },
+        {
+          "start": 4,
+          "end": 6,
+          "base": "本能",
+          "reading": "ほんのう"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "base": "動",
+          "reading": "うご"
+        },
+        {
+          "start": 9,
+          "end": 10,
+          "base": "出",
+          "reading": "だ"
+        },
+        {
+          "start": 11,
+          "end": 13,
+          "base": "衝動",
+          "reading": "しょうどう"
+        }
+      ],
+      "translation": "本能醒了，冲动也按捺不住。好戏开场。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "mezameru honnou ugokidasu shoudou Let’s Start The Show"
+        }
+      ]
+    },
+    {
+      "id": "s002",
+      "lyrics": "幕を上げて 嘘を演じて Just Show My Vanity",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "幕",
+          "reading": "まく"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "上",
+          "reading": "あ"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "嘘",
+          "reading": "うそ"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "base": "演",
+          "reading": "えん"
+        }
+      ],
+      "translation": "拉开帷幕，演一场谎言，让你瞧瞧我的虚荣。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "maku o agete uso o enjite Just Show My Vanity"
+        }
+      ]
+    },
+    {
+      "id": "s003",
+      "lyrics": "分からない？ 惨めなの 痛いほど So Lonely",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "分",
+          "reading": "わ"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "base": "惨",
+          "reading": "みじ"
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "base": "痛",
+          "reading": "いた"
+        }
+      ],
+      "translation": "你还不明白吗？我多狼狈，孤单得发疼。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "wakaranai? mijime na no itai hodo So Lonely"
+        }
+      ]
+    },
+    {
+      "id": "s004",
+      "lyrics": "密かに 火をつけ・て ・み・たい",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "密",
+          "reading": "ひそ"
+        },
+        {
+          "start": 4,
+          "end": 5,
+          "base": "火",
+          "reading": "ひ"
+        }
+      ],
+      "translation": "我想偷偷点一把火，试试看。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "hisoka ni hi o tsukete mi ta i"
+        }
+      ]
+    },
+    {
+      "id": "s005",
+      "lyrics": "Burn It Out Burn It Out いま私だけ見つめて",
+      "ruby": [
+        {
+          "start": 26,
+          "end": 27,
+          "base": "私",
+          "reading": "わたし"
+        },
+        {
+          "start": 29,
+          "end": 30,
+          "base": "見",
+          "reading": "み"
+        }
+      ],
+      "translation": "烧光吧，烧光吧。这一刻，你的眼里只能有我。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "Burn It Out Burn It Out ima watashi dake mitsumete"
+        }
+      ]
+    },
+    {
+      "id": "s006",
+      "lyrics": "Burn It Out Burn It Out さあ身体中燃やして",
+      "ruby": [
+        {
+          "start": 26,
+          "end": 29,
+          "base": "身体中",
+          "reading": "からだじゅう"
+        },
+        {
+          "start": 29,
+          "end": 30,
+          "base": "燃",
+          "reading": "も"
+        }
+      ],
+      "translation": "烧光吧，烧光吧。来，让这把火烧遍全身。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "Burn It Out Burn It Out saa karadajuu moyashite"
+        }
+      ]
+    },
+    {
+      "id": "s007",
+      "lyrics": "汚れた本性 歪んだ愛情 欲しかったんでしょう？ Now It’s Too Late",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "汚",
+          "reading": "よご"
+        },
+        {
+          "start": 3,
+          "end": 5,
+          "base": "本性",
+          "reading": "ほんしょう"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "歪",
+          "reading": "ゆが"
+        },
+        {
+          "start": 9,
+          "end": 11,
+          "base": "愛情",
+          "reading": "あいじょう"
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "base": "欲",
+          "reading": "ほ"
+        }
+      ],
+      "translation": "肮脏的本性，扭曲的爱。你想要的就是这些吧？现在太迟了。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "yogoreta honshou yuganda aijou hoshikattan deshou? Now It’s Too Late"
+        }
+      ]
+    },
+    {
+      "id": "s008",
+      "lyrics": "Burn It Out Burn It Out 全てを灰にしてあげる",
+      "ruby": [
+        {
+          "start": 24,
+          "end": 25,
+          "base": "全",
+          "reading": "すべ"
+        },
+        {
+          "start": 27,
+          "end": 28,
+          "base": "灰",
+          "reading": "はい"
+        }
+      ],
+      "translation": "烧光吧，烧光吧。我来替你把一切烧成灰。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "Burn It Out Burn It Out subete o hai ni shite ageru"
+        }
+      ]
+    },
+    {
+      "id": "s009",
+      "lyrics": "味わえ Pain いま忘れな Vain 逃げられると思う？ Not This Time",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "味",
+          "reading": "あじ"
+        },
+        {
+          "start": 11,
+          "end": 12,
+          "base": "忘",
+          "reading": "わす"
+        },
+        {
+          "start": 20,
+          "end": 21,
+          "base": "逃",
+          "reading": "に"
+        },
+        {
+          "start": 26,
+          "end": 27,
+          "base": "思",
+          "reading": "おも"
+        }
+      ],
+      "translation": "尝尝这份痛吧，收起你的虚荣。以为能逃掉？这次可不行。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "ajiwae Pain ima wasurena Vain nigerareru to omou? Not This Time"
+        }
+      ]
+    },
+    {
+      "id": "s010",
+      "lyrics": "目の前に Devil, Uh 睨まれ Like An Awful Fable, Embrace The Risk",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "目",
+          "reading": "め"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "base": "前",
+          "reading": "まえ"
+        },
+        {
+          "start": 15,
+          "end": 16,
+          "base": "睨",
+          "reading": "にら"
+        }
+      ],
+      "translation": "眼前的恶魔正瞪着你，像个骇人的寓言。放手去冒险吧。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "me no mae ni Devil, Uh niramare Like An Awful Fable, Embrace The Risk"
+        }
+      ]
+    },
+    {
+      "id": "s011",
+      "lyrics": "きみの秘密も教えてよ Ugly Mind You Must Have",
+      "ruby": [
+        {
+          "start": 3,
+          "end": 5,
+          "base": "秘密",
+          "reading": "ひみつ"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "base": "教",
+          "reading": "おし"
+        }
+      ],
+      "translation": "也说说你的秘密吧，你心里一定藏着些见不得人的念头。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "kimi no himitsu mo oshiete yo Ugly Mind You Must Have"
+        }
+      ]
+    },
+    {
+      "id": "s012",
+      "lyrics": "隠しても無駄 全て壊してあげるよ",
+      "ruby": [
+        {
+          "start": 0,
+          "end": 1,
+          "base": "隠",
+          "reading": "かく"
+        },
+        {
+          "start": 4,
+          "end": 6,
+          "base": "無駄",
+          "reading": "むだ"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "base": "全",
+          "reading": "すべ"
+        },
+        {
+          "start": 9,
+          "end": 10,
+          "base": "壊",
+          "reading": "こわ"
+        }
+      ],
+      "translation": "藏也没用，我会替你毁掉这一切。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "kakushite mo muda subete kowashite ageru yo"
+        }
+      ]
+    },
+    {
+      "id": "s013",
+      "lyrics": "Oh Oh いい子な私は もういないのよ 二度と戻らない",
+      "ruby": [
+        {
+          "start": 8,
+          "end": 9,
+          "base": "子",
+          "reading": "こ"
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "base": "私",
+          "reading": "わたし"
+        },
+        {
+          "start": 21,
+          "end": 23,
+          "base": "二度",
+          "reading": "にど"
+        },
+        {
+          "start": 24,
+          "end": 25,
+          "base": "戻",
+          "reading": "もど"
+        }
+      ],
+      "translation": "哦，那个乖巧的我早就不在了，再也不会回来。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "Oh Oh ii ko na watashi wa mou inai no yo nido to modoranai"
+        }
+      ]
+    },
+    {
+      "id": "s014",
+      "lyrics": "I Was Lost But Now I’m Fine (Oh Yeah)",
+      "translation": "我曾迷失过，可现在我很好。"
+    },
+    {
+      "id": "s015",
+      "lyrics": "Burn It Out Burn It Out これが本当の私よ",
+      "ruby": [
+        {
+          "start": 27,
+          "end": 29,
+          "base": "本当",
+          "reading": "ほんとう"
+        },
+        {
+          "start": 30,
+          "end": 31,
+          "base": "私",
+          "reading": "わたし"
+        }
+      ],
+      "translation": "烧光吧，烧光吧。这才是真正的我。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "Burn It Out Burn It Out kore ga hontou no watashi yo"
+        }
+      ]
+    },
+    {
+      "id": "s016",
+      "lyrics": "Burn Up The Fire, Take To The Hell 全て終わらせてあげる",
+      "ruby": [
+        {
+          "start": 35,
+          "end": 36,
+          "base": "全",
+          "reading": "すべ"
+        },
+        {
+          "start": 37,
+          "end": 38,
+          "base": "終",
+          "reading": "お"
+        }
+      ],
+      "translation": "让烈火烧起来，直下地狱。我来替你了结这一切。",
+      "layers": [
+        {
+          "id": "romaji",
+          "label": "Romaji",
+          "text": "Burn Up The Fire, Take To The Hell subete o owarasete ageru"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "units": [
+    {
+      "id": "p001",
+      "label": "好戏开场",
+      "sectionId": "verse-1",
+      "occurrenceIds": [
+        "o001",
+        "o002",
+        "o003",
+        "o004"
+      ]
+    },
+    {
+      "id": "p002",
+      "label": "只看着我",
+      "sectionId": "chorus-1",
+      "occurrenceIds": [
+        "o005",
+        "o006",
+        "o007",
+        "o008"
+      ]
+    },
+    {
+      "id": "p003",
+      "label": "疼痛与虚荣",
+      "sectionId": "verse-2",
+      "occurrenceIds": [
+        "o009",
+        "o010"
+      ]
+    },
+    {
+      "id": "p004",
+      "label": "说出秘密",
+      "sectionId": "verse-2",
+      "occurrenceIds": [
+        "o011",
+        "o012"
+      ]
+    },
+    {
+      "id": "p005",
+      "label": "烧成灰烬",
+      "sectionId": "chorus-2",
+      "occurrenceIds": [
+        "o013",
+        "o014",
+        "o015",
+        "o016"
+      ]
+    },
+    {
+      "id": "p006",
+      "label": "不再做乖孩子",
+      "sectionId": "bridge",
+      "occurrenceIds": [
+        "o017",
+        "o018"
+      ]
+    },
+    {
+      "id": "p007",
+      "label": "真正的我",
+      "sectionId": "chorus-3",
+      "occurrenceIds": [
+        "o019",
+        "o020",
+        "o021",
+        "o022"
+      ]
+    }
+  ]
+}
