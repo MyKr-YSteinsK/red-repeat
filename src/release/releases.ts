@@ -17,7 +17,7 @@ export const RELEASES: readonly ReleaseNote[] = [
   {
     version: '1.33.0',
     date: '2026-12-19',
-    commit: '74076b9',
+    commit: '9b7ce0d',
     level: 'minor',
     title: '从找到歌，到唱好这一句',
     summary: '曲库添了四首歌。点开封面，接着上次的进度唱。讲解里也能直接听原句，听一听熟悉的副歌里哪几个字变了。',
