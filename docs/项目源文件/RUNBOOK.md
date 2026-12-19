@@ -41,6 +41,8 @@ npm run dev
 
 [曲目、播放与讲解联查](../plan109/README.md)用 `check-editions.py` 检查四首新增歌曲，加 `--all` 可遍历整个 `dist` 曲库。要求 4299 子路径预览与 `dist` 对应同一 build 和 catalog。脚本使用全新浏览器上下文，Edge 竖屏先下载再断网。显示标题、引用译文、选句位置与离线资源均从实际编译版本比对。
 
+[歌曲导航和可读区](../plan112/README.md)用 `check-reach.py <输出目录> <build> --units` 对照两套预览，基线追加 `--port 4298 --baseline`。竖屏把导航、播放器与底部安全区合在一起，宽屏避开上方导航，只扣除压到正文的播放器。实测目标中心的命中、整块目标是否越过安全区和首尾句位置。检查返回时先按当前坐标点击，不能靠自动滚动把链接挪回屏幕。单独复查把根字号放大到 20 px 的 320 × 570 WebKit，换到《プルートー》第二篇，看歌词引用下第一行文字是否在导航上方。
+
 [昼夜外观与辅助偏好](../plan111/README.md)用 `check-appearance.py` 和 `check-appearance-layers.py` 对比同一构建的两种系统偏好。前者记录同一页面切换时的焦点、滚动、播放时钟和实色对比。后者在隔离页面临时隐藏文字，从原图与白底压力样本按区域读像素。取文字区域，避免把 44 px 按钮的空白触控边缘和封面圆角也当成文字。调试深链先等滚动坐标稳定再切换。离线重载补跑 `check-offline.py <build> --dark`。
 
 [六曲换稿演练](../plan110/README.md)使用 `scripts/qa/check-edition-upgrade.py <build> --old <旧构建目录>`。两份 `/red-repeat/` 产物只允许讲解变化。先用 Plan-109 的完整构建作旧目录，再在本机回环端口切换到当前 `dist`。使用一次性上下文中的合成记录，禁用预览服务器的 HTTP 缓存，保留 Service Worker 和 Cache API。目录更新要等每次异步读取真正返回新 hash，再重载触发下载。只在 `wait_for_function` 中返回 Promise 可能过早通过。旧篇目复跑阅读脚本时使用 `--previous-corpus` 保留导航断言。
