@@ -404,7 +404,8 @@
 }
 
 .explain-lyric-quote-controls label {
-  flex: 1 1 11rem;
+  /* Leave room for a time and a section name before sharing a row. */
+  flex: 1 1 16rem;
 }
 
 .explain-lyric-quote-controls .explain-quote-audition {

@@ -133,8 +133,8 @@ describe('ExplainLyricQuote', () => {
       'data-selected-occurrence-id',
       'o001',
     )
-    expect(screen.getByRole('option', { name: '第1次·主歌 A·00:00' })).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: '第2次·主歌 A·00:00' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: '第1次·00:00·主歌 A' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: '第2次·00:00·主歌 A' })).toBeInTheDocument()
     expect(screen.queryByText('o001')).not.toBeInTheDocument()
     expect(screen.queryByText('p001')).not.toBeInTheDocument()
 

@@ -180,9 +180,9 @@ function formatOccurrenceLabel(
   index: number,
   assembledOccurrence: AssembledOccurrence,
 ): string {
-  return `第${index + 1}次·${assembledOccurrence.section.label}·${formatTime(
+  return `第${index + 1}次·${formatTime(
     assembledOccurrence.occurrence.startMs,
-  )}`
+  )}·${assembledOccurrence.section.label}`
 }
 
 function formatTime(timeMs: number): string {
