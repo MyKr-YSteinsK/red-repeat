@@ -18,6 +18,7 @@
 | [Plan-106](https://github.com/MyKr-YSteinsK/red-repeat/issues/21) | `b4c041f`、`78c465f` | 区分主次句与手选目标，跟随间奏，远距离直接定位，修正首切全曲时滑块跳帧 |
 | [Plan-107](https://github.com/MyKr-YSteinsK/red-repeat/issues/22) | `6f54627`、`3331f04` | 讲解换篇与章节共用一行，段末来源可展开，修复长文末尾切换侧栏篇目后看不到新标题 |
 | [Plan-108](https://github.com/MyKr-YSteinsK/red-repeat/issues/23) | `95c166c`、`c7e3ccf` | 用封套接续上次，待练改按歌词定位。排序后可以直接进歌，返回保留位置。断网缺图使用唱片占位。 |
+| [Plan-109](https://github.com/MyKr-YSteinsK/red-repeat/issues/24) | `713b18f`、`1d131e3`、`7cf5556`、`edbb124` | 新增四曲、47 组练习和 11 篇讲解。初校时间和来稿字形差异随曲记录。 |
 
 主要交互改变按 MINOR 合批。Plan-103 的版本账本 `3593efa` 指向产品提交 `a74d861`。[六页对照与录像](../plan103/README.md)记录首轮候选。Plan-104 以 `14d646c96566` 测量启动，首次 CI 发现讲解引用首帧偶发选错重复句。修复后同一候选的账本更新到 `b45185f79451`，对应产品 `627cb72`。[Plan-104 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/19)留存当时的 CI。
 
@@ -29,7 +30,9 @@
 
 [曲库续唱、待练与下载对照](../plan108/README.md)在首次构建 `83e37fbbc403` 发现禁用 Service Worker 且断网时 WebKit 出现破图，修复后以 `1856c7639026` 复测。1.33.0 候选账本指向产品 `c7e3ccf`。分支与 CI 见 [Plan-108 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/23)。
 
-项目所有者只使用 iPhone 14 Pro，目标为这台设备支持的最新正式版 iOS。接续先核对在途 Issue，优先核验四首新歌的素材并重写全曲库讲解，随后按[设备体验方向](升级审查与路线.md#iphone-14-pro-体验升级)检查白天和夜间的外观、文字与控件。常规开发不设人工验收阶段。
+[四首新歌与来源](../plan109/README.md)在 `6129e34a6ef0` 验收，1.33.0 候选账本对应产品 `edbb124`。旧六曲身份保持不变。新曲均为 Provisional Timing，保留《プルートー》的来稿字形与实际读音差异。CI 与分支头见 [Plan-109 回执](https://github.com/MyKr-YSteinsK/red-repeat/issues/24)。
+
+项目所有者只使用 iPhone 14 Pro，目标为这台设备支持的最新正式版 iOS。先核对在途 Issue，再重写此前六首歌的 44 篇讲解，随后按[设备体验方向](升级审查与路线.md#iphone-14-pro-体验升级)检查白天和夜间的外观、文字与控件。常规开发不设人工验收阶段。
 
 ## 生产基线
 

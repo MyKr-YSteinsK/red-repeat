@@ -39,6 +39,8 @@ npm run dev
 [续唱和待练](../plan108/README.md)使用 `check-queue.py` 生成合成记录，在空上下文里截断一次音频下载、恢复并断网验证指定句。返回到列表尾部时需等占位换回歌词。减少动态效果时对几何属性使用零过渡时长，0.01 ms 仍可能让滚动计算读到上一帧的高度。
 [六页视觉对照与连续操作回归](../plan103/README.md) · [曲库和学唱代表操作](../plan95/README.md) · [全曲和讲解代表操作](../plan96/README.md) · [设置和播放切口代表操作](../plan97/README.md) · [跨页与性能测量](../plan98/README.md)
 
+[曲目、播放与讲解联查](../plan109/README.md)用 `check-editions.py` 检查四首新增歌曲，加 `--all` 可遍历整个 `dist` 曲库。要求 4299 子路径预览与 `dist` 对应同一 build 和 catalog。脚本使用全新浏览器上下文，Edge 竖屏先下载再断网。显示标题、引用译文、选句位置与离线资源均从实际编译版本比对。
+
 [讲解长文与混排](../plan107/README.md)用 `check-reader.py` 在本地生产构建核对六首歌的文章、触控区和换篇。先确认压力句确实出现在文章的 Segment 引用里。桌面从页尾换篇时测量的是视口中的新标题位置，单看 scrollY 或选中项会漏掉标题跑出视野的问题。
 
 [全曲播放与跟随](../plan106/README.md)用 `check-follow.py` 读取真实媒体时钟和主次句位置，`measure-full.py` 交替测量首切和再次切换，`check-continuity.py` 核对导航实际中间帧。WebKit 首次排版耗时可能覆盖滑块的整个过渡。遇到中间帧为零，核对首回调、帧间隔和减少动态偏好。只把指示器的视觉变化移到下一帧，模式、读屏状态与播放意图应即时生效。重叠句和短间隔的精确边界另用 `FullSongWorkspace.test.tsx` 检查。
