@@ -124,9 +124,10 @@ def exercise(browser, name, url, args):
         page.locator("[data-song-id=pluto-clan-queen] .catalog-entry-link").click()
         page.locator(".practice-original").first.wait_for()
         page.wait_for_function("document.querySelector('.edition-cover-wash')?.naturalWidth > 0")
-        samples["artist"] = sample(page, [".practice-page-song h1", ".practice-page-artist",
-                                           ".practice-page-year", ".practice-page-identity a span"],
-                                    ".edition-cover-wash")
+        artist = [".practice-page-song h1", ".practice-page-artist", ".practice-page-year"]
+        if page.locator(".practice-page-identity a span").count():
+            artist.append(".practice-page-identity a span")
+        samples["artist"] = sample(page, artist, ".edition-cover-wash")
         page.locator("main").get_by_role("link", name="返回曲库", exact=True).click()
         page.wait_for_function("document.querySelector('.catalog-continue-wash')?.naturalWidth > 0")
         page.evaluate("scrollTo(0,0)")

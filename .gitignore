@@ -15,6 +15,7 @@ public/library-runtime/
 /public/library-runtime.tmp-*/
 /docs/delete/
 .cache/
+/scripts/qa/__pycache__/
 *.local
 
 # Local environment and secrets

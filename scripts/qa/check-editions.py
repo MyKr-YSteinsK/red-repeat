@@ -8,6 +8,8 @@ from urllib.parse import unquote
 
 from playwright.sync_api import sync_playwright
 
+from reader_geometry import READER_GEOMETRY
+
 
 ADDITIONS = ("burn-it-out-elley", "rasen-acoustic-9lana", "pluto-clan-queen", "gasshow-illion")
 BASE = "http://127.0.0.1:4299/red-repeat/"
@@ -156,8 +158,8 @@ def visit(page, edition, slug, output, play, capture):
           const p = body.querySelector(':scope > p')
           if (!p) return false
           const top = p.getBoundingClientRect().top
-          const nav = document.querySelector('.edition-task-nav').getBoundingClientRect()
-          return top >= nav.bottom - 1 && top + parseFloat(getComputedStyle(p).lineHeight) <= innerHeight
+          const view = readerBounds(p)
+          return top >= view.top - 1 && top + parseFloat(getComputedStyle(p).lineHeight) <= view.bottom+1
         }"""):
             result["introVisible"] += 1
         if index == 0:
@@ -202,6 +204,7 @@ def exercise(browser, name, width, height, args, catalog):
     page.set_default_timeout(13000)
     errors, media = [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(READER_GEOMETRY)
     page.add_init_script("""{
       const play = HTMLMediaElement.prototype.play
       window.players = new Set()

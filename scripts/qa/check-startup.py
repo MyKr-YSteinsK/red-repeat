@@ -122,8 +122,11 @@ def run(browser, opts, engine, width, height):
             page.wait_for_function("scrollY < 1")
         page.wait_for_function("""() => {
           const header = document.querySelector('.practice-page-identity').getBoundingClientRect()
-          const back = document.querySelector('.practice-page-identity .return-link').getBoundingClientRect()
-          return header.top >= -1 && header.bottom <= innerHeight && back.top >= 0
+          const link = document.querySelector('main.song-edition .return-link')
+          const back = link.getBoundingClientRect()
+          return header.top >= -1 && header.bottom <= innerHeight && back.top >= 0 &&
+            back.width >= 44 && back.height >= 44 &&
+            link.contains(document.elementFromPoint(back.x + back.width/2, back.y + back.height/2))
         }""")
         shot("another")
         page.go_back()

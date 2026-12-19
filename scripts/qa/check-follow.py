@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
+from reader_geometry import READER_GEOMETRY
+
 INIT = """{
   const play = HTMLMediaElement.prototype.play
   window.players = new Set()
@@ -24,9 +26,7 @@ INIT = """{
     const marker = find('.full-song-instrumental-marker.is-playing')
     const target = primary?.querySelector('button') || marker
     const box = target?.getBoundingClientRect()
-    const dock = find('.full-song-player').getBoundingClientRect()
-    const nav = find('.practice-page-tools').getBoundingClientRect()
-    const limit = box && box.right > dock.left ? dock.top : innerHeight
+    const {top, bottom:limit} = readerBounds(target)
     const pick = find('.full-song-occurrence.is-selected')
     const quick = find('.full-song-quick-actions')?.ariaLabel
     return {
@@ -37,7 +37,7 @@ INIT = """{
       linked:pick ? quick?.split('：').slice(1).join('：') ===
         pick.querySelector('button').ariaLabel.split('：').slice(1).join('：') : !quick,
       top:box && Math.round(box.top), bottom:box && Math.round(box.bottom), limit:Math.round(limit),
-      visible:box && box.top>=nav.bottom-1 && box.bottom<=limit+1
+      visible:box && box.top>=top-1 && box.bottom<=limit+1
     }
   }
   window.sample = async (start,stop) => {
@@ -69,6 +69,7 @@ def run(browser, engine, width, height, song, opts):
     assert page.request.get(base+"version.json").json()["commit"] == opts.build
     errors = []
     page.on("pageerror",lambda e:errors.append(str(e)))
+    page.add_init_script(READER_GEOMETRY)
     page.add_init_script(INIT)
     page.goto(base)
     if width==320:

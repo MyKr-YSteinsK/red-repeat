@@ -5,6 +5,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from reader_geometry import READER_GEOMETRY
+
 SAMPLES = {
     "doushite-takase-toya": 1, "mousou-kanshou-daishou-renmei": 5,
     "senbonzakura": 5, "shinkai-shoujo": 2, "work-millennium-parade": 4,
@@ -49,6 +51,7 @@ def visit(browser, name, w, h, args):
     page.set_default_timeout(8000)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
+    page.add_init_script(READER_GEOMETRY)
     page.add_init_script("""{
       const play = HTMLMediaElement.prototype.play
       window.players = new Set()
@@ -109,11 +112,11 @@ def visit(browser, name, w, h, args):
         loc(".explain-chapter-navigation nav button").last.press("Enter")
         settle(page)
         chapter = loc(".feature-markdown h3").last
-        assert chapter.evaluate("e=>document.activeElement===e && e.getBoundingClientRect().top>=document.querySelector('.practice-page-tools').getBoundingClientRect().bottom-1")
+        assert chapter.evaluate("e=>document.activeElement===e && readerVisible(e)")
         page.evaluate("scrollTo(0,document.documentElement.scrollHeight)")
         settle(page)
-        assert loc(".feature-markdown > *").last.evaluate("e=>e.getBoundingClientRect().bottom<=innerHeight+1")
-        assert loc(".explain-topic-pager").evaluate("e=>e.getBoundingClientRect().bottom<=innerHeight+1")
+        assert loc(".feature-markdown > *").last.evaluate("e=>e.getBoundingClientRect().bottom<=readerBounds(e).bottom+1")
+        assert loc(".explain-topic-pager").evaluate("e=>e.getBoundingClientRect().bottom<=readerBounds(e).bottom+1")
         if index == 1:
             loc(".explain-topic-pager-next").press("Enter")
             loc('.explain-workspace[data-current-topic-id^="02-"] .feature-markdown').wait_for()
@@ -156,11 +159,9 @@ def visit(browser, name, w, h, args):
     button("返回来源位置").tap()
     line.wait_for()
     settle(page)
-    result["returned"] = line.evaluate("""e=>{
-      const r=e.getBoundingClientRect(), dock=document.querySelector('.full-song-player').getBoundingClientRect()
-      return document.activeElement===e && r.top>=document.querySelector('.edition-task-nav').getBoundingClientRect().bottom-1 &&
-        (r.right<=dock.left || r.bottom<=dock.top+1) && r.bottom<=innerHeight+1 && players.size===1
-    }""")
+    result["returned"] = line.evaluate(
+        "e=>document.activeElement===e && readerVisible(e) && players.size===1"
+    )
     assert result["returned"] and not errors, (result, errors)
     page.wait_for_timeout(300)
     capture("return")

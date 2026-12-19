@@ -144,7 +144,8 @@ def check(browser, name, size, args):
     loc(SONG).click()
     loc(".practice-original").first.wait_for()
     page.wait_for_function("document.querySelector('.practice-page-cover')?.naturalWidth")
-    pair("practice", ".edition-task-nav .is-active", ".practice-unit-count", ".practice-translation",
+    back = [".practice-page-tools .return-link"] if loc(".practice-page-tools .return-link").count() else []
+    pair("practice", *back, ".edition-task-nav .is-active", ".practice-unit-count", ".practice-translation",
          ".practice-lyric-row.is-current .practice-original", ".practice-lyric-row.is-current rt",
          ".practice-readings", ".practice-play-button", ".practice-dock-context > span",
          ".practice-lyric-context-actions button", ".lyric-display-preferences summary")

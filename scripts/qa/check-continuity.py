@@ -6,6 +6,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from reader_geometry import READER_GEOMETRY
+
 VIEWPORTS = ((393, 852), (393, 430), (320, 570), (1366, 850))
 DOC_Y = "el => el.getBoundingClientRect().top + scrollY"
 
@@ -131,9 +133,7 @@ def quote_return(page):
     line.wait_for()
     assert line.evaluate("el => el === document.activeElement")
     rect = line.bounding_box()
-    nav = page.locator(".edition-task-nav").bounding_box()
-    dock = page.locator(".full-song-player").bounding_box()
-    assert nav["y"] + nav["height"] <= rect["y"] and rect["y"] + rect["height"] <= dock["y"], rect
+    assert line.evaluate("el => readerVisible(el)"), rect
     page.set_viewport_size({"width": 393, "height": 852})
     return rect["y"]
 
@@ -146,6 +146,7 @@ def journey(browser, url):
     page.set_default_timeout(15000)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(READER_GEOMETRY)
     page.goto(url)
     row = {"browser": browser.version, "search": catalog(page)}
     page.get_by_role("link", name="打开 NIGHT DANCER", exact=True).click()
