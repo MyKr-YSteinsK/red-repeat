@@ -296,7 +296,7 @@ describe('SettingsPage', () => {
     expect(checkButton).toHaveClass('control-button', 'control-button--quiet')
     fireEvent.click(checkButton)
 
-    expect(await screen.findByText(`发现新版本 ${newerVersion}，正在后台准备…`)).toBeInTheDocument()
+    expect(await screen.findByText(`发现新版本 ${newerVersion}`)).toBeInTheDocument()
     expect(screen.getByText('线上版本')).toBeInTheDocument()
     expect(screen.getByText('线上 Build SHA')).toBeInTheDocument()
     expect(screen.getByText('abcdef123456')).toBeInTheDocument()
@@ -325,7 +325,7 @@ describe('SettingsPage', () => {
       />,
     )
     fireEvent.click(screen.getByRole('button', { name: '检查更新' }))
-    expect(await screen.findByText('发现同版本的新构建，正在后台准备…')).toBeInTheDocument()
+    expect(await screen.findByText('发现同版本的新构建')).toBeInTheDocument()
     expect(screen.getByText('different123')).toBeInTheDocument()
     expect(screen.queryByText('相同版本的说明')).not.toBeInTheDocument()
     expect(screen.queryByText(/发现新版本/)).not.toBeInTheDocument()

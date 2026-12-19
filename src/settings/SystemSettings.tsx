@@ -22,7 +22,7 @@ export function SystemSettings({
   const offlineStatus = useOfflineStatus()
   const remote = snapshot.remote
   const newerProduct = remote && compareSemVer(remote.version, buildInfo.version) > 0 &&
-    (snapshot.status === 'installing' || snapshot.status === 'ready-next-launch')
+    (snapshot.status === 'available' || snapshot.status === 'installing' || snapshot.status === 'ready-next-launch')
   const remoteRelease = remote?.release?.version === remote?.version ? remote?.release : undefined
   const missingCatalog = catalogLoading ? '读取中…' : '暂不可用'
 
