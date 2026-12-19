@@ -25,7 +25,7 @@ import {
   RuntimeClient,
   RuntimeClientError,
 } from '../runtime/runtime-client'
-import { visibleLyricTop } from './lyric-viewport'
+import { getReadableViewport, visibleLyricTop } from './lyric-viewport'
 import { prefersReducedMotion } from '../navigation/stable-context-transition'
 import { FullSongWorkspace } from './FullSongWorkspace'
 import { PracticeWorkspace } from './PracticeWorkspace'
@@ -464,9 +464,7 @@ function SongModeNav({ mode, onSelect }: {
 // first line. Align the song header once before paint.
 function catalogEntryTop(): number {
   const line = document.querySelector('.practice-original')?.getBoundingClientRect()
-  const dock = document.querySelector('.practice-dock')?.getBoundingClientRect()
-  if (!line || !dock || !line.height || line.right <= dock.left) return 0
-  if (line.bottom + window.scrollY <= dock.top - 8) return 0
+  if (!line?.height || line.bottom + window.scrollY <= getReadableViewport(line).bottom - 8) return 0
 
   const header = document.querySelector('.practice-page-identity')
   const shell = header?.closest('.app-shell')

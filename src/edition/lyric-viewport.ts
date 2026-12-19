@@ -26,6 +26,8 @@ export function readerEdges(): { top: number; bottom: number } {
       bottom = Math.min(bottom, rect.top)
     } else if (style.position === 'sticky') {
       top = Math.max(top, (Number.parseFloat(style.top) || 0) + rect.height)
+      const inset = Number.parseFloat(style.getPropertyValue('--song-safe-bottom')) || 0
+      bottom = Math.min(bottom, window.innerHeight - inset)
     }
   }
   return { top, bottom: Math.max(top, bottom) }

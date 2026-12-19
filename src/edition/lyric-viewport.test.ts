@@ -39,6 +39,14 @@ describe('readable song viewport', () => {
     expect(visibleLyricTop(lyric, 500)).toBe(400)
   })
 
+  it('stays above the landscape home indicator when the bar moves to the top', () => {
+    vi.stubGlobal('innerHeight', 393)
+    const bar = layer('practice-page-tools', 'sticky', new DOMRect(59, 0, 734, 56))
+    bar.style.setProperty('--song-safe-bottom', '21px')
+    expect(readerEdges()).toEqual({ top: 56, bottom: 372 })
+    expect(visibleLyricTop(lyric, 341)).toBe(312)
+  })
+
   it('reserves the sticky height after scrolling but not the area beside the desktop player', () => {
     vi.stubGlobal('innerHeight', 850)
     const bar = layer('practice-page-tools', 'sticky', new DOMRect(0, 224, 1048, 56))

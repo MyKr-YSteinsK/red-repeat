@@ -1,8 +1,9 @@
 /* One set of controls at the top of the two-column reader or below the phone player. */
 .song-edition[data-mode] {
   --song-safe-top: env(safe-area-inset-top, 0px);
+  --song-safe-bottom: env(safe-area-inset-bottom, 0px);
   --song-tab-height: max(var(--touch-target), 2.4rem);
-  --song-bar-height: calc(var(--song-tab-height) + .625rem + env(safe-area-inset-bottom, 0px));
+  --song-bar-height: calc(var(--song-tab-height) + .625rem + var(--song-safe-bottom));
 }
 
 .practice-page-tools {
@@ -102,7 +103,7 @@
     height: var(--song-bar-height);
     margin: 0;
     padding: .3125rem max(.7rem, env(safe-area-inset-right))
-      calc(.3125rem + env(safe-area-inset-bottom)) max(.7rem, env(safe-area-inset-left));
+      calc(.3125rem + var(--song-safe-bottom)) max(.7rem, env(safe-area-inset-left));
     border: 0;
     gap: clamp(.3rem, 2vw, .625rem);
     box-shadow: 0 -1px var(--color-line);

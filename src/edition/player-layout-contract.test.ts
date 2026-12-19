@@ -70,9 +70,10 @@ describe('mobile player layout contracts', () => {
       /\.practice-controls\.practice-dock\s*\{[^}]*left: 0;[^}]*right: 0;[^}]*bottom: var\(--song-bar-height\);[^}]*width: 100%;/s,
     )
     expect(practiceMobileCss).toContain('margin: 0;')
-    expect(navigationCss).toContain('--song-bar-height: calc(var(--song-tab-height) + .625rem + env(safe-area-inset-bottom, 0px))')
+    expect(navigationCss).toContain('--song-safe-bottom: env(safe-area-inset-bottom, 0px)')
+    expect(navigationCss).toContain('--song-bar-height: calc(var(--song-tab-height) + .625rem + var(--song-safe-bottom))')
     expect(navigationCss).toMatch(
-      /@media \(max-width: 640px\)[\s\S]*?\.practice-page-tools\s*\{[^}]*position: fixed;[^}]*height: var\(--song-bar-height\);[^}]*env\(safe-area-inset-bottom\)/,
+      /@media \(max-width: 640px\)[\s\S]*?\.practice-page-tools\s*\{[^}]*position: fixed;[^}]*height: var\(--song-bar-height\);[^}]*var\(--song-safe-bottom\)/,
     )
     expect(practiceMobileCss).not.toContain('env(safe-area-inset-bottom)')
     expect(practiceMobileCss).toContain('border-inline: 0;')
