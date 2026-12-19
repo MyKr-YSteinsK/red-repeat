@@ -1112,7 +1112,6 @@
   line-height: 0.95;
 }
 
-.practice-unit-count,
 .practice-covered,
 .practice-message {
   color: var(--color-muted);
@@ -1120,18 +1119,6 @@
   font-size: 0.68rem;
   letter-spacing: 0.06em;
   line-height: 1.5;
-}
-
-.practice-unit-count {
-  flex: 0 0 auto;
-  margin: 0;
-}
-
-.practice-unit-heading-tools {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 0.7rem;
 }
 
 .lyric-display-preferences {
@@ -1842,11 +1829,6 @@
 
   .practice-workspace {
     margin-top: 0.9rem;
-  }
-
-  .practice-unit-heading-tools {
-    width: 100%;
-    justify-content: space-between;
   }
 
   .practice-layout {

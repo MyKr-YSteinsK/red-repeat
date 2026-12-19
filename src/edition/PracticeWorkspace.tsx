@@ -481,17 +481,13 @@ export function PracticeWorkspace({
           <section className="practice-lyrics" aria-labelledby="practice-unit-title">
             <header className="practice-unit-heading" ref={lyricsAnchorRef}>
               <div className="practice-unit-label">
-                <p className="eyebrow">学习段 {unitIndex + 1} / {practiceIndex.units.length}</p>
+                <p className="practice-unit-progress">
+                  <span className="eyebrow">学习段 {unitIndex + 1} / {practiceIndex.units.length}</span>
+                  <span className="practice-unit-count">{lineCount}</span>
+                </p>
                 <h2 id="practice-unit-title">{currentUnit.label}</h2>
               </div>
-              <div className="practice-unit-heading-tools">
-                <p className="practice-unit-count">
-                  {lineCount}
-                </p>
-                <LyricDisplayPreferencesControls
-                  onBeforeChange={preserveLyricAnchor}
-                />
-              </div>
+              <LyricDisplayPreferencesControls onBeforeChange={preserveLyricAnchor} />
             </header>
             {onShowRelatedExplain || createTimingDebuggerHref || onAddToQueue ? (
               <div className="practice-current-actions">
