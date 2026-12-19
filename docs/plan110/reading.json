@@ -1,0 +1,305 @@
+{
+  "before": {
+    "build": "6129e34a6ef0",
+    "samples": [
+      {
+        "engine": "edge",
+        "viewport": [
+          393,
+          852
+        ],
+        "firstParagraphTop": 429,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "edge",
+        "viewport": [
+          320,
+          570
+        ],
+        "firstParagraphTop": 517,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "edge",
+        "viewport": [
+          852,
+          393
+        ],
+        "firstParagraphTop": 352,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "edge",
+        "viewport": [
+          1440,
+          920
+        ],
+        "firstParagraphTop": 588,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "webkit",
+        "viewport": [
+          393,
+          852
+        ],
+        "firstParagraphTop": 429,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "webkit",
+        "viewport": [
+          320,
+          570
+        ],
+        "firstParagraphTop": 517,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "webkit",
+        "viewport": [
+          852,
+          393
+        ],
+        "firstParagraphTop": 352,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "webkit",
+        "viewport": [
+          1440,
+          920
+        ],
+        "firstParagraphTop": 587,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      }
+    ]
+  },
+  "early": {
+    "build": "9207adfec8e0",
+    "samples": [
+      {
+        "engine": "edge",
+        "viewport": [
+          393,
+          852
+        ],
+        "firstParagraphTop": 944,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "edge",
+        "viewport": [
+          320,
+          570
+        ],
+        "firstParagraphTop": 1207,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "edge",
+        "viewport": [
+          852,
+          393
+        ],
+        "firstParagraphTop": 791,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "edge",
+        "viewport": [
+          1440,
+          920
+        ],
+        "firstParagraphTop": 992,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "webkit",
+        "viewport": [
+          393,
+          852
+        ],
+        "firstParagraphTop": 973,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "webkit",
+        "viewport": [
+          320,
+          570
+        ],
+        "firstParagraphTop": 1253,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "webkit",
+        "viewport": [
+          852,
+          393
+        ],
+        "firstParagraphTop": 820,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "webkit",
+        "viewport": [
+          1440,
+          920
+        ],
+        "firstParagraphTop": 1025,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      }
+    ]
+  },
+  "final": {
+    "build": "6441e4d53d20",
+    "samples": [
+      {
+        "engine": "edge",
+        "viewport": [
+          393,
+          852
+        ],
+        "firstParagraphTop": 349,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "edge",
+        "viewport": [
+          320,
+          570
+        ],
+        "firstParagraphTop": 382,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "edge",
+        "viewport": [
+          852,
+          393
+        ],
+        "firstParagraphTop": 302,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "edge",
+        "viewport": [
+          1440,
+          920
+        ],
+        "firstParagraphTop": 486,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "webkit",
+        "viewport": [
+          393,
+          852
+        ],
+        "firstParagraphTop": 349,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "webkit",
+        "viewport": [
+          320,
+          570
+        ],
+        "firstParagraphTop": 382,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "webkit",
+        "viewport": [
+          852,
+          393
+        ],
+        "firstParagraphTop": 301,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      },
+      {
+        "engine": "webkit",
+        "viewport": [
+          1440,
+          920
+        ],
+        "firstParagraphTop": 485,
+        "minTarget": 44,
+        "rubyOverlap": false,
+        "maxOverflow": 0,
+        "returned": true
+      }
+    ]
+  }
+}
