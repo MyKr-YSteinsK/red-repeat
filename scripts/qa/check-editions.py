@@ -54,7 +54,38 @@ def playing(page, occ):
     return round(state[1], 3)
 
 
-def inspect_article(page, topic, occ, translations):
+def check_lines(lines, occurrences, segments, full=False):
+    """Compare actual glyphs, accessible text, ruby ranges and translations with the edition."""
+    rendered = lines.evaluate_all("""lines => lines.map(node => {
+      const line = node.querySelector('.lyric-ruby-text')
+      const text = line.cloneNode(true)
+      text.querySelectorAll('rt').forEach(n => n.remove())
+      let offset = 0
+      const spans = []
+      for (const n of line.childNodes) {
+        if (n.nodeName === 'RUBY') {
+          const base = n.firstChild.textContent
+          spans.push({start:offset, end:offset+base.length, base, reading:n.querySelector('rt').textContent})
+          offset += base.length
+        } else offset += n.textContent.length
+      }
+      return [node.dataset.occurrenceId || node.dataset.selectedOccurrenceId, text.textContent,
+              line.getAttribute('aria-label'), spans, node.querySelector(
+                '.full-song-translation,.practice-translation,.explain-lyric-quote-translation')?.textContent]
+    })""")
+    by_id = {item["id"]: segments[item["segmentId"]] for item in occurrences}
+    assert rendered
+    if full:
+        assert [line[0] for line in rendered] == list(by_id)
+    for oid, text, label, spans, translation in rendered:
+        canonical = by_id[oid]
+        assert text == label == canonical["lyrics"], oid
+        assert spans == sorted(canonical.get("ruby", []), key=lambda r: r["start"]), oid
+        assert translation == canonical["translation"], oid
+    return len(rendered)
+
+
+def inspect_article(page, topic, occ, segments):
     body = (Path("dist") / unquote(topic["url"].lstrip("/"))).read_text("utf8")
     refs = re.findall(r"\[\[segment:([^\]]+)\]\]", body)
     title = body.splitlines()[0].removeprefix("# ")
@@ -80,12 +111,12 @@ def inspect_article(page, topic, occ, translations):
         settle(page)
         assert headings.last.evaluate("node => node === document.activeElement"), title
     quotes = page.locator(".explain-lyric-quote")
+    check_lines(quotes, occ, segments)
     actual = quotes.evaluate_all("""elements => elements.map(node => {
       const rects=[...node.querySelectorAll('rt')].map(el=>el.getBoundingClientRect())
       const select=node.querySelector('select')
       return {
         options:select ? [...select.options].map(el=>el.value) : [node.dataset.selectedOccurrenceId],
-        translation:node.querySelector('.explain-lyric-quote-translation')?.textContent,
         crossed:rects.some((a,i)=>rects.slice(i+1).some(b=>b.left<a.right-1 && a.left<b.right-1
           && b.top<a.bottom-1 && a.top<b.bottom-1)),
         tap:node.querySelector('.explain-quote-audition')?.getBoundingClientRect().height
@@ -94,7 +125,7 @@ def inspect_article(page, topic, occ, translations):
     assert len(actual) == len(refs), title
     for segment, item in zip(refs, actual):
         expected = [o["id"] for o in occ if o["segmentId"] == segment]
-        assert item["options"] == expected and item["translation"] == translations[segment], (title, segment)
+        assert item["options"] == expected, (title, segment)
         assert not item["crossed"] and item["tap"] >= 44, (title, segment, item)
     return actual, len(citations), len(chapters)
 
@@ -102,7 +133,7 @@ def inspect_article(page, topic, occ, translations):
 def visit(page, edition, slug, output, play, capture):
     loc = page.locator
     occ = load(edition["timelineUrl"])["occurrences"]
-    translations = {s["id"]: s["translation"] for s in load(edition["lyricsUrl"])["segments"]}
+    segments = {s["id"]: s for s in load(edition["lyricsUrl"])["segments"]}
     result = {"articles": 0, "chapters": 0, "quotes": 0, "sources": 0, "played": [],
               "introVisible": 0}
 
@@ -122,15 +153,28 @@ def visit(page, edition, slug, output, play, capture):
     loc(".practice-original").first.wait_for()
     page.wait_for_function("document.querySelector('.practice-page-cover')?.naturalWidth")
     settle(page)
-    shot("practice")
-    if play:
-        loc(".practice-original").first.tap()
-        result["played"].append(playing(page, occ[0]))
-        pause()
+    practice = loc(".practice-workspace [data-occurrence-id]")
+    units = load(edition["practiceUrl"])["units"]
+    by_id = {o["id"]: o for o in occ}
+    result["practiceLines"] = 0
+    result["practiceUnits"] = 0
+    for index, unit in enumerate(units if play else units[:1]):
+        if index:
+            button("下一段").click()
+            loc(f'.practice-workspace [data-occurrence-id="{unit["occurrenceIds"][0]}"]').wait_for()
+        expected = [by_id[oid] for oid in unit["occurrenceIds"]]
+        result["practiceLines"] += check_lines(practice, expected, segments, full=True)
+        result["practiceUnits"] += 1
+        if not index:
+            shot("practice")
+            if play:
+                loc(".practice-original").first.tap()
+                result["played"].append(playing(page, expected[0]))
+                pause()
     button("全曲").click()
     loc(".full-song-original").first.wait_for()
     settle(page)
-    assert loc(".full-song-original").count() == len(occ)
+    result["fullLines"] = check_lines(loc(".full-song-workspace [data-occurrence-id]"), occ, segments, full=True)
     if play:
         for target in (occ[len(occ)//2], occ[-1]):
             line = loc(f'[data-occurrence-id="{target["id"]}"]')
@@ -164,7 +208,7 @@ def visit(page, edition, slug, output, play, capture):
             result["introVisible"] += 1
         if index == 0:
             shot("story")
-        items, links, chapters = inspect_article(page, topic, occ, translations)
+        items, links, chapters = inspect_article(page, topic, occ, segments)
         result["chapters"] += chapters
         result["quotes"] += len(items)
         result["articles"] += 1

@@ -1,7 +1,7 @@
-"""Check a real article-only update on loopback, with an isolated Edge profile.
+"""Check an article or lyric update on loopback, with an isolated Edge profile.
 
 Use the same base for both builds, e.g. --old docs/delete/RED-Plan-110/base.
-The old build must be from before the rewrite. Only compiled files are served.
+Pass --lyrics for an in-place correction. Only compiled files are served.
 """
 
 import argparse
@@ -16,15 +16,14 @@ from urllib.parse import unquote, urlsplit
 from playwright.sync_api import sync_playwright
 
 BASE = "/red-repeat/"
-SONG = "night-dancer-imase"
-NAME = "NIGHT DANCER"
+ARTICLE_SONG = "night-dancer-imase"
 QUEUE = "red-repeat:practice-queue:v1"
 RESUME = "red-repeat:resume-context:v1"
 CACHE = "red-repeat-song-download-v1"
 
 
 class BuildHandler(SimpleHTTPRequestHandler):
-    """Expose a preview only under its built base, and fail one new article on demand."""
+    """Expose a preview only under its built base, and fail one changed asset on demand."""
 
     def send_head(self):
         root = self.server.build
@@ -60,13 +59,28 @@ def read(root, url):
     return json.loads((root / unquote(url.lstrip("/"))).read_text("utf8"))
 
 
-def edition(root):
+def edition(root, song):
     catalog = read(root, "library-runtime/catalog.json")
-    card = next(c for c in catalog["editions"] if c["songId"] == SONG)
+    card = next(c for c in catalog["editions"] if c["songId"] == song)
     return catalog["contentHash"], read(root, card["editionUrl"])
 
 
-def compare_articles(previous, current):
+def compare_lyrics(previous, current, old, new):
+    """A correction may change spelling, ruby, notes and translation, not identity or layers."""
+    before = read(previous, old["lyricsUrl"])["segments"]
+    after = read(current, new["lyricsUrl"])["segments"]
+    edits = []
+    for a, b in zip(before, after, strict=True):
+        assert a["id"] == b["id"]
+        assert {k: a.get(k) for k in ("layers", "emphasis")} == {k: b.get(k) for k in ("layers", "emphasis")}
+        if a["lyrics"] != b["lyrics"]:
+            edits.append(b["id"])
+    assert edits
+    assert [f["id"] for f in old["features"]] == [f["id"] for f in new["features"]]
+    return edits
+
+
+def compare_editions(previous, current, lyrics):
     """Require the same songs and non-editorial resources, even for reused URLs."""
     def index(root):
         return {e["songId"]: e for e in read(root, "library-runtime/catalog.json")["editions"]}
@@ -81,16 +95,27 @@ def compare_articles(previous, current):
 
     before, after = index(previous), index(current)
     assert before.keys() == after.keys()
-    changed, preserved = 0, 0
+    changed, preserved = [], 0
     for song, card in before.items():
         entry = after[song]
         assert dict(card, editionUrl=entry["editionUrl"]) == entry
         old, new = read(previous, card["editionUrl"]), read(current, entry["editionUrl"])
-        assert dict(old, features=new["features"], contentHash=new["contentHash"]) == new
+        updates = dict(features=new["features"], contentHash=new["contentHash"])
+        if lyrics and old != new:
+            assert old["lyricsUrl"] != new["lyricsUrl"]
+            updates["lyricsUrl"] = new["lyricsUrl"]
+            report("lyrics", song=song, corrected=compare_lyrics(previous, current, old, new))
+        assert dict(old, **updates) == new
+        replaced = {f["url"] for f in old["features"]} - {f["url"] for f in new["features"]}
+        if old != new:
+            replaced.add(card["editionUrl"])
+            if lyrics:
+                replaced.add(old["lyricsUrl"])
+        replaced = {previous / unquote(url.lstrip("/")) for url in replaced}
         for file in (previous / "library-runtime/songs" / song).rglob("*"):
             if not file.is_file():
                 continue
-            if old != new and (file.name.startswith("edition.") or file.parent.name == "features"):
+            if file in replaced:
                 continue
             assert file.read_bytes() == (current / file.relative_to(previous)).read_bytes(), file.name
             preserved += 1
@@ -98,46 +123,61 @@ def compare_articles(previous, current):
         b, covered = tally(current, new)
         assert not targets - covered, (song, sorted(targets - covered))
         if old != new:
-            assert not {v["url"] for v in old["features"]} & {v["url"] for v in new["features"]}
-            changed += 1
+            if lyrics:
+                assert a[2:] == b[2:] and targets == covered
+            else:
+                assert not {v["url"] for v in old["features"]} & {v["url"] for v in new["features"]}
+            changed.append(song)
         report(song, before=a, after=b, missing=0)
-    report("comparison", changed=changed, unchanged=len(before)-changed, identicalFiles=preserved)
+    assert changed
+    report("comparison", changed=changed, unchanged=len(before)-len(changed), identicalFiles=preserved)
+    return changed
 
 
 def fixture(root, old):
+    song = old["song"]["songId"]
     practice = read(root, old["practiceUrl"])
     occ = read(root, old["timelineUrl"])["occurrences"]
     units = {id_: u["id"] for u in practice["units"] for id_ in u["occurrenceIds"]}
-    identity = dict(songId=SONG, editionContentHash=old["contentHash"],
+    identity = dict(songId=song, editionContentHash=old["contentHash"],
                     audioSourceHash=old["audio"]["sourceHash"], timelineUrl=old["timelineUrl"])
-    q = dict(**identity, practiceUnitId=units["o016"], occurrenceId="o016",
-             segmentId=occ[15]["segmentId"], addedAt=1001)
+    queued = next(o for o in occ if o["id"] == "o016")
+    q = dict(**identity, practiceUnitId=units[queued["id"]], occurrenceId=queued["id"],
+             segmentId=queued["segmentId"], addedAt=1001)
     q["id"] = "|".join([q[k] for k in ("songId", "editionContentHash", "audioSourceHash",
                                         "timelineUrl", "occurrenceId")])
-    start = occ[0]["startMs"]
-    assert occ[0]["id"] == "o001" and occ[0]["endMs"] - start > 1500
-    assert q["segmentId"] == occ[0]["segmentId"]
-    timing = dict(schemaVersion=3, **identity, occurrences={"o001": {"startMs": start + 900}})
+    # The first quote of the second article is the clip we actually play after resume.
+    article = (root / unquote(old["features"][1]["url"].lstrip("/"))).read_text("utf8")
+    segment = re.findall(r"\[\[segment:([^\]]+)\]\]", article)[0]
+    clip = next(o for o in occ if o["segmentId"] == segment)
+    start = clip["startMs"]
+    assert clip["endMs"] - start > 1500
+    if song == ARTICLE_SONG:
+        assert clip["id"] == "o001" and q["segmentId"] == clip["segmentId"]
+    timing = dict(schemaVersion=3, **identity, occurrences={clip["id"]: {"startMs": start + 900}})
     timing["baseTimelineUrl"] = timing.pop("timelineUrl")
-    return start, {
-        "red-repeat:timing-overrides:v3:" + SONG: timing,
+    return start, clip["id"], {
+        "red-repeat:timing-overrides:v3:" + song: timing,
         RESUME: dict(**identity, schemaVersion=1, mode="explain",
                      featureId=old["features"][1]["id"], updatedAt=2000),
         QUEUE: dict(schemaVersion=1, items=[q]),
-        "red-repeat:practice:" + SONG: dict(schemaVersion=1, practiceUnitId=units["o002"],
+        "red-repeat:practice:" + song: dict(schemaVersion=1, practiceUnitId=units["o002"],
                                            currentOccurrenceId="o002", updatedAt=1000,
                                            coveredUntilByUnit={units["o002"]: "o002"}),
-        "red-repeat:practice-rate:v1:" + SONG: "0.8",
+        "red-repeat:practice-rate:v1:" + song: "0.8",
     }
 
 
-def snapshot(page, build):
-    result = page.evaluate("""async ([key,id]) => {
+def snapshot(page, root, build):
+    result = page.evaluate("""async ([key,id,lyrics]) => {
       const c = await caches.open(key)
       const m = await (await c.match('/.red-repeat/song-downloads/'+id+'.json')).json()
       const ready = await Promise.all(m.urls.map(async u => (await c.match(u))?.ok))
-      return [m.contentHash, m.urls.length, ready.every(Boolean)]
-    }""", [CACHE, SONG])
+      const url = m.urls.find(u => u.endsWith(lyrics))
+      const cached = url && await (await c.match(url)).json()
+      return [m.contentHash, m.urls.length, ready.every(Boolean), cached]
+    }""", [CACHE, build["song"]["songId"], build["lyricsUrl"]])
+    assert result.pop() == read(root, build["lyricsUrl"]), "offline lyric mismatch"
     assert result[0] == build["contentHash"] and result[1] > len(build["features"]) and result[2], result
     return result[1]
 
@@ -146,17 +186,18 @@ def report(stage, **values):
     print(stage, json.dumps(values, ensure_ascii=False), flush=True)
 
 
-def exercise(browser, server, new_root, expected_sha):
+def exercise(browser, server, new_root, expected_sha, song, lyrics):
     old_root = server.build
     base = f"http://127.0.0.1:{server.server_port}{BASE}"
-    _, old = edition(old_root)
-    catalog_hash, new = edition(new_root)
+    _, old = edition(old_root, song)
+    name = old["song"]["title"]
+    catalog_hash, new = edition(new_root, song)
     assert old["contentHash"] != new["contentHash"]
-    assert all(new[k] == v for k, v in old.items() if k not in {"contentHash", "features"})
+    assert (old["lyricsUrl"] != new["lyricsUrl"]) == lyrics
     assert read(new_root, "version.json")["commit"] == expected_sha[:12]
-    report("builds", before=read(old_root, "version.json")["commit"], after=expected_sha[:12],
+    report("builds", song=song, before=read(old_root, "version.json")["commit"], after=expected_sha[:12],
            edge=browser.version, beforeHash=old["contentHash"], afterHash=new["contentHash"])
-    start, records = fixture(old_root, old)
+    start, clip_id, records = fixture(old_root, old)
     context = browser.new_context(viewport=dict(width=393, height=852), has_touch=True,
                                   service_workers="allow", accept_downloads=True)
     errors = []
@@ -182,7 +223,7 @@ def exercise(browser, server, new_root, expected_sha):
 
     def check_clip(milliseconds):
         quote = loc(".explain-lyric-quote").first
-        assert quote.get_attribute("data-selected-occurrence-id") == "o001"
+        assert quote.get_attribute("data-selected-occurrence-id") == clip_id
         quote.locator(".explain-quote-audition").tap()
         page.wait_for_function("""ms => window.player && !player.paused && !player.seeking &&
           player.currentTime*1000 >= ms+80 && player.currentTime*1000 < ms+680""", arg=milliseconds)
@@ -192,10 +233,10 @@ def exercise(browser, server, new_root, expected_sha):
 
     page.goto(base)
     page.wait_for_function("navigator.serviceWorker.controller?.state==='activated'")
-    button("下载 " + NAME).click()
-    installed = page.get_by_label("已下载 " + NAME, exact=True)
+    button("下载 " + name).click()
+    installed = page.get_by_label("已下载 " + name, exact=True)
     installed.wait_for()
-    count = snapshot(page, old)
+    count = snapshot(page, old_root, old)
     page.evaluate("""rows => {
       for (const [k,v] of Object.entries(rows))
         localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v))
@@ -203,7 +244,8 @@ def exercise(browser, server, new_root, expected_sha):
     report("installed", oldResources=count, progress="o002", queued="o016", rate=0.8)
 
     # The shell reads the cached catalog, then refreshes it for the next start.
-    server.unavailable = new_root / unquote(new["features"][1]["url"].lstrip("/"))
+    blocked = new["lyricsUrl"] if lyrics else new["features"][1]["url"]
+    server.unavailable = new_root / unquote(blocked.lstrip("/"))
     server.build = new_root
     page.reload()
     # Await each cache read. An outstanding Promise is truthy even when it will resolve false.
@@ -217,15 +259,15 @@ def exercise(browser, server, new_root, expected_sha):
             raise AssertionError("New catalog not cached")
         page.wait_for_timeout(100)
     page.reload()
-    retry = button("重试更新 " + NAME)
+    retry = button("重试更新 " + name)
     retry.wait_for()
-    assert server.failed.is_set() and snapshot(page, old) == count
+    assert server.failed.is_set() and snapshot(page, old_root, old) == count
     context.set_offline(True)
     page.wait_for_function("!navigator.onLine")
     loc(".catalog-continue-link").tap()
     loc(f'.explain-workspace[data-current-topic-id="{old["features"][1]["id"]}"] .feature-markdown').wait_for()
     old_time = check_clip(start + 900)
-    report("offline-fallback", blockedArticle=True, oldClip=old_time, expectedMs=start + 900)
+    report("offline-fallback", blocked="lyrics" if lyrics else "article", clip=clip_id, oldClip=old_time, expectedMs=start + 900)
     loc("main").get_by_role("link", name="返回曲库", exact=True).click()
     retry.wait_for()
     server.unavailable = None
@@ -233,7 +275,7 @@ def exercise(browser, server, new_root, expected_sha):
     page.wait_for_function("navigator.onLine")
     retry.click()
     installed.wait_for()
-    count = snapshot(page, new)
+    count = snapshot(page, new_root, new)
     report("updated", newResources=count)
 
     # Export before touching another track or writing a new resume target.
@@ -245,7 +287,7 @@ def exercise(browser, server, new_root, expected_sha):
     archive = backup("导出保留的 Timing JSON")
     assert archive["invalidCount"] == 0 and len(archive["entries"]) == 1
     item = archive["entries"][0]
-    assert item["document"] == records["red-repeat:timing-overrides:v3:" + SONG]
+    assert item["document"] == records["red-repeat:timing-overrides:v3:" + song]
     report("backups", history=item["source"], activeOverrides=0, queuedForExport=0, resumeExported=False)
 
     context.set_offline(True)
@@ -267,7 +309,7 @@ def exercise(browser, server, new_root, expected_sha):
     loc(f'.explain-workspace[data-current-topic-id="{new["features"][1]["id"]}"] .feature-markdown').wait_for()
     new_time = check_clip(start)
     assert new_time < old_time
-    assert not page.evaluate("navigator.onLine") and snapshot(page, new) == count
+    assert not page.evaluate("navigator.onLine") and snapshot(page, new_root, new) == count
     assert not errors, errors
     report("new-offline", staleQueueKept=True, safeResume="o002", rate=0.8,
            newClip=new_time, expectedMs=start, pageErrors=errors)
@@ -278,23 +320,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sha")
     parser.add_argument("--old", type=Path, required=True)
+    parser.add_argument("--current", type=Path, default=Path("dist"), help="Compiled build to update to")
+    parser.add_argument("--lyrics", action="store_true", help="Block new lyrics for each corrected song")
     args = parser.parse_args()
-    current = Path("dist").resolve(strict=True)
+    current = args.current.resolve(strict=True)
     previous = args.old.resolve(strict=True)
     for root in (previous, current):
         assert (root / "sw.js").is_file() and (root / "version.json").is_file()
-    compare_articles(previous, current)
+    changed = compare_editions(previous, current, args.lyrics)
     with ThreadingHTTPServer(("127.0.0.1", 0), BuildHandler) as server:
-        server.build = previous
-        server.unavailable = None
-        server.failed = threading.Event()
         worker = threading.Thread(target=server.serve_forever, daemon=True)
         worker.start()
         try:
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(channel="msedge")
                 try:
-                    exercise(browser, server, current, args.sha)
+                    for song in (changed if args.lyrics else [ARTICLE_SONG]):
+                        server.build = previous
+                        server.unavailable = None
+                        server.failed = threading.Event()
+                        exercise(browser, server, current, args.sha, song, args.lyrics)
                 finally:
                     browser.close()
         finally:
