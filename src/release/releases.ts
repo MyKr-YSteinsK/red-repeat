@@ -17,7 +17,7 @@ export const RELEASES: readonly ReleaseNote[] = [
   {
     version: '1.33.0',
     date: '2026-12-19',
-    commit: 'b4c041f',
+    commit: '78c465f',
     level: 'minor',
     title: '从找到歌，到唱好这一句',
     summary: '曲库换上唱片封套，搜索框留在原位。进入歌曲后，封面色彩延伸到页头，日文、注音、翻译和读音各有层次。选下一句，歌词不再跟着操作按钮跳动。',
