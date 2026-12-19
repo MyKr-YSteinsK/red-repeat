@@ -61,11 +61,11 @@ export function CatalogEditionCard({
               className="catalog-delete-button"
               type="button"
               disabled={isRemoving}
-              aria-label={`${isRemoving ? '移除中…' : '删除'} ${edition.title}`}
+              aria-label={`${isRemoving ? '正在移除下载' : '移除下载'} ${edition.title}`}
               onFocus={onSwipeOpen}
               onClick={() => onRemove(edition)}
             >
-              {isRemoving ? '移除中…' : '删除'}
+              {isRemoving ? '移除中…' : '移除下载'}
             </button>
           ) : null}
         </div>

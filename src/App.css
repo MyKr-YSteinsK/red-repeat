@@ -2370,114 +2370,12 @@
   }
 }
 
-/* RED-Plan-68: local resume, manual practice queue, and personal backup. */
-.practice-queue-panel {
-  display: grid;
-  gap: .8rem;
-}
-
-.practice-queue-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.practice-queue-heading .eyebrow {
-  margin: 0 0 .45rem;
-  color: var(--color-muted);
-}
-
-.practice-queue-heading h2 {
-  margin: 0;
-}
-
-.practice-queue-open {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-target);
-  color: var(--color-accent-ink);
-  font-size: .88rem;
-  text-underline-offset: .2em;
-}
-
-.practice-queue-toggle,
-.practice-queue-entry-actions button {
-  min-height: var(--touch-target);
-  min-width: var(--touch-target);
-  padding: 0.3rem 0.45rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-control-sm);
-  color: var(--color-ink);
-  background: transparent;
-  cursor: pointer;
-  font: 600 .825rem var(--font-sans);
-}
-
-.practice-queue-toggle:hover,
-.practice-queue-toggle:focus-visible,
-.practice-queue-entry-actions button:not(:disabled):hover,
-.practice-queue-entry-actions button:not(:disabled):focus-visible {
-  border-color: var(--color-red);
-  color: var(--color-red);
-}
-
-.practice-queue-entry-actions button:disabled {
-  color: var(--color-muted);
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.practice-queue-status,
 .practice-queue-feedback,
 .song-entry-message {
   margin: 0;
   color: var(--color-muted);
   font-size: 0.82rem;
   line-height: 1.5;
-}
-
-.practice-queue-list {
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--color-line);
-  list-style: none;
-}
-
-.practice-queue-entry {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--color-line);
-}
-
-.practice-queue-entry-copy {
-  display: grid;
-  min-width: 0;
-  gap: 0.25rem;
-}
-
-.practice-queue-entry-copy strong {
-  overflow-wrap: anywhere;
-  color: var(--color-ink);
-  font-size: 0.88rem;
-  font-weight: 600;
-}
-
-.practice-queue-entry-copy span {
-  color: var(--color-muted);
-  font-size: .83rem;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.practice-queue-entry-actions {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 0.35rem;
 }
 
 .practice-queue-feedback,
@@ -2524,17 +2422,4 @@
 
 .practice-lyric-context-actions a {
   align-self: center;
-}
-
-@media (max-width: 640px) {
-  .practice-queue-entry {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .practice-queue-entry-actions {
-    width: 100%;
-    flex-wrap: wrap;
-  }
-
 }

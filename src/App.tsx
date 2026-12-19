@@ -80,6 +80,7 @@ function App({
   })
   const [catalogQuery, setCatalogQuery] = useState('')
   const [catalogOfflineOnly, setCatalogOfflineOnly] = useState(false)
+  const [queueOpen, setQueueOpen] = useState(false)
   const [downloadTasks] = useState(() => new SongDownloadTaskManager())
   const [preparedEntry, setPreparedEntry] = useState<PreparedSongEditionLoad>()
   const [openingTitle, setOpeningTitle] = useState<string>()
@@ -109,7 +110,12 @@ function App({
   }
   const changeQuery = useCallback((query: string) => {
     cancelCatalogEntry()
+    setQueueOpen(false)
     setCatalogQuery(query)
+  }, [cancelCatalogEntry])
+  const changeQueueOpen = useCallback((open: boolean) => {
+    cancelCatalogEntry()
+    setQueueOpen(open)
   }, [cancelCatalogEntry])
   const changeOfflineOnly = useCallback((offlineOnly: boolean) => {
     cancelCatalogEntry()
@@ -213,6 +219,8 @@ function App({
           onRetry={retryCatalog}
           query={catalogQuery}
           onQueryChange={changeQuery}
+          queueOpen={queueOpen}
+          onQueueChange={changeQueueOpen}
           offlineOnly={catalogOfflineOnly}
           onOfflineOnlyChange={changeOfflineOnly}
           viewportRef={catalogViewportRef}
@@ -273,7 +281,9 @@ function App({
           runtimeClient={runtimeClient}
           onRetry={retryCatalog}
           query={catalogQuery}
-          onQueryChange={setCatalogQuery}
+          onQueryChange={changeQuery}
+          queueOpen={queueOpen}
+          onQueueChange={changeQueueOpen}
           offlineOnly={catalogOfflineOnly}
           onOfflineOnlyChange={setCatalogOfflineOnly}
           viewportRef={catalogViewportRef}
@@ -329,6 +339,8 @@ function LibraryRoute({
   onRetry,
   query,
   onQueryChange,
+  queueOpen,
+  onQueueChange,
   offlineOnly,
   onOfflineOnlyChange,
   viewportRef,
@@ -339,6 +351,8 @@ function LibraryRoute({
   onRetry: () => void
   query: string
   onQueryChange: (query: string) => void
+  queueOpen: boolean
+  onQueueChange: (open: boolean) => void
   offlineOnly: boolean
   onOfflineOnlyChange: (offlineOnly: boolean) => void
   viewportRef: { current: CatalogViewportState }
@@ -354,6 +368,8 @@ function LibraryRoute({
       downloadTasks={downloadTasks}
       query={query}
       onQueryChange={onQueryChange}
+      queueOpen={queueOpen}
+      onQueueChange={onQueueChange}
       offlineOnly={offlineOnly}
       onOfflineOnlyChange={onOfflineOnlyChange}
       viewportRef={viewportRef}

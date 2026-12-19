@@ -9,6 +9,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { addPracticeQueueItem, readPracticeQueue, type PracticeQueueItem } from './practice/practice-queue'
 import type { RuntimeEdition } from './library/runtime-schema'
 import {
   createRuntimeClient,
@@ -738,7 +739,7 @@ describe('App Library consumer', () => {
       expect(firstSurface).not.toBeNull()
       expect(secondSurface).not.toBeNull()
       expect(
-        screen.queryByRole('button', { name: '删除 Second Signal' }),
+        screen.queryByRole('button', { name: '移除下载 Second Signal' }),
       ).not.toBeInTheDocument()
 
       fireEvent.pointerDown(secondSurface!, {
@@ -794,7 +795,7 @@ describe('App Library consumer', () => {
       expect(window.location.hash).toBe('')
 
       const deleteButton = screen.getByRole('button', {
-        name: '删除 First Light',
+        name: '移除下载 First Light',
       })
       fireEvent.focus(deleteButton)
       expect(firstCard).toHaveAttribute('data-swipe-open', 'true')
@@ -997,11 +998,11 @@ describe('App Library consumer', () => {
     expect(await screen.findByRole('link', { name: '打开 First Light' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '曲库' })).toBeInTheDocument()
     const resume = screen.getByRole('region', { name: '继续上次学习' })
-    expect(resume).toHaveTextContent('上次学唱')
+    expect(resume).toHaveTextContent('继续学唱')
     expect(resume).not.toHaveTextContent('o002')
-    expect(screen.getByRole('link', { name: '继续上次 →' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '继续学唱：First Light' })).toBeInTheDocument()
     expect(screen.queryByText('开始学唱')).not.toBeInTheDocument()
-    expect(screen.queryByText('继续学唱')).not.toBeInTheDocument()
+    expect(document.querySelectorAll('.catalog-continue-link')).toHaveLength(1)
     expect(
       fetchImpl.mock.calls.some(([input]) =>
         /\/edition\.|\/practice\.|\/timeline\./.test(String(input)),
@@ -1010,7 +1011,7 @@ describe('App Library consumer', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1)
     expect(String(fetchImpl.mock.calls[0]?.[0])).toMatch(/\/catalog\.json$/)
 
-    fireEvent.click(screen.getByRole('link', { name: '继续上次 →' }))
+    fireEvent.click(screen.getByRole('link', { name: '继续学唱：First Light' }))
     expect(await screen.findByRole('heading', { name: 'First Light' })).toBeInTheDocument()
     await waitFor(() => {
       expect(screen.getByRole('region', { name: '学唱工作台' })).toHaveAttribute(
@@ -1358,6 +1359,129 @@ describe('App Library consumer', () => {
   })
 })
 
+describe('switching between saved practice lines and songs', () => {
+  function queueLine(n: number, overrides: Partial<PracticeQueueItem> = {}) {
+    const target = {
+      songId: 'first-light',
+      editionContentHash: runtimeEditionForApp.contentHash,
+      audioSourceHash: runtimeEditionForApp.audio.sourceHash,
+      timelineUrl: runtimeEditionForApp.timelineUrl,
+      practiceUnitId: 'p001',
+      occurrenceId: `o00${n}`,
+      segmentId: `s00${n}`,
+      addedAt: n,
+      ...overrides,
+    }
+    expect(addPracticeQueueItem(target)).toBe('added')
+  }
+
+  async function openQueue() {
+    const client = createRuntimeClient({ fetchImpl: vi.fn(async input => responseForResumeUrl(input)) })
+    const editionReads = vi.spyOn(client, 'loadEdition')
+    render(<App runtimeClient={client} />)
+    const toggle = await screen.findByRole('button', { name: /待练/ })
+    expect(editionReads).not.toHaveBeenCalled()
+    fireEvent.click(toggle)
+    return { toggle, editionReads }
+  }
+
+  it('reorders without another read and opens the newly first occurrence before returning to its row', async () => {
+    queueLine(1)
+    queueLine(2)
+    const { editionReads } = await openQueue()
+    const second = await screen.findByRole('link', { name: /Second resume line/ })
+    expect(editionReads).toHaveBeenCalledOnce()
+    expect(second).toHaveTextContent('第 1 段 2 句')
+    fireEvent.click(screen.getByRole('button', { name: '整理' }))
+    fireEvent.click(screen.getByRole('button', { name: '待练第 1 项下移' }))
+    expect(screen.getByRole('button', { name: '待练第 2 项上移' })).toHaveFocus()
+    expect(screen.getAllByRole('link', { name: /学唱 / })[0]).toBe(second)
+    expect(editionReads).toHaveBeenCalledOnce()
+    fireEvent.click(second)
+    expect(await screen.findByRole('region', { name: '学唱工作台' })).toHaveAttribute('data-current-occurrence-id', 'o002')
+    fireEvent.click(within(screen.getByRole('main')).getByRole('link', { name: '返回曲库' }))
+    const returned = await screen.findByRole('link', { name: /Second resume line/ })
+    expect(returned.closest('li')).toHaveFocus()
+    expect(screen.getByRole('button', { name: /待练/ })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('leaves unavailable lines in the queue but never links them to a replacement edition or segment', async () => {
+    queueLine(1, { editionContentHash: 'f'.repeat(64) })
+    queueLine(1, { audioSourceHash: '0'.repeat(64) })
+    queueLine(1, { timelineUrl: '/library-runtime/previous.json' })
+    queueLine(1, { segmentId: 's002' })
+    queueLine(2, { practiceUnitId: 'p002' })
+    queueLine(2, { songId: 'not-in-library' })
+    await openQueue()
+    expect(await screen.findAllByText('版本或歌词已变化')).toHaveLength(5)
+    expect(screen.getByText('曲库中已无此歌')).toBeVisible()
+    expect(screen.queryByRole('link', { name: /学唱 / })).toBeNull()
+    expect(readPracticeQueue().items).toHaveLength(6)
+    expect(document.querySelector('.practice-queue-panel')).not.toHaveTextContent(/not-in-library|[os]00[12]/)
+  })
+
+  it('moves focus after removal and keeps the original records when a write fails', async () => {
+    queueLine(1)
+    queueLine(2)
+    const { toggle } = await openQueue()
+    const first = await screen.findByRole('link', { name: /First resume line/ })
+    fireEvent.click(screen.getByRole('button', { name: '整理' }))
+    const save = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota') })
+    try {
+      fireEvent.click(screen.getByRole('button', { name: /移出待练第 2 项/ }))
+      expect(screen.getByRole('alert')).toHaveTextContent('未能保存')
+      expect(readPracticeQueue().items).toHaveLength(2)
+    } finally {
+      save.mockRestore()
+    }
+    fireEvent.click(screen.getByRole('button', { name: /移出待练第 2 项/ }))
+    expect(first.closest('li')).toHaveFocus()
+    expect(screen.queryByRole('alert')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /移出待练第 1 项/ }))
+    expect(toggle).toHaveFocus()
+    expect(readPracticeQueue().items).toHaveLength(0)
+    expect(screen.getByText(/在学唱或全曲/)).toBeVisible()
+  })
+
+  it('keeps a later edit when a queued line is still opening', async () => {
+    queueLine(1)
+    queueLine(2)
+    await openQueue()
+    const link = await screen.findByRole('link', { name: /First resume line/ })
+    fireEvent.click(screen.getByRole('button', { name: '整理' }))
+    const delayed = delayManifestRead()
+    try {
+      fireEvent.click(link)
+      await waitFor(() => expect(delayed.open).toHaveBeenCalled())
+      fireEvent.click(screen.getByRole('button', { name: /移出待练第 1 项/ }))
+      await act(async () => delayed.resolve())
+      expect(readPracticeQueue().items.map(item => item.occurrenceId)).toEqual(['o002'])
+      expect(window.location.hash).not.toContain('edition=')
+      expect(screen.getByRole('link', { name: /Second resume line/ }).closest('li')).toHaveFocus()
+    } finally {
+      delayed.restore()
+    }
+  })
+
+  it('does not restore an old queue after the user starts searching during validation', async () => {
+    queueLine(1)
+    render(<App runtimeClient={createRuntimeClient({ fetchImpl: vi.fn(async input => responseForResumeUrl(input)) })} />)
+    const toggle = await screen.findByRole('button', { name: /待练/ })
+    const delayed = delayManifestRead()
+    try {
+      fireEvent.click(toggle)
+      await screen.findByText('正在核对…')
+      fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'second' } })
+      await act(async () => delayed.resolve())
+      expect(toggle).toHaveAttribute('aria-pressed', 'false')
+      expect(await screen.findByRole('link', { name: '打开 Second Signal' })).toBeVisible()
+      expect(screen.queryByText('First resume line')).toBeNull()
+    } finally {
+      delayed.restore()
+    }
+  })
+})
+
 describe('returning to the catalog during offline verification', () => {
   const originalScrollY = Object.getOwnPropertyDescriptor(window, 'scrollY')!
   const originalRect = HTMLElement.prototype.getBoundingClientRect
@@ -1440,6 +1564,15 @@ describe('returning to the catalog during offline verification', () => {
     expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: 'auto', top: 120 })
   })
 
+  it('does not reinstate the catalog scroll after switching to the queue', async () => {
+    await returnWithVerificationPending()
+    const queue = screen.getByRole('button', { name: /待练/ })
+    fireEvent.click(queue)
+    await act(async () => { finishRead?.() })
+    expect(queue).toHaveAttribute('aria-pressed', 'true')
+    expect(scrollTo).not.toHaveBeenCalled()
+  })
+
   it('does not restore an obsolete catalog position after the returning user changes the query', async () => {
     const search = await returnWithVerificationPending()
     fireEvent.change(search, { target: { value: 'second' } })
@@ -1494,7 +1627,7 @@ describe('returning to the catalog during offline verification', () => {
     const delayedEntry = delayManifestRead()
     try {
       scrollY = 80
-      fireEvent.click(await screen.findByRole('link', { name: '继续上次 →' }))
+      fireEvent.click(await screen.findByRole('link', { name: /^继续.+：First Light$/ }))
       await waitFor(() => expect(delayedEntry.open).toHaveBeenCalled())
       await act(async () => { finishRead?.() })
       await songLink('First Light')

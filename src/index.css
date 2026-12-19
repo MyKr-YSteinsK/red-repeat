@@ -100,7 +100,8 @@ a {
     animation-delay: 0s !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+    /* Even a sub-frame transition defers measured layout during restoration. */
+    transition-duration: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }

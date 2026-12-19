@@ -16,6 +16,7 @@ import {
 } from '../practice/resume-context'
 import { addPracticeQueueItem, readPracticeQueueStatus } from '../practice/practice-queue'
 import type { PracticeQueueItem } from '../practice/practice-queue'
+import { resolveQueueLine } from '../practice/resolve-queue-line'
 import { createPracticeQueueHref, createTimingDebuggerHref } from '../navigation'
 import { readPracticeResumeMetadata } from '../practice/practice-state'
 import type { AudioEngine } from '../audio/audio-engine'
@@ -515,16 +516,7 @@ function resolveEntryContext(
     if (queue.invalid || !item) {
       return { tab: 'practice', message: '待练项目无法验证，已安全打开普通学唱。' }
     }
-    const matches = item.songId === core.edition.song.songId &&
-      item.editionContentHash === core.edition.contentHash &&
-      item.audioSourceHash === core.edition.audio.sourceHash &&
-      item.timelineUrl === core.edition.timelineUrl &&
-      item.practiceUnitId === practiceIndex.unitIdByOccurrenceId.get(item.occurrenceId) &&
-      core.assembled.segmentsById[item.segmentId] !== undefined &&
-      core.timeline.occurrences.some(({ id, segmentId }) =>
-        id === item.occurrenceId && segmentId === item.segmentId,
-      )
-    return matches
+    return resolveQueueLine(item, core.assembled, practiceIndex)
       ? {
           tab: 'practice',
           practiceTarget: { practiceUnitId: item.practiceUnitId, occurrenceId: item.occurrenceId },

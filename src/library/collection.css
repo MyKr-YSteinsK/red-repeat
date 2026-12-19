@@ -271,48 +271,6 @@
 .catalog-entry-link:focus-visible { outline-offset: -2px; }
 .catalog-entry .catalog-download-button:is(:hover, :active, :focus-visible) { color: var(--color-accent-ink); background: var(--color-selected); }
 .catalog-entry-link:active { box-shadow: none; }
-.library-populated .practice-queue-panel, .library-populated .catalog-continue {
-  margin-top: .9rem;
-  padding: .65rem .85rem;
-  background: var(--color-surface);
-  border-radius: var(--radius-control-lg);
-}
-.catalog-continue {
-  display: grid;
-  align-items: center;
-  grid-template-columns: 3rem minmax(0, 1fr) auto;
-  gap: .8rem;
-  overflow-wrap: anywhere;
-}
-.catalog-continue img {
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: .5rem;
-  object-fit: cover;
-}
-.catalog-continue p {
-  margin: 0 0 .15rem;
-  font-size: .82rem;
-  color: var(--color-muted);
-}
-.catalog-continue-link {
-  font: 650 .87rem var(--font-sans);
-  color: var(--color-accent-ink);
-  text-decoration: none;
-}
-.catalog-continue-link:hover { text-decoration: underline; }
-.library-populated .practice-queue-heading h2, .library-populated .catalog-continue h2 {
-  margin: 0;
-  font: 650 1rem/1.35 var(--font-sans);
-}
-.library-populated .practice-queue-toggle, .library-populated .catalog-continue-link { min-height: var(--touch-target); display: inline-grid; align-items: center; }
-.library-populated .practice-queue-toggle {
-  font: 600 .86rem var(--font-sans);
-  color: var(--color-accent-ink);
-  border: 0;
-  background: transparent;
-}
-
 @media (max-width: 640px) {
   .app-shell { padding-top: max(.3rem, env(safe-area-inset-top)); padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right)); }
   .site-header { padding-bottom: .15rem; }
@@ -324,8 +282,6 @@
 }
 @media (max-width: 23rem) {
   .site-header .imprint { display: none; }
-  .catalog-continue { grid-template-columns: minmax(0, 1fr) auto; }
-  .catalog-continue img { display: none; }
   .collection-sleeves { --sleeve: 18vw; }
   .catalog-section-heading { flex-wrap: wrap; gap: 0; }
   .catalog-entry-link { grid-template-columns: 2.9rem minmax(0, 1fr); gap: .55rem; }
