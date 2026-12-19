@@ -100,6 +100,34 @@ const practice: PracticeDocument = {
 }
 
 describe('SongEditionPage 学唱入口', () => {
+  it('commits the mode immediately and discards obsolete indicator frames', async () => {
+    const engine = createAudioEngine(new FakeMedia())
+    activeEngine = engine
+    render(<SongEditionPage {...propsFor(undefined, engine)} />)
+    const nav = await screen.findByRole('navigation', { name: '歌曲任务' })
+    const full = screen.getByRole('button', { name: '全曲' })
+    const practiceTab = screen.getByRole('button', { name: '学唱' })
+    const pending = new Map<number, FrameRequestCallback>()
+    let count = 0
+    const request = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(fn => {
+      pending.set(++count, fn)
+      return count
+    })
+    const cancel = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(id => { pending.delete(id) })
+    try {
+      fireEvent.click(full)
+      expect(full).toHaveAttribute('aria-current', 'page')
+      expect(nav).toHaveAttribute('data-indicator', 'practice')
+      fireEvent.click(practiceTab)
+      expect(practiceTab).toHaveAttribute('aria-current', 'page')
+      act(() => { for (const callback of [...pending.values()]) callback(16) })
+      expect(nav).toHaveAttribute('data-indicator', 'practice')
+    } finally {
+      request.mockRestore()
+      cancel.mockRestore()
+    }
+  })
+
   it.each([true, false])('restores playing=%s through the actual Explain quote integration', async (playing) => {
     const media = new FakeMedia()
     const engine = createAudioEngine(media)

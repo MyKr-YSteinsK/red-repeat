@@ -25,6 +25,7 @@ import {
   RuntimeClientError,
 } from '../runtime/runtime-client'
 import { visibleLyricTop } from './lyric-viewport'
+import { prefersReducedMotion } from '../navigation/stable-context-transition'
 import { FullSongWorkspace } from './FullSongWorkspace'
 import { PracticeWorkspace } from './PracticeWorkspace'
 import { ExplainWorkspace } from './ExplainWorkspace'
@@ -325,37 +326,14 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
             </div>
           </header>
           <div className="practice-page-tools" data-source-return={tab === 'explain' && !!explainSourceMode}>
-            <nav className="edition-task-nav" aria-label="歌曲任务">
-              <button
-                type="button"
-                className={tab === 'practice' ? 'is-active' : ''}
-                aria-current={tab === 'practice' ? 'page' : undefined}
-                onClick={() => {
-                  setPracticeNavigationRequest(undefined)
-                  setRelatedExplainIntent(undefined)
-                  setExplainSourceMode(undefined)
-                  changeTab('practice')
-                }}
-              >
-                学唱
-              </button>
-              <button
-                type="button"
-                className={tab === 'all' ? 'is-active' : ''}
-                aria-current={tab === 'all' ? 'page' : undefined}
-                onClick={() => { setRelatedExplainIntent(undefined); setExplainSourceMode(undefined); changeTab('all') }}
-              >
-                全曲
-              </button>
-              <button
-                type="button"
-                className={tab === 'explain' ? 'is-active' : ''}
-                aria-current={tab === 'explain' ? 'page' : undefined}
-                onClick={() => changeTab('explain')}
-              >
-                讲解
-              </button>
-            </nav>
+            <SongModeNav mode={tab} onSelect={next => {
+              if (next === 'practice') setPracticeNavigationRequest(undefined)
+              if (next !== 'explain') {
+                setRelatedExplainIntent(undefined)
+                setExplainSourceMode(undefined)
+              }
+              changeTab(next)
+            }} />
             {tab === 'explain' && explainSourceMode ? (
               <button className="explain-return-source" type="button" onClick={returnToExplainSource}>
                 <span aria-hidden="true">‹</span> 返回来源位置
@@ -441,6 +419,38 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
         </main>
       </LyricDisplayPreferencesProvider>
     </SongPlaybackContext.Provider>
+  )
+}
+
+const modes = [['practice', '学唱'], ['all', '全曲'], ['explain', '讲解']] as const
+
+function SongModeNav({ mode, onSelect }: {
+  mode: SongEditionTab
+  onSelect: (mode: SongEditionTab) => void
+}) {
+  // WebKit can consume the entire transition during the first typesetting
+  // pass. Only the visual indicator waits for a frame, never the mode itself.
+  const [indicator, setIndicator] = useState(mode)
+  useLayoutEffect(() => {
+    if (indicator === mode) return
+    const frame = requestAnimationFrame(() => setIndicator(mode))
+    return () => cancelAnimationFrame(frame)
+  }, [indicator, mode])
+  const visible = prefersReducedMotion() ? mode : indicator
+  return (
+    <nav className="edition-task-nav" aria-label="歌曲任务" data-indicator={visible}>
+      {modes.map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          className={visible === id ? 'is-active' : ''}
+          aria-current={mode === id ? 'page' : undefined}
+          onClick={() => onSelect(id)}
+        >
+          {label}
+        </button>
+      ))}
+    </nav>
   )
 }
 
