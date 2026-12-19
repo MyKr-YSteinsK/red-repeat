@@ -95,25 +95,53 @@
 }
 
 .full-song-occurrence {
+  position: relative;
   padding: .78rem .85rem .94rem;
   border-inline-start: 3px solid transparent;
-  border-radius: .2rem .7rem .7rem .2rem;
-  transition: background-color var(--motion-quick) var(--ease-out),
-    border-inline-start-color var(--motion-quick) var(--ease-out);
+  border-radius: .9rem;
 }
 
-.full-song-occurrence.is-secondary-active {
-  background: color-mix(in srgb, var(--color-selected) 45%, transparent);
+/* The outline belongs to the action target. The voice marks follow only
+   the resolver, even when a different line was tapped during an overlap. */
+.full-song-occurrence.is-selected:not(.is-primary-active) {
+  outline: 1px solid color-mix(in srgb, var(--color-accent-ink) 55%, transparent);
+  outline-offset: -1px;
 }
 
-.full-song-occurrence.is-selected {
-  border-inline-start-color: var(--color-accent-ink);
-  background: var(--color-selected);
+.full-song-occurrence.is-active::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: .17rem;
+  top: 1.15rem;
+  height: 1.65rem;
+  width: .24rem;
+  border-radius: .2rem;
+  background: var(--full-song-accent);
+}
+
+.full-song-occurrence.is-secondary-active::before {
+  top: 1.8rem;
+  height: .36rem;
+  width: .36rem;
+  border-radius: 50%;
+  background: var(--full-song-quiet);
 }
 
 .full-song-occurrence.is-primary-active {
-  border-inline-start-color: var(--full-song-accent);
   background: var(--color-selected);
+  transition: background-color var(--motion-quick) var(--ease-out);
+}
+
+.full-song-occurrence.is-primary-active .full-song-original,
+.full-song-occurrence.is-primary-active rt {
+  color: #82172e;
+}
+
+@media (forced-colors: active) {
+  .full-song-occurrence.is-active::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
 }
 
 .full-song-original {
@@ -123,20 +151,23 @@
   color: var(--color-ink);
   background: transparent;
   cursor: pointer;
-  font: 560 var(--lyric-original-size)/1.72 var(--font-lyric);
+  font: 600 var(--lyric-original-size)/1.72 var(--font-lyric);
   letter-spacing: .005em;
   overflow-wrap: anywhere;
   text-align: start;
 }
 
-.full-song-original:hover,
-.full-song-original:focus-visible {
-  color: var(--color-accent-ink);
+@media (hover: hover) and (pointer: fine) {
+  .full-song-original:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-line);
+    text-underline-offset: .22em;
+  }
 }
 
 .full-song-original rt {
   color: var(--full-song-quiet);
-  font-weight: 450;
+  font-weight: inherit;
 }
 
 .full-song-translation {
@@ -177,7 +208,7 @@
   color: var(--color-accent-ink);
   background: transparent;
   cursor: pointer;
-  font: 620 .76rem/1.3 var(--font-sans);
+  font: 650 .76rem/1.3 var(--font-sans);
   text-decoration: none;
   outline-offset: -2px;
 }
@@ -196,9 +227,17 @@
   border: 0;
   color: var(--full-song-quiet);
   background: transparent;
-  font: 600 .85rem/1.4 var(--font-sans);
+  font: 650 .85rem/1.4 var(--font-sans);
   text-align: start;
   cursor: pointer;
+  border-radius: .75rem;
+}
+
+.full-song-instrumental-marker.is-playing .full-song-instrumental-marker-signal {
+  height: 1.12rem;
+  border-radius: 1rem;
+  transform: scaleX(.65);
+  box-shadow: -.58rem 0 var(--full-song-accent), .58rem 0 var(--full-song-accent);
 }
 
 .full-song-instrumental-marker:is(.is-playing, .is-selected, :hover) {
@@ -241,7 +280,7 @@
   color: var(--color-ink);
   font-family: var(--font-lyric);
   font-size: .82rem;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
 }

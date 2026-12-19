@@ -406,6 +406,87 @@ describe('FullSongWorkspace', () => {
     ])
   })
 
+  it('changes voices exactly at both overlap boundaries', async () => {
+    const { engine, frames } = renderWorkspace()
+    await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())
+    await engine.playContinuous()
+    for (const [ms, main, other] of [
+      [399, 'o001', undefined], [400, 'o001', 'o002'],
+      [549, 'o001', 'o002'], [550, 'o002', undefined],
+    ] as const) {
+      await act(async () => {
+        mediaFor(engine).currentTime = ms / 1000
+        frames.flush()
+      })
+      expect(document.querySelector('.is-primary-active')?.getAttribute('data-occurrence-id')).toBe(main)
+      expect(document.querySelector('.is-secondary-active')?.getAttribute('data-occurrence-id')).toBe(other)
+    }
+  })
+
+  it('retains the action but no active voice during a 40 ms gap', async () => {
+    const narrowGap = assembleRuntimeSongEdition({
+      ...gappedModel,
+      timeline: {
+        ...gappedModel.timeline,
+        occurrences: gappedModel.timeline.occurrences.map(row =>
+          row.id === 'go002' ? { ...row, startMs: 290 } : row),
+      },
+    })
+    const { engine, frames } = renderWorkspace({ model: narrowGap })
+    await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())
+    await engine.playContinuous()
+    for (const [ms, active, selected] of [
+      [249, 'go001', 'go001'], [250, undefined, 'go001'],
+      [289, undefined, 'go001'], [290, 'go002', 'go002'],
+    ] as const) {
+      await act(async () => {
+        mediaFor(engine).currentTime = ms / 1000
+        frames.flush()
+      })
+      expect(document.querySelector('.is-primary-active')?.getAttribute('data-occurrence-id')).toBe(active)
+      expect(document.querySelector('.full-song-occurrence.is-selected')?.getAttribute('data-occurrence-id')).toBe(selected)
+    }
+  })
+
+  it('jumps to distant instrumentals and restores marker focus after manual browsing', async () => {
+    const { engine, frames } = renderWorkspace({ model: gappedModel })
+    await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())
+    const marker = document.querySelector<HTMLElement>('.full-song-instrumental-marker')!
+    vi.spyOn(marker, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 3600, 300, 44))
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    scroll.mockClear()
+    await engine.playContinuous()
+    await act(async () => {
+      mediaFor(engine).currentTime = 1.7
+      frames.flush()
+    })
+    expect(scroll).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'auto' }))
+    fireEvent.wheel(marker)
+    scroll.mockClear()
+    fireEvent.click(screen.getByRole('button', { name: '回到当前句' }))
+    expect(marker).toHaveFocus()
+    expect(scroll).toHaveBeenCalledTimes(1)
+    scroll.mockRestore()
+  })
+
+  it.each(['pause', 'browse'])('interrupts only the ongoing follow glide on %s', async action => {
+    const { engine, frames } = renderWorkspace()
+    await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())
+    mockLyricRowsRect(window.innerHeight + 20)
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    await engine.playContinuous()
+    await act(async () => {
+      mediaFor(engine).currentTime = .15
+      frames.flush()
+    })
+    expect(scroll).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'smooth' }))
+    scroll.mockClear()
+    if (action === 'pause') await act(async () => engine.pause())
+    else fireEvent.wheel(document.querySelector('.full-song-lyrics-stream')!)
+    expect(scroll).toHaveBeenCalledExactlyOnceWith({ top: window.scrollY, behavior: 'instant' })
+    scroll.mockRestore()
+  })
+
   it('does not carry a lyric cursor through a real instrumental section', async () => {
     const { engine, frames } = renderWorkspace({ model: gappedModel })
     await waitFor(() => expect(engine.getState().sourceUrl).toBeTruthy())

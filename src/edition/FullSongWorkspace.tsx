@@ -348,7 +348,11 @@ export function FullSongWorkspace({
     setSkipAutoFollowOccurrenceId(undefined)
     setPendingPlaybackStartOccurrenceId(undefined)
     setFollowLyrics(true)
-    if (!primaryOccurrenceId) return
+    if (!primaryOccurrenceId) {
+      workspaceRef.current?.querySelector<HTMLButtonElement>('.full-song-instrumental-marker.is-playing')
+        ?.focus({ preventScroll: true })
+      return
+    }
 
     const rows = workspaceRef.current?.querySelectorAll<HTMLElement>('[data-occurrence-id]')
     const current = Array.from(rows ?? []).find((row) => row.dataset.occurrenceId === primaryOccurrenceId)
@@ -392,6 +396,7 @@ export function FullSongWorkspace({
           model={model}
           activeOccurrenceIds={activeOccurrenceIds}
           primaryOccurrenceId={primaryOccurrenceId}
+          isPlaying={isPlaying}
           selectedOccurrenceId={visibleSelectedOccurrenceId}
           selectedSectionId={visibleSelectedSectionId}
           playingSectionId={
@@ -461,6 +466,7 @@ export function FullSongWorkspace({
 
 interface FullSongLyricsProps {
   model: AssembledSongEdition
+  isPlaying: boolean
   activeOccurrenceIds: ReadonlySet<string>
   primaryOccurrenceId?: string
   selectedOccurrenceId?: string
@@ -477,6 +483,7 @@ interface FullSongLyricsProps {
 
 function FullSongLyrics({
   model,
+  isPlaying,
   activeOccurrenceIds,
   primaryOccurrenceId,
   selectedOccurrenceId,
@@ -497,8 +504,10 @@ function FullSongLyrics({
   }, [])
   const pendingScrollSuppressionRef = useRef<string | undefined>(undefined)
   const lastScrollSuppressionRequestRef = useRef<string | undefined>(undefined)
+  const stream = useRef<HTMLDivElement>(null)
+  const lastTarget = useRef<HTMLElement | undefined>(undefined)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!suppressAutoFollowOccurrenceId) {
       lastScrollSuppressionRequestRef.current = undefined
       pendingScrollSuppressionRef.current = undefined
@@ -509,25 +518,31 @@ function FullSongLyrics({
       pendingScrollSuppressionRef.current = suppressAutoFollowOccurrenceId
     }
 
-    if (!followLyrics || !primaryOccurrenceId) {
+    if (!followLyrics) {
+      lastTarget.current = undefined
       return
     }
 
-    if (pendingScrollSuppressionRef.current) {
+    // A gap within a vocal section has no marker. Leave its reading position alone.
+    const element = primaryOccurrenceId
+      ? occurrenceElements.current.get(primaryOccurrenceId)
+      : stream.current?.querySelector<HTMLElement>('.full-song-instrumental-marker.is-playing')
+    const previous = lastTarget.current
+    lastTarget.current = element ?? undefined
+    if (!element) return
+    if (primaryOccurrenceId && pendingScrollSuppressionRef.current) {
       pendingScrollSuppressionRef.current = undefined
       return
     }
 
-    const element = occurrenceElements.current.get(primaryOccurrenceId)
-    if (!element) {
-      return
-    }
-
-    revealLyricRow(element, prefersReducedMotion() ? 'auto' : 'smooth')
-  }, [followLyrics, primaryOccurrenceId, suppressAutoFollowOccurrenceId])
+    // Cancel the previous glide on pause without starting a new one.
+    if (!isPlaying && previous === element) return
+    return revealLyricRow(element, !isPlaying || prefersReducedMotion() ? 'auto' : 'smooth')
+  }, [followLyrics, isPlaying, playingSectionId, primaryOccurrenceId, suppressAutoFollowOccurrenceId])
 
   return (
     <div
+      ref={stream}
       className="full-song-lyrics-stream"
       onWheel={onManualBrowse}
       onTouchMove={onManualBrowse}
@@ -841,7 +856,7 @@ function FullSongPlayer({
   )
 }
 
-function revealLyricRow(element: HTMLElement, behavior: ScrollBehavior): void {
+function revealLyricRow(element: HTMLElement, behavior: ScrollBehavior): void | (() => void) {
   const rect = element.getBoundingClientRect()
   if (rect.height <= 0) return
   const readable = getReadableViewport(rect)
@@ -850,10 +865,23 @@ function revealLyricRow(element: HTMLElement, behavior: ScrollBehavior): void {
 
   const availableHeight = readable.bottom - readable.top
   const desiredTop = readable.top + Math.max(margin, (availableHeight - rect.height) / 2)
-  window.scrollTo({
-    top: Math.max(0, window.scrollY + rect.top - desiredTop),
-    behavior,
-  })
+  const delta = rect.top - desiredTop
+  const top = Math.max(0, window.scrollY + delta)
+  // A seek across several verses should never pan through all the intervening lines.
+  if (behavior !== 'smooth' || Math.abs(delta) > availableHeight) {
+    window.scrollTo({ top, behavior: 'auto' })
+    return
+  }
+  const willMove = Math.abs(window.scrollY - top) >= 1
+  window.scrollTo({ top, behavior })
+  if (!willMove) return
+  let moving = true
+  const finish = () => { moving = false }
+  document.addEventListener('scrollend', finish, { once: true })
+  return () => {
+    document.removeEventListener('scrollend', finish)
+    if (moving) window.scrollTo({ top: window.scrollY, behavior: 'instant' })
+  }
 }
 
 function formatPlayerTime(timeMs: number): string {
