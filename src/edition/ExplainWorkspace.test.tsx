@@ -486,6 +486,21 @@ describe('ExplainWorkspace', () => {
     expect(screen.getByRole('heading', { name: 'Context' })).toHaveFocus()
   })
 
+  it('keeps the picker focused and leaves room for the new article on a short screen', async () => {
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(570)
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const { container } = render(<ExplainWorkspace model={model} runtimeClient={runtimeClientFor()} />)
+    await screen.findByRole('heading', { name: 'Context' })
+    const start = container.querySelector('.explain-current-topic')!
+    vi.spyOn(start, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 148, 294, 524))
+    const picker = screen.getByRole('combobox', { name: '选择讲解主题' }) as HTMLSelectElement
+    picker.focus()
+    fireEvent.change(picker, { target: { value: picker.options[1].value } })
+    await screen.findByRole('heading', { name: 'History' })
+    expect(scroll).toHaveBeenCalledExactlyOnceWith({ top: 136, behavior: 'auto' })
+    expect(picker).toHaveFocus()
+  })
+
   it('keeps directory changes anchored and reveals pager changes at a stable offset', async () => {
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     const rect = vi

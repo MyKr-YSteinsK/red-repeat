@@ -155,6 +155,7 @@ export function ExplainWorkspace({
   const pendingTopicNavigationRef = useRef<{
     anchor: ReturnType<typeof captureScrollAnchor>
     policy: TransitionPolicy
+    topOffset: number
   } | undefined>(undefined)
   const lastRelatedScrollKeyRef = useRef<string | undefined>(undefined)
 
@@ -300,10 +301,16 @@ export function ExplainWorkspace({
       return
     }
     const anchor = captureScrollAnchor(topicStartRef.current)
-    const offscreen = source === 'directory' && anchor &&
-      anchor.top < explainRevealOffset(topicStartRef.current, 0)
+    const { top, bottom } = readerEdges()
+    const compact = bottom - top < 600
+    const start = top + 12
+    // Align the short-screen picker before the new article loads. Keeping
+    // the jacket above it can leave an opening quote's play button under the
+    // bar. Keep focus on the native select for the next keyboard change.
+    const offscreen = source === 'directory' && anchor && anchor.top < start
     pendingTopicNavigationRef.current = {
-      anchor,
+      anchor: source === 'select' && anchor && compact ? { ...anchor, top: start } : anchor,
+      topOffset: compact ? start : Math.max(96, start),
       policy:
         source === 'previous' || source === 'next' || offscreen
           ? 'reveal-content-start'
@@ -322,7 +329,7 @@ export function ExplainWorkspace({
       pendingNavigation.policy,
       pendingNavigation.anchor,
       topicStartRef.current,
-      explainRevealOffset(topicStartRef.current, 96),
+      pendingNavigation.topOffset,
     )
     // The same heading stays mounted while the next article loads. A late
     // response can update its text without moving focus a second time.
@@ -585,14 +592,8 @@ function resolveRelatedReferenceBlockIndex(
   return currentMatch >= 0 ? currentMatch : undefined
 }
 
-function explainRevealOffset(target: HTMLElement | null, minimum: number): number {
-  const tools = target?.closest('.song-edition')?.querySelector<HTMLElement>('.practice-page-tools')
-  if (!tools) return minimum
-  return Math.max(minimum, readerEdges().top + 12)
-}
-
 function revealExplainTarget(target: HTMLElement): void {
-  restoreScrollPolicy('reveal-content-start', undefined, target, explainRevealOffset(target, 112))
+  restoreScrollPolicy('reveal-content-start', undefined, target, Math.max(112, readerEdges().top + 12))
   target.focus({ preventScroll: true })
 }
 

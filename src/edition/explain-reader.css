@@ -489,6 +489,9 @@
 }
 
 @media (max-width: 640px) {
+  .explain-current-topic:has(.explain-topic-loading) {
+    min-height: calc(100dvh - var(--song-bar-height));
+  }
   .explain-lyric-quote-controls .explain-quote-audition {
     flex: 1 1 auto;
   }
