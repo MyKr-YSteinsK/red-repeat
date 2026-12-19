@@ -1,0 +1,389 @@
+{
+  "edge": {
+    "builds": {
+      "before": [
+        "1.32.1",
+        "74dd7c5df104"
+      ],
+      "after": [
+        "1.33.0",
+        "9a5483521fc4"
+      ],
+      "oldCatalog": "5597c69f78a51b74a32662d30463c204414589a552d7bc2ba15870422a95aa62",
+      "newCatalog": "0ff89a7de2c65556c94612a97b950cdb6a5d5e4c9193974374d843a91e42e1c8",
+      "added": [
+        "burn-it-out-elley",
+        "gasshow-illion",
+        "pluto-clan-queen",
+        "rasen-acoustic-9lana"
+      ]
+    },
+    "start": {
+      "engine": "edge",
+      "version": "159.0.4402.55",
+      "cacheOnly": false
+    },
+    "old-install": {
+      "resources": {
+        "doushite-takase-toya": 16,
+        "mousou-kanshou-daishou-renmei": 16,
+        "night-dancer-imase": 15,
+        "senbonzakura": 14,
+        "shinkai-shoujo": 16,
+        "work-millennium-parade": 15
+      },
+      "total": 92
+    },
+    "broken-install": {
+      "blocked": "assets/index-rJfWTKu2.js",
+      "control": "old",
+      "status": "发现新版本 1.33.0，正在后台准备…",
+      "offlineQuote": 2.037
+    },
+    "waiting": {
+      "status": "新版本 1.33.0 已准备，下次重新打开后生效",
+      "oldReaderPlaying": true,
+      "oldClientsAfterClosingSettings": 1
+    },
+    "takeover": {
+      "workers": [
+        [
+          "installing",
+          "redundant"
+        ],
+        [
+          "installing",
+          "installed",
+          "activating",
+          "activated"
+        ]
+      ]
+    },
+    "new-shell-offline": {
+      "identity": [
+        "1.33.0",
+        "9a5483521fc4"
+      ],
+      "catalog": 6,
+      "resources": 92,
+      "fromServiceWorker": true,
+      "offlineQuote": 2.036
+    },
+    "broken-article": {
+      "blocked": "night-dancer-imase",
+      "updated": 5,
+      "previousResources": 15,
+      "oldClip": 2.037
+    },
+    "new-install": {
+      "retriedResources": 12,
+      "resources": {
+        "burn-it-out-elley": 10,
+        "doushite-takase-toya": 12,
+        "gasshow-illion": 11,
+        "mousou-kanshou-daishou-renmei": 13,
+        "night-dancer-imase": 12,
+        "pluto-clan-queen": 11,
+        "rasen-acoustic-9lana": 11,
+        "senbonzakura": 13,
+        "shinkai-shoujo": 13,
+        "work-millennium-parade": 14
+      },
+      "total": 120
+    },
+    "backups": {
+      "history": "archive",
+      "activeOverrides": 0,
+      "queuedForExport": 0,
+      "resumeExported": false
+    },
+    "new-personal": {
+      "staleQueuePreserved": true,
+      "safeResume": "o002",
+      "rate": 0.8,
+      "previousMs": 1950,
+      "currentMs": 1050,
+      "actualClip": 1.141
+    },
+    "ten-offline": {
+      "resources": 120,
+      "range206": 10,
+      "actualPlays": 10,
+      "fromServiceWorker": true,
+      "pageErrors": []
+    }
+  },
+  "webKitServerBlock": {
+    "builds": {
+      "before": [
+        "1.32.1",
+        "74dd7c5df104"
+      ],
+      "after": [
+        "1.33.0",
+        "9a5483521fc4"
+      ],
+      "oldCatalog": "5597c69f78a51b74a32662d30463c204414589a552d7bc2ba15870422a95aa62",
+      "newCatalog": "0ff89a7de2c65556c94612a97b950cdb6a5d5e4c9193974374d843a91e42e1c8",
+      "added": [
+        "burn-it-out-elley",
+        "gasshow-illion",
+        "pluto-clan-queen",
+        "rasen-acoustic-9lana"
+      ]
+    },
+    "start": {
+      "engine": "webkit",
+      "version": "26.5",
+      "cacheOnly": true
+    },
+    "old-install": {
+      "resources": {
+        "doushite-takase-toya": 16,
+        "mousou-kanshou-daishou-renmei": 16,
+        "night-dancer-imase": 15,
+        "senbonzakura": 14,
+        "shinkai-shoujo": 16,
+        "work-millennium-parade": 15
+      },
+      "total": 92
+    },
+    "broken-install": {
+      "blocked": "assets/index-rJfWTKu2.js",
+      "control": "old",
+      "status": "发现新版本 1.33.0，正在后台准备…",
+      "offlineQuote": null
+    },
+    "waiting": {
+      "status": "新版本 1.33.0 已准备，下次重新打开后生效",
+      "oldReaderPlaying": false,
+      "oldClientsAfterClosingSettings": 1
+    },
+    "takeover": {
+      "workers": [
+        [
+          "installing",
+          "redundant"
+        ],
+        [
+          "installing",
+          "installed",
+          "activating",
+          "activated"
+        ]
+      ]
+    },
+    "new-shell-offline": {
+      "identity": [
+        "1.33.0",
+        "9a5483521fc4"
+      ],
+      "catalog": 6,
+      "resources": 92,
+      "fromServiceWorker": true,
+      "offlineQuote": null
+    },
+    "broken-article": {
+      "blocked": "night-dancer-imase",
+      "updated": 5,
+      "previousResources": 15,
+      "oldClip": null
+    },
+    "new-install": {
+      "retriedResources": 12,
+      "resources": {
+        "burn-it-out-elley": 10,
+        "doushite-takase-toya": 12,
+        "gasshow-illion": 11,
+        "mousou-kanshou-daishou-renmei": 13,
+        "night-dancer-imase": 12,
+        "pluto-clan-queen": 11,
+        "rasen-acoustic-9lana": 11,
+        "senbonzakura": 13,
+        "shinkai-shoujo": 13,
+        "work-millennium-parade": 14
+      },
+      "total": 120
+    },
+    "backups": {
+      "history": "archive",
+      "activeOverrides": 0,
+      "queuedForExport": 0,
+      "resumeExported": false
+    },
+    "new-personal": {
+      "staleQueuePreserved": true,
+      "safeResume": "o002",
+      "rate": 0.8,
+      "previousMs": 1950,
+      "currentMs": 1050,
+      "actualClip": null
+    },
+    "server-blocked": {
+      "resources": 120,
+      "range206": 10,
+      "actualPlays": null,
+      "fromServiceWorker": true,
+      "pageErrors": []
+    }
+  },
+  "settings": {
+    "startBuild": "9a5483521fc4",
+    "remoteBuild": "dccc6e91b7df",
+    "samplesAfterFailureMs": [0, 1000, 16000],
+    "initialVisit": {
+      "before": {
+        "snapshot": [
+          [],
+          true,
+          false,
+          false
+        ],
+        "status": "ready-next-launch",
+        "text": "更新已准备，下次重新打开后生效"
+      },
+      "failed": [
+        {
+          "snapshot": [
+            [
+              [
+                "installing",
+                "redundant"
+              ]
+            ],
+            true,
+            false,
+            false
+          ],
+          "status": "ready-next-launch",
+          "text": "新构建已准备，下次重新打开后生效",
+          "button": "检查更新"
+        },
+        {
+          "snapshot": [
+            [
+              [
+                "installing",
+                "redundant"
+              ]
+            ],
+            true,
+            false,
+            false
+          ],
+          "status": "ready-next-launch",
+          "text": "新构建已准备，下次重新打开后生效",
+          "button": "检查更新"
+        },
+        {
+          "snapshot": [
+            [
+              [
+                "installing",
+                "redundant"
+              ]
+            ],
+            true,
+            false,
+            false
+          ],
+          "status": "ready-next-launch",
+          "text": "新构建已准备，下次重新打开后生效",
+          "button": "检查更新"
+        }
+      ],
+      "retry": {
+        "snapshot": [
+          [
+            [
+              "installing",
+              "redundant"
+            ],
+            [
+              "installing",
+              "installed"
+            ]
+          ],
+          true,
+          false,
+          true
+        ],
+        "status": "ready-next-launch",
+        "text": "新构建已准备，下次重新打开后生效",
+        "errors": []
+      }
+    },
+    "reopenedVisit": {
+      "before": {
+        "snapshot": [
+          [],
+          true,
+          false,
+          false
+        ],
+        "status": "up-to-date",
+        "text": "当前已是最新版本"
+      },
+      "failed": [
+        {
+          "snapshot": [
+            [
+              [
+                "installing",
+                "redundant"
+              ]
+            ],
+            true,
+            false,
+            false
+          ],
+          "status": "installing",
+          "text": "发现同版本的新构建，正在后台准备…",
+          "button": "检查更新"
+        },
+        {
+          "snapshot": [
+            [
+              [
+                "installing",
+                "redundant"
+              ],
+              [
+                "installing",
+                "redundant"
+              ]
+            ],
+            true,
+            false,
+            false
+          ],
+          "status": "installing",
+          "text": "发现同版本的新构建，正在后台准备…",
+          "button": "检查更新"
+        },
+        {
+          "snapshot": [
+            [
+              [
+                "installing",
+                "redundant"
+              ],
+              [
+                "installing",
+                "redundant"
+              ]
+            ],
+            true,
+            false,
+            false
+          ],
+          "status": "installing",
+          "text": "发现同版本的新构建，正在后台准备…",
+          "button": "检查更新"
+        }
+      ]
+    },
+    "reopenedWaitConfirmedByObserver": true,
+    "reopenedReadyLabelWithin14500ms": false
+  }
+}
