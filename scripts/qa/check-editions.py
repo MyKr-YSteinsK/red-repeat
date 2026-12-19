@@ -101,7 +101,8 @@ def visit(page, edition, slug, output, play, capture):
     loc = page.locator
     occ = load(edition["timelineUrl"])["occurrences"]
     translations = {s["id"]: s["translation"] for s in load(edition["lyricsUrl"])["segments"]}
-    result = {"articles": 0, "chapters": 0, "quotes": 0, "sources": 0, "played": []}
+    result = {"articles": 0, "chapters": 0, "quotes": 0, "sources": 0, "played": [],
+              "introVisible": 0}
 
     def button(name):
         return page.get_by_role("button", name=name, exact=True)
@@ -150,6 +151,15 @@ def visit(page, edition, slug, output, play, capture):
                 loc(".explain-topic-directory-item").nth(index).click()
         active.wait_for()
         settle(page)
+        # Read before interacting with any disclosure or chapter jump.
+        if active.evaluate("""body => {
+          const p = body.querySelector(':scope > p')
+          if (!p) return false
+          const top = p.getBoundingClientRect().top
+          const nav = document.querySelector('.edition-task-nav').getBoundingClientRect()
+          return top >= nav.bottom - 1 && top + parseFloat(getComputedStyle(p).lineHeight) <= innerHeight
+        }"""):
+            result["introVisible"] += 1
         if index == 0:
             shot("story")
         items, links, chapters = inspect_article(page, topic, occ, translations)

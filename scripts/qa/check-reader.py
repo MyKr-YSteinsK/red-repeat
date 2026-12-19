@@ -85,6 +85,8 @@ def visit(browser, name, w, h, args):
         settle(page)
         row = result["samples"][song] = page.evaluate(MEASURE)
         assert row["overflow"] == 0 and row["minTarget"] >= 44 and not row["crossed"], row
+        if song.startswith("mousou"):
+            capture("opening")
         if index == 1:
             capture("start")
             source = loc(".explain-sources summary").first
