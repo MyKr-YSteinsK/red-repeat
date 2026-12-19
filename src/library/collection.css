@@ -54,7 +54,7 @@
   font: 720 clamp(2.05rem, 4vw, 3.25rem)/1.18 var(--font-sans);
   letter-spacing: -.04em;
 }
-.collection-jacket p { margin: .36rem 0 0; font: 500 .86rem var(--font-sans); }
+.collection-jacket p { margin: .36rem 0 0; font: 500 .86rem/1.38 var(--font-sans); }
 .collection-sleeves {
   --sleeve: clamp(4.6rem, 10vw, 8.5rem);
   display: flex;
@@ -282,6 +282,7 @@
 }
 @media (max-width: 23rem) {
   .site-header .imprint { display: none; }
+  .collection-jacket { min-height: 6rem; }
   .collection-sleeves { --sleeve: 18vw; }
   .catalog-section-heading { flex-wrap: wrap; gap: 0; }
   .catalog-entry-link { grid-template-columns: 2.9rem minmax(0, 1fr); gap: .55rem; }
@@ -289,7 +290,7 @@
 }
 @media (max-height: 36rem) {
   .library-populated { padding-top: .5rem; }
-  .library-populated .collection-jacket { padding-block: .5rem; }
+  .library-populated .collection-jacket { min-height: 4rem; padding-block: .5rem; }
   .collection-sleeves { --sleeve: 2.6rem; }
   .library-populated .collection-jacket h1 { font-size: 1.45rem; }
   .collection-jacket p { margin: 0; }

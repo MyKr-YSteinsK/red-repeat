@@ -1,3 +1,4 @@
+import { CatalogCover } from './CatalogCover'
 import { createContinueHref } from '../navigation'
 import { readPracticeResumeMetadata } from '../practice/practice-state'
 import { readResumeContext, type ResumeMode } from '../practice/resume-context'
@@ -47,13 +48,13 @@ export function CatalogJacket({
           onClick={onBeforeNavigate}
           aria-label={`${actions[mode]}：${edition.title}`}
         >
-          <img className="catalog-continue-wash" src={cover} alt="" />
+          <CatalogCover className="catalog-continue-wash" src={cover} />
           <span className="catalog-continue-copy">
             <span>{actions[mode]}<span aria-hidden="true"> ›</span></span>
             <strong>{edition.title}</strong>
           </span>
           <span className="collection-sleeves" aria-hidden="true">
-            <img src={cover} alt="" />
+            <CatalogCover src={cover} />
           </span>
         </a>
       </section>
@@ -71,7 +72,7 @@ export function CatalogJacket({
       </div>
       <div className="collection-sleeves" aria-hidden="true">
         {catalog?.editions.slice(0, 3).map((edition) => (
-          <img key={edition.songId} alt="" src={runtimeClient.resolveAsset(edition.coverUrl)} />
+          <CatalogCover key={edition.songId} src={runtimeClient.resolveAsset(edition.coverUrl)} />
         ))}
       </div>
     </div>

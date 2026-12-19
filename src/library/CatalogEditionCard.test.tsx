@@ -76,3 +76,18 @@ it('keeps failed refresh feedback outside the action slot and retries the new ed
   fireEvent.click(screen.getByRole('button', { name: '重试更新 First Light H2' }))
   expect(props.onDownload).toHaveBeenCalledWith(next)
 })
+
+it('shows a local cover on failure and retries the artwork when back online', () => {
+  const props = cardProps()
+  const { container } = render(<CatalogEditionCard {...props} />)
+  const cover = container.querySelector<HTMLImageElement>('.catalog-cover')!
+  const source = cover.src
+  fireEvent.error(cover)
+  expect(cover).toHaveAttribute('data-placeholder', 'true')
+  expect(cover.src).not.toBe(source)
+  expect(screen.getByRole('button', { name: '下载 First Light' })).toBeEnabled()
+  fireEvent(window, new Event('online'))
+  expect(cover).not.toHaveAttribute('data-placeholder')
+  expect(cover.src).toBe(source)
+  expect(props.onDownload).not.toHaveBeenCalled()
+})

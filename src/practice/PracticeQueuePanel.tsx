@@ -1,3 +1,4 @@
+import { CatalogCover } from '../library/CatalogCover'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Catalog } from '../library/runtime-schema'
 import { createPracticeQueueHref } from '../navigation'
@@ -113,7 +114,7 @@ export function PracticeQueuePanel({
               : !edition ? '无法打开' : !song ? '正在核对…' : !song.model ? '加载失败' : '版本或歌词已变化'
             const content = (
               <>
-                {source && <img src={runtimeClient.resolveAsset(source.coverUrl)} alt="" loading="lazy" />}
+                {source && <CatalogCover src={runtimeClient.resolveAsset(source.coverUrl)} loading="lazy" />}
                 <span className="practice-queue-copy">
                   <strong lang={line ? 'ja' : undefined}>{line?.segment.lyrics ?? title}</strong>
                   <span>{info}</span>

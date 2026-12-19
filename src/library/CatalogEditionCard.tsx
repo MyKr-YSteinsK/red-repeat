@@ -1,9 +1,10 @@
+import { CatalogCover } from './CatalogCover'
 import { createEditionHref } from '../navigation'
 import type { SongDownloadState } from '../pwa/song-download'
 import type { SongDownloadTaskSnapshot } from '../pwa/song-download-tasks'
 import type { RuntimeClient } from '../runtime/runtime-client'
 import type { CatalogEdition } from './runtime-schema'
-import { useSwipeReveal } from './use-swipe-reveal'
+import { SWIPE_REVEAL_MAX_PX, useSwipeReveal } from './use-swipe-reveal'
 
 export function CatalogEditionCard({
   edition,
@@ -55,7 +56,7 @@ export function CatalogEditionCard({
       data-swipe-open={isSwipeOpen ? 'true' : undefined}
     >
       <div className="catalog-entry-swipe">
-        <div className="catalog-delete-tray">
+        <div className="catalog-delete-tray" style={{ width: SWIPE_REVEAL_MAX_PX }}>
           {isInstalled ? (
             <button
               className="catalog-delete-button"
@@ -80,10 +81,9 @@ export function CatalogEditionCard({
               aria-label={`打开 ${edition.title}`}
               onClick={onBeforeNavigate}
             >
-              <img
+              <CatalogCover
                 className="catalog-cover"
                 src={runtimeClient.resolveAsset(coverUrl)}
-                alt=""
                 loading="lazy"
               />
               <span className="catalog-copy">

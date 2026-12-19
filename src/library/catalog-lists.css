@@ -201,11 +201,6 @@
   opacity: .5;
   cursor: default;
 }
-.catalog-entry .catalog-delete-button {
-  font: 620 .87rem/1.4 var(--font-sans);
-  letter-spacing: normal;
-  text-wrap: balance;
-}
 
 @media (max-width: 42rem) {
   .practice-queue-entry { align-items: stretch; flex-direction: column; gap: .5rem; }
