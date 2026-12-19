@@ -1351,27 +1351,6 @@
   white-space: nowrap;
 }
 
-.practice-note {
-  max-width: 32rem;
-  margin-top: 0.85rem;
-  color: var(--color-muted);
-  font-size: 0.78rem;
-  line-height: 1.5;
-}
-
-.practice-note summary {
-  width: fit-content;
-  color: var(--color-red);
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.06em;
-}
-
-.practice-note p {
-  margin: 0.55rem 0 0;
-}
-
 .practice-controls {
   padding: 1rem;
 }

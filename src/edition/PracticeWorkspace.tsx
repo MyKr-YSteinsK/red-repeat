@@ -34,6 +34,7 @@ import {
 import {
   restoreScrollPolicy,
 } from '../navigation/stable-context-transition'
+import { PracticeNotes } from './PracticeNotes'
 import { PracticeSegmentPicker } from './PracticeSegmentPicker'
 import { LyricText } from './LyricText'
 import { useSongEditionPlayback } from './use-song-edition-playback'
@@ -732,19 +733,7 @@ function PracticeLyricRow({
             ))}
           </div>
         ) : null}
-        {segment.notes?.length ? (
-          <details className="practice-note">
-            <summary>查看提示</summary>
-            <div>
-              {segment.notes.map((note, index) => (
-                <p key={`${note.title ?? 'note'}-${index}`}>
-                  {note.title ? <strong>{note.title}</strong> : null}
-                  {note.body}
-                </p>
-              ))}
-            </div>
-          </details>
-        ) : null}
+        {segment.notes?.length ? <PracticeNotes notes={segment.notes} /> : null}
       </div>
     </li>
   )

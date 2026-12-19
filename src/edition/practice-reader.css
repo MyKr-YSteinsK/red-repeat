@@ -195,7 +195,60 @@
   opacity: .55;
   cursor: default;
 }
-.practice-lyric-context-actions :is(a,button), .practice-note summary {
+.practice-note {
+  margin-top: .25rem;
+  max-width: 32rem;
+  font: 400 .92rem/1.7 var(--font-sans);
+  color: var(--color-secondary);
+  overflow-wrap: anywhere;
+}
+.practice-workspace[data-lyric-size='large'] .practice-note { font-size: 1.05rem; }
+.practice-note summary {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  width: fit-content;
+  min-height: var(--touch-target);
+  list-style: none;
+  cursor: pointer;
+  color: var(--color-accent-ink);
+  font: 650 .83rem/1.35 var(--font-sans);
+}
+.practice-note summary::-webkit-details-marker,
+.practice-note:not([open]) .practice-note-hide,
+.practice-note[open] .practice-note-show { display: none; }
+.practice-note summary::after {
+  content: '';
+  width: .46rem;
+  height: .46rem;
+  border-inline-end: 1.6px solid;
+  border-bottom: 1.6px solid;
+  transform: translateY(-18%) rotate(45deg);
+}
+.practice-note[open] summary::after { transform: translateY(18%) rotate(225deg); }
+.practice-note-body {
+  padding-inline-start: .78rem;
+  border-inline-start: 2px solid var(--color-track);
+}
+.practice-note-body p { margin: 0; }
+.practice-note-body p + p { margin-top: .7rem; }
+.practice-note-body strong {
+  display: block;
+  margin-bottom: .22rem;
+  font-size: .9em;
+  line-height: 1.5;
+  font-weight: 650;
+  color: var(--color-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .practice-note summary::after { transition: transform var(--motion-quick) var(--ease-out); }
+  .practice-note[open] .practice-note-body { animation: reveal-note var(--motion-quick) var(--ease-out); }
+}
+@keyframes reveal-note {
+  from { opacity: .7; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+.practice-lyric-context-actions :is(a,button) {
   display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent-ink); font: 650 .79rem var(--font-sans);
 }
 .practice-controls.practice-dock {
