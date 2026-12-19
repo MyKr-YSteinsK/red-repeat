@@ -1,0 +1,515 @@
+{
+  "audioSourceHash": "ca787c5d017031da2c52343389f190d63b01c1aab47a2c0ed02fb792777c19a9",
+  "sections": [
+    {
+      "id": "opening",
+      "label": "Opening",
+      "startMs": 0,
+      "endMs": 14300
+    },
+    {
+      "id": "intro",
+      "label": "Instrumental",
+      "startMs": 14300,
+      "endMs": 27115
+    },
+    {
+      "id": "verse-1",
+      "label": "Verse 1",
+      "startMs": 27115,
+      "endMs": 41890
+    },
+    {
+      "id": "break",
+      "label": "Break",
+      "startMs": 41890,
+      "endMs": 48050
+    },
+    {
+      "id": "verse-2",
+      "label": "Verse 2",
+      "startMs": 48050,
+      "endMs": 64280
+    },
+    {
+      "id": "pre-chorus-1",
+      "label": "Pre-Chorus 1",
+      "startMs": 64280,
+      "endMs": 76300
+    },
+    {
+      "id": "chorus-1",
+      "label": "Chorus 1",
+      "startMs": 76300,
+      "endMs": 105590
+    },
+    {
+      "id": "interlude",
+      "label": "Interlude",
+      "startMs": 105590,
+      "endMs": 110790
+    },
+    {
+      "id": "rap",
+      "label": "Rap",
+      "startMs": 110790,
+      "endMs": 126845
+    },
+    {
+      "id": "pre-chorus-2",
+      "label": "Pre-Chorus 2",
+      "startMs": 126845,
+      "endMs": 139455
+    },
+    {
+      "id": "chorus-2",
+      "label": "Chorus 2",
+      "startMs": 139455,
+      "endMs": 166960
+    },
+    {
+      "id": "bridge",
+      "label": "Bridge",
+      "startMs": 166960,
+      "endMs": 184195
+    },
+    {
+      "id": "chorus-3",
+      "label": "Final Chorus",
+      "startMs": 184195,
+      "endMs": 212910
+    },
+    {
+      "id": "reprise",
+      "label": "Reprise",
+      "startMs": 212910,
+      "endMs": 226460
+    },
+    {
+      "id": "outro",
+      "label": "Outro",
+      "startMs": 226460,
+      "endMs": 233021
+    }
+  ],
+  "occurrences": [
+    {
+      "id": "o001",
+      "segmentId": "s001",
+      "sectionId": "opening",
+      "startMs": 855,
+      "endMs": 4010
+    },
+    {
+      "id": "o002",
+      "segmentId": "s002",
+      "sectionId": "opening",
+      "startMs": 4235,
+      "endMs": 7470
+    },
+    {
+      "id": "o003",
+      "segmentId": "s003",
+      "sectionId": "opening",
+      "startMs": 7565,
+      "endMs": 10680
+    },
+    {
+      "id": "o004",
+      "segmentId": "s004",
+      "sectionId": "opening",
+      "startMs": 10695,
+      "endMs": 12495
+    },
+    {
+      "id": "o005",
+      "segmentId": "s005",
+      "sectionId": "opening",
+      "startMs": 12815,
+      "endMs": 14235
+    },
+    {
+      "id": "o006",
+      "segmentId": "s006",
+      "sectionId": "verse-1",
+      "startMs": 27200,
+      "endMs": 29625
+    },
+    {
+      "id": "o007",
+      "segmentId": "s007",
+      "sectionId": "verse-1",
+      "startMs": 29645,
+      "endMs": 31305
+    },
+    {
+      "id": "o008",
+      "segmentId": "s008",
+      "sectionId": "verse-1",
+      "startMs": 31315,
+      "endMs": 33010
+    },
+    {
+      "id": "o009",
+      "segmentId": "s009",
+      "sectionId": "verse-1",
+      "startMs": 33085,
+      "endMs": 34610
+    },
+    {
+      "id": "o010",
+      "segmentId": "s010",
+      "sectionId": "verse-1",
+      "startMs": 34620,
+      "endMs": 38005
+    },
+    {
+      "id": "o011",
+      "segmentId": "s011",
+      "sectionId": "verse-1",
+      "startMs": 38020,
+      "endMs": 41775
+    },
+    {
+      "id": "o012",
+      "segmentId": "s012",
+      "sectionId": "verse-2",
+      "startMs": 48210,
+      "endMs": 51815
+    },
+    {
+      "id": "o013",
+      "segmentId": "s013",
+      "sectionId": "verse-2",
+      "startMs": 51830,
+      "endMs": 58515
+    },
+    {
+      "id": "o014",
+      "segmentId": "s014",
+      "sectionId": "verse-2",
+      "startMs": 58525,
+      "endMs": 62660
+    },
+    {
+      "id": "o015",
+      "segmentId": "s015",
+      "sectionId": "pre-chorus-1",
+      "startMs": 64405,
+      "endMs": 70310
+    },
+    {
+      "id": "o016",
+      "segmentId": "s016",
+      "sectionId": "pre-chorus-1",
+      "startMs": 70860,
+      "endMs": 76070
+    },
+    {
+      "id": "o017",
+      "segmentId": "s017",
+      "sectionId": "chorus-1",
+      "startMs": 76595,
+      "endMs": 80745
+    },
+    {
+      "id": "o018",
+      "segmentId": "s018",
+      "sectionId": "chorus-1",
+      "startMs": 80755,
+      "endMs": 83245
+    },
+    {
+      "id": "o019",
+      "segmentId": "s019",
+      "sectionId": "chorus-1",
+      "startMs": 83435,
+      "endMs": 84635
+    },
+    {
+      "id": "o020",
+      "segmentId": "s020",
+      "sectionId": "chorus-1",
+      "startMs": 84645,
+      "endMs": 87445,
+      "performanceNote": "「プルートー」的长音紧接「弄した」，在两个近似的 o 音之间换句。"
+    },
+    {
+      "id": "o021",
+      "segmentId": "s021",
+      "sectionId": "chorus-1",
+      "startMs": 87455,
+      "endMs": 90445
+    },
+    {
+      "id": "o022",
+      "segmentId": "s022",
+      "sectionId": "chorus-1",
+      "startMs": 90465,
+      "endMs": 94435
+    },
+    {
+      "id": "o023",
+      "segmentId": "s018",
+      "sectionId": "chorus-1",
+      "startMs": 94445,
+      "endMs": 97010
+    },
+    {
+      "id": "o024",
+      "segmentId": "s023",
+      "sectionId": "chorus-1",
+      "startMs": 97190,
+      "endMs": 101105
+    },
+    {
+      "id": "o025",
+      "segmentId": "s024",
+      "sectionId": "chorus-1",
+      "startMs": 101235,
+      "endMs": 105420
+    },
+    {
+      "id": "o026",
+      "segmentId": "s025",
+      "sectionId": "rap",
+      "startMs": 110930,
+      "endMs": 112930
+    },
+    {
+      "id": "o027",
+      "segmentId": "s026",
+      "sectionId": "rap",
+      "startMs": 112940,
+      "endMs": 114505
+    },
+    {
+      "id": "o028",
+      "segmentId": "s027",
+      "sectionId": "rap",
+      "startMs": 114600,
+      "endMs": 118015,
+      "performanceNote": "这一口连到「効いてない」，换气留给下一句。"
+    },
+    {
+      "id": "o029",
+      "segmentId": "s028",
+      "sectionId": "rap",
+      "startMs": 118025,
+      "endMs": 119805
+    },
+    {
+      "id": "o030",
+      "segmentId": "s029",
+      "sectionId": "rap",
+      "startMs": 119815,
+      "endMs": 121715
+    },
+    {
+      "id": "o031",
+      "segmentId": "s030",
+      "sectionId": "rap",
+      "startMs": 121725,
+      "endMs": 125305
+    },
+    {
+      "id": "o032",
+      "segmentId": "s015",
+      "sectionId": "pre-chorus-2",
+      "startMs": 127260,
+      "endMs": 133095
+    },
+    {
+      "id": "o033",
+      "segmentId": "s031",
+      "sectionId": "pre-chorus-2",
+      "startMs": 133880,
+      "endMs": 139165
+    },
+    {
+      "id": "o034",
+      "segmentId": "s032",
+      "sectionId": "chorus-2",
+      "startMs": 139620,
+      "endMs": 143740
+    },
+    {
+      "id": "o035",
+      "segmentId": "s018",
+      "sectionId": "chorus-2",
+      "startMs": 143750,
+      "endMs": 146210
+    },
+    {
+      "id": "o036",
+      "segmentId": "s019",
+      "sectionId": "chorus-2",
+      "startMs": 146440,
+      "endMs": 147665
+    },
+    {
+      "id": "o037",
+      "segmentId": "s020",
+      "sectionId": "chorus-2",
+      "startMs": 147675,
+      "endMs": 150450
+    },
+    {
+      "id": "o038",
+      "segmentId": "s021",
+      "sectionId": "chorus-2",
+      "startMs": 150465,
+      "endMs": 153455
+    },
+    {
+      "id": "o039",
+      "segmentId": "s022",
+      "sectionId": "chorus-2",
+      "startMs": 153630,
+      "endMs": 157450
+    },
+    {
+      "id": "o040",
+      "segmentId": "s018",
+      "sectionId": "chorus-2",
+      "startMs": 157460,
+      "endMs": 160045
+    },
+    {
+      "id": "o041",
+      "segmentId": "s023",
+      "sectionId": "chorus-2",
+      "startMs": 160215,
+      "endMs": 164070
+    },
+    {
+      "id": "o042",
+      "segmentId": "s039",
+      "sectionId": "chorus-2",
+      "startMs": 164250,
+      "endMs": 166850,
+      "performanceNote": "这次唱到「極楽浄土で」即转入桥段，没有第一遍的「待っていて」。"
+    },
+    {
+      "id": "o043",
+      "segmentId": "s033",
+      "sectionId": "bridge",
+      "startMs": 167080,
+      "endMs": 173760
+    },
+    {
+      "id": "o044",
+      "segmentId": "s034",
+      "sectionId": "bridge",
+      "startMs": 173965,
+      "endMs": 182215
+    },
+    {
+      "id": "o045",
+      "segmentId": "s035",
+      "sectionId": "bridge",
+      "startMs": 182225,
+      "endMs": 184190,
+      "performanceNote": "「ああもういいさ」之后才唱「愛で」，接下来的副歌与尾音相接。"
+    },
+    {
+      "id": "o046",
+      "segmentId": "s036",
+      "sectionId": "chorus-3",
+      "startMs": 184200,
+      "endMs": 188300
+    },
+    {
+      "id": "o047",
+      "segmentId": "s018",
+      "sectionId": "chorus-3",
+      "startMs": 188320,
+      "endMs": 190805
+    },
+    {
+      "id": "o048",
+      "segmentId": "s019",
+      "sectionId": "chorus-3",
+      "startMs": 191045,
+      "endMs": 192220
+    },
+    {
+      "id": "o049",
+      "segmentId": "s020",
+      "sectionId": "chorus-3",
+      "startMs": 192230,
+      "endMs": 195105
+    },
+    {
+      "id": "o050",
+      "segmentId": "s021",
+      "sectionId": "chorus-3",
+      "startMs": 195125,
+      "endMs": 198135
+    },
+    {
+      "id": "o051",
+      "segmentId": "s037",
+      "sectionId": "chorus-3",
+      "startMs": 198165,
+      "endMs": 201990
+    },
+    {
+      "id": "o052",
+      "segmentId": "s018",
+      "sectionId": "chorus-3",
+      "startMs": 202000,
+      "endMs": 204600
+    },
+    {
+      "id": "o053",
+      "segmentId": "s023",
+      "sectionId": "chorus-3",
+      "startMs": 204810,
+      "endMs": 208665
+    },
+    {
+      "id": "o054",
+      "segmentId": "s024",
+      "sectionId": "chorus-3",
+      "startMs": 208820,
+      "endMs": 212875
+    },
+    {
+      "id": "o055",
+      "segmentId": "s001",
+      "sectionId": "reprise",
+      "startMs": 212950,
+      "endMs": 216150
+    },
+    {
+      "id": "o056",
+      "segmentId": "s038",
+      "sectionId": "reprise",
+      "startMs": 216325,
+      "endMs": 219610,
+      "performanceNote": "录音里收在「張れ」，没有清楚的「ず」音。"
+    },
+    {
+      "id": "o057",
+      "segmentId": "s003",
+      "sectionId": "reprise",
+      "startMs": 219700,
+      "endMs": 222845
+    },
+    {
+      "id": "o058",
+      "segmentId": "s004",
+      "sectionId": "reprise",
+      "startMs": 222860,
+      "endMs": 224820
+    },
+    {
+      "id": "o059",
+      "segmentId": "s005",
+      "sectionId": "reprise",
+      "startMs": 224940,
+      "endMs": 226345
+    }
+  ]
+}

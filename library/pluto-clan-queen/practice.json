@@ -1,0 +1,175 @@
+{
+  "units": [
+    {
+      "id": "p001",
+      "label": "向因果发问",
+      "sectionId": "opening",
+      "occurrenceIds": [
+        "o001",
+        "o002",
+        "o003",
+        "o004",
+        "o005"
+      ]
+    },
+    {
+      "id": "p002",
+      "label": "欲念公寓",
+      "sectionId": "verse-1",
+      "occurrenceIds": [
+        "o006",
+        "o007",
+        "o008",
+        "o009"
+      ]
+    },
+    {
+      "id": "p003",
+      "label": "杜尚的去处",
+      "sectionId": "verse-1",
+      "occurrenceIds": [
+        "o010",
+        "o011"
+      ]
+    },
+    {
+      "id": "p004",
+      "label": "冥界的裁决",
+      "sectionId": "verse-2",
+      "occurrenceIds": [
+        "o012",
+        "o013",
+        "o014"
+      ]
+    },
+    {
+      "id": "p005",
+      "label": "风抓破夜色",
+      "sectionId": "pre-chorus-1",
+      "occurrenceIds": [
+        "o015",
+        "o016"
+      ]
+    },
+    {
+      "id": "p006",
+      "label": "子弹与台阶",
+      "sectionId": "chorus-1",
+      "occurrenceIds": [
+        "o017",
+        "o018",
+        "o019",
+        "o020",
+        "o021"
+      ]
+    },
+    {
+      "id": "p007",
+      "label": "在净土等我",
+      "sectionId": "chorus-1",
+      "occurrenceIds": [
+        "o022",
+        "o023",
+        "o024",
+        "o025"
+      ]
+    },
+    {
+      "id": "p008",
+      "label": "盘成一团",
+      "sectionId": "rap",
+      "occurrenceIds": [
+        "o026",
+        "o027",
+        "o028"
+      ]
+    },
+    {
+      "id": "p009",
+      "label": "彼岸在哪里",
+      "sectionId": "rap",
+      "occurrenceIds": [
+        "o029",
+        "o030",
+        "o031"
+      ]
+    },
+    {
+      "id": "p010",
+      "label": "再听风声",
+      "sectionId": "pre-chorus-2",
+      "occurrenceIds": [
+        "o032",
+        "o033"
+      ]
+    },
+    {
+      "id": "p011",
+      "label": "子弹再响",
+      "sectionId": "chorus-2",
+      "occurrenceIds": [
+        "o034",
+        "o035",
+        "o036",
+        "o037",
+        "o038"
+      ]
+    },
+    {
+      "id": "p012",
+      "label": "戛然而止",
+      "sectionId": "chorus-2",
+      "occurrenceIds": [
+        "o039",
+        "o040",
+        "o041",
+        "o042"
+      ]
+    },
+    {
+      "id": "p013",
+      "label": "笨拙的理想乡",
+      "sectionId": "bridge",
+      "occurrenceIds": [
+        "o043",
+        "o044",
+        "o045"
+      ]
+    },
+    {
+      "id": "p014",
+      "label": "地狱的楼梯",
+      "sectionId": "chorus-3",
+      "occurrenceIds": [
+        "o046",
+        "o047",
+        "o048",
+        "o049",
+        "o050"
+      ]
+    },
+    {
+      "id": "p015",
+      "label": "说完那句话",
+      "sectionId": "chorus-3",
+      "occurrenceIds": [
+        "o051",
+        "o052",
+        "o053",
+        "o054"
+      ]
+    },
+    {
+      "id": "p016",
+      "label": "再问一次",
+      "sectionId": "reprise",
+      "occurrenceIds": [
+        "o055",
+        "o056",
+        "o057",
+        "o058",
+        "o059"
+      ]
+    }
+  ]
+}
