@@ -255,38 +255,24 @@ export function PracticeWorkspace({
       return
     }
 
+    const lyrics = workspace.querySelector<HTMLElement>('.practice-layout')
     const updateDockOcclusion = (): void => {
       const viewportHeight = window.visualViewport?.height ?? window.innerHeight
       const dockRect = dock.getBoundingClientRect()
       const bottomOffset = Math.max(0, viewportHeight - dockRect.bottom)
       const occlusion = Math.max(0, dockRect.height + bottomOffset)
 
-      const scrollRoot = document.scrollingElement ?? document.documentElement
       const finalRow = workspace.querySelector<HTMLElement>(
         '.practice-lyric-row:last-child',
       )
-      const currentReserve = Math.max(
-        0,
-        Number.parseFloat(getComputedStyle(workspace).paddingBottom) || 0,
-      )
-      const finalRowDocumentBottom = finalRow
-        ? finalRow.getBoundingClientRect().bottom + scrollRoot.scrollTop
+      // A short unit may fit the document but still extend behind the player.
+      // Measure existing space after it in the lyric column, excluding the
+      // workspace's own padding and the viewport floor on root.scrollHeight.
+      const tail = lyrics && finalRow
+        ? Math.max(0, lyrics.getBoundingClientRect().bottom - finalRow.getBoundingClientRect().bottom)
         : 0
-      const baseScrollHeight = Math.max(
-        0,
-        scrollRoot.scrollHeight - currentReserve,
-      )
-      const breathingRoom =
-        Number.parseFloat(getComputedStyle(workspace).fontSize) || 16
-      const reachabilityReserve = finalRow
-        ? Math.max(
-            breathingRoom,
-            finalRowDocumentBottom -
-              baseScrollHeight +
-              occlusion +
-              breathingRoom,
-          )
-        : breathingRoom
+      const breathingRoom = Number.parseFloat(getComputedStyle(workspace).fontSize) || 16
+      const reachabilityReserve = breathingRoom + Math.max(0, occlusion - tail)
       // Finish all geometry reads before invalidating inherited styles.
       workspace.style.setProperty('--practice-dock-occlusion', `${Math.ceil(occlusion)}px`)
       workspace.style.setProperty(
@@ -300,8 +286,10 @@ export function PracticeWorkspace({
       typeof ResizeObserver === 'function'
         ? new ResizeObserver(updateDockOcclusion)
         : undefined
-    resizeObserver?.observe(workspace)
+    if (lyrics) resizeObserver?.observe(lyrics)
     resizeObserver?.observe(dock)
+    const bar = workspace.closest('.song-edition')?.querySelector('.practice-page-tools')
+    if (bar) resizeObserver?.observe(bar)
     window.addEventListener('resize', updateDockOcclusion)
     window.visualViewport?.addEventListener('resize', updateDockOcclusion)
 

@@ -10,6 +10,10 @@ const fullSongCss = readFileSync(
   path.join(process.cwd(), 'src', 'edition', 'full-song-reader.css'),
   'utf8',
 )
+const navigationCss = readFileSync(
+  path.join(process.cwd(), 'src', 'edition', 'song-navigation.css'),
+  'utf8',
+)
 const timingCss = readFileSync(
   path.join(process.cwd(), 'src', 'debugger', 'timing-debugger.css'),
   'utf8',
@@ -61,14 +65,16 @@ describe('mobile player layout contracts', () => {
     expect(dark).toMatch(/--color-raised:\s*#[\da-f]{6};/i)
   })
 
-  it('keeps the Practice mobile dock edge-to-edge with safe-area padding inside', () => {
+  it('places both mobile docks above a single safe-area navigation bar', () => {
     expect(practiceMobileCss).toMatch(
-      /\.practice-controls\.practice-dock\s*\{[^}]*left: 0;[^}]*right: 0;[^}]*bottom: 0;[^}]*width: 100%;/s,
+      /\.practice-controls\.practice-dock\s*\{[^}]*left: 0;[^}]*right: 0;[^}]*bottom: var\(--song-bar-height\);[^}]*width: 100%;/s,
     )
     expect(practiceMobileCss).toContain('margin: 0;')
-    expect(practiceMobileCss).toContain(
-      'calc(0.65rem + env(safe-area-inset-bottom))',
+    expect(navigationCss).toContain('--song-bar-height: calc(var(--song-tab-height) + .625rem + env(safe-area-inset-bottom, 0px))')
+    expect(navigationCss).toMatch(
+      /@media \(max-width: 640px\)[\s\S]*?\.practice-page-tools\s*\{[^}]*position: fixed;[^}]*height: var\(--song-bar-height\);[^}]*env\(safe-area-inset-bottom\)/,
     )
+    expect(practiceMobileCss).not.toContain('env(safe-area-inset-bottom)')
     expect(practiceMobileCss).toContain('border-inline: 0;')
     expect(practiceMobileCss).toContain(
       'border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;',
@@ -82,8 +88,8 @@ describe('mobile player layout contracts', () => {
     expect(fullSongCss).toMatch(
       /\.full-song-player-toggle\s*\{[^}]*min-height: 44px;/s,
     )
-    expect(fullSongCss).toContain('calc(.25rem + env(safe-area-inset-bottom))')
-    expect(fullSongCss).toContain('padding-bottom: calc(var(--full-song-dock-height, 13rem) + .75rem)')
+    expect(fullSongCss).toMatch(/\.full-song-player\s*\{[^}]*position: fixed;[^}]*bottom: var\(--song-bar-height\);/)
+    expect(fullSongCss).toContain('padding-bottom: calc(var(--full-song-dock-height, 13rem) + var(--song-bar-height) + .75rem)')
   })
 
   it('makes the mobile Timing Debugger console an edge-to-edge safe-area sheet', () => {

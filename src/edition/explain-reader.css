@@ -81,31 +81,6 @@
   text-overflow: ellipsis;
 }
 
-.practice-page-tools[data-source-return='true'] {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .25rem .6rem;
-}
-
-.explain-return-source {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  min-height: 44px;
-  padding: .35rem .75rem;
-  border: 0;
-  border-radius: var(--radius-control-sm);
-  color: var(--color-accent-ink);
-  background: var(--color-selected);
-  font: 680 .85rem/1.35 var(--font-sans);
-  cursor: pointer;
-}
-
-.explain-return-source span {
-  font-size: 1.45rem;
-  line-height: .8;
-}
-
 .explain-workspace-layout {
   display: grid;
   grid-template-columns: minmax(10rem, 16.5rem) minmax(0, 1fr);
@@ -514,16 +489,6 @@
 }
 
 @media (max-width: 640px) {
-  .practice-page-tools[data-source-return='true'] .edition-task-nav {
-    /* Three touch targets and a return link share a row when text size permits. */
-    flex: 1 1 11.5rem;
-  }
-
-  .practice-page-tools[data-source-return='true'] .edition-task-nav button {
-    min-width: var(--touch-target);
-    padding-inline: .3rem;
-  }
-
   .explain-lyric-quote-controls .explain-quote-audition {
     flex: 1 1 auto;
   }

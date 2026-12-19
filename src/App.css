@@ -923,9 +923,7 @@
   border-bottom: 1px solid var(--color-ink);
 }
 
-.practice-page-identity,
-.practice-page-tools,
-.edition-task-nav {
+.practice-page-identity {
   display: flex;
   align-items: center;
 }
@@ -1054,43 +1052,6 @@
   object-fit: contain;
 }
 .cover-viewer-image { color: transparent; }
-
-.practice-page-tools {
-  position: sticky;
-  top: env(safe-area-inset-top, 0px);
-  z-index: 12;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  margin-top: 0.35rem;
-  padding: 0.35rem 0;
-  background: var(--color-paper);
-}
-
-.edition-task-nav {
-  gap: 0.2rem;
-}
-
-.edition-task-nav button {
-  min-width: 4.75rem;
-  min-height: 2.75rem;
-  padding: 0.45rem 0.7rem;
-  border: 1px solid transparent;
-  color: var(--color-muted);
-  background: transparent;
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-}
-
-.edition-task-nav button:hover,
-.edition-task-nav button:focus-visible,
-.edition-task-nav button.is-active {
-  border-color: var(--color-red);
-  color: var(--color-red);
-}
 
 .practice-workspace {
   margin-top: clamp(0.9rem, 2.5vw, 2rem);
@@ -1251,7 +1212,8 @@
 .lyric-display-preferences-panel > label,
 .lyric-display-preferences-panel fieldset > label {
   display: inline-flex;
-  min-height: 2.75rem;
+  min-width: var(--touch-target);
+  min-height: max(2.75rem, var(--touch-target));
   align-items: center;
   gap: 0.45rem;
   cursor: pointer;
@@ -1786,22 +1748,6 @@
     padding-right: 0;
   }
 
-  .song-edition[data-mode='all'] .practice-page-tools {
-    align-items: stretch;
-    flex-direction: row;
-    justify-content: space-between;
-  }
-
-  .song-edition[data-mode='all'] .edition-task-nav {
-    min-width: 0;
-    flex: 1;
-  }
-
-  .song-edition[data-mode='all'] .edition-task-nav button {
-    flex: 1;
-    padding-inline: 0.7rem;
-  }
-
   .practice-controls {
     position: sticky;
     bottom: 0;
@@ -1894,27 +1840,6 @@
     line-height: 1.35;
   }
 
-  .practice-page-tools {
-    justify-content: stretch;
-    margin-top: 0;
-    padding: 0.25rem 0;
-    border-bottom: 1px solid var(--color-line);
-    box-shadow: 0 0.35rem 0.8rem color-mix(in srgb, var(--color-shadow) 5%, transparent);
-  }
-
-  .edition-task-nav {
-    min-width: 0;
-    flex: 1;
-  }
-
-  .edition-task-nav button {
-    flex: 1;
-    min-width: 0;
-    min-height: 2.75rem;
-    padding-inline: 0.3rem;
-    font-size: 0.72rem;
-  }
-
   .practice-workspace {
     margin-top: 0.9rem;
   }
@@ -2005,7 +1930,7 @@
     position: fixed;
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: var(--song-bar-height);
     top: auto;
     z-index: var(--z-player);
     grid-template-columns: minmax(0, 1fr);
@@ -2017,7 +1942,7 @@
     padding:
       0.65rem
       calc(0.9rem + env(safe-area-inset-right))
-      calc(0.65rem + env(safe-area-inset-bottom))
+      .5rem
       calc(0.9rem + env(safe-area-inset-left));
     border-inline: 0;
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;

@@ -384,7 +384,14 @@ describe('PracticeWorkspace 1.0', () => {
       height: 170,
     } as DOMRect)
     vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(852)
+    // The page does not yet scroll. The player covers part of the final row.
+    workspace.style.fontSize = '16px'
+    vi.spyOn(workspace.querySelector('.practice-layout')!, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 210, 360, 504))
+    vi.spyOn(workspace.querySelector('.practice-lyric-row:last-child')!, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 542, 360, 160))
     notifyResize?.([], {} as ResizeObserver)
+    expect(workspace.style.getPropertyValue('--practice-dock-reachability-reserve')).toBe('206px')
 
     expect(observe).toHaveBeenCalledWith(dock)
     expect(workspace.style.getPropertyValue('--practice-dock-occlusion')).toBe('202px')
@@ -397,6 +404,7 @@ describe('PracticeWorkspace 1.0', () => {
     notifyResize?.([], {} as ResizeObserver)
 
     expect(workspace.style.getPropertyValue('--practice-dock-occlusion')).toBe('222px')
+    expect(workspace.style.getPropertyValue('--practice-dock-reachability-reserve')).toBe('226px')
   })
 
   it('plays one occurrence at the selected speed when both toggles are off', async () => {

@@ -10,6 +10,7 @@ import {
   type RefObject,
 } from 'react'
 import type { Segment } from '../library/schema'
+import { getReadableViewport } from './lyric-viewport'
 
 export type LyricTextSize = 'small' | 'standard' | 'large'
 
@@ -199,14 +200,13 @@ export function useLyricAnchorPreservation(
   const capture = useCallback(() => {
     const container = containerRef.current
     if (!container) return
-    const navBottom =
-      document.querySelector('.practice-page-tools')?.getBoundingClientRect().bottom ??
-      0
-    const anchor = Array.from(
-      container.querySelectorAll<HTMLElement>('[data-reading-anchor-id]'),
-    ).find((element) => {
+    const rows = container.querySelectorAll<HTMLElement>('[data-reading-anchor-id]')
+    if (!rows.length) return
+    // The workspace may also span a player column beside these lines.
+    const { top, bottom } = getReadableViewport(rows[0].getBoundingClientRect())
+    const anchor = Array.from(rows).find((element) => {
       const rect = element.getBoundingClientRect()
-      return rect.bottom > navBottom + 4 && rect.top < window.innerHeight
+      return rect.bottom > top + 4 && rect.top < bottom
     })
     if (!anchor?.dataset.readingAnchorId) return
     pendingAnchorRef.current = {

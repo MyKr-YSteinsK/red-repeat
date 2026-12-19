@@ -6,7 +6,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: .55rem 1.2rem;
-  padding: .85rem 1.4rem 1.4rem;
+  padding: 1.1rem 1.4rem;
   isolation: isolate;
   overflow: hidden;
   border-radius: 1.25rem;
@@ -59,7 +59,8 @@
   margin: -.55rem 0 -.65rem; width: fit-content; border: 0; color: #fffe; font: 500 .86rem var(--font-sans); text-decoration: none;
 }
 .return-link::before { content: ''; width: .48rem; height: .48rem; margin-right: .5rem; border-left: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); }
-.practice-page-identity .practice-page-song { grid-area: 2 / 2; }
+.practice-page-identity .practice-page-song { grid-area: 1 / 2; }
+.song-edition:not([data-mode]) .practice-page-song { grid-row: 2; }
 .practice-page-identity .practice-page-song h1 {
   margin: 0; color: inherit; font: 720 clamp(1.38rem, 4vw, 2.6rem)/1.18 var(--font-sans);
   letter-spacing: -.032em; overflow-wrap: anywhere; white-space: normal; text-wrap: balance;
@@ -73,7 +74,7 @@
   overflow-wrap: anywhere;
 }
 .practice-page-identity :is(.practice-page-cover-trigger, .entry-cover) {
-  grid-area: 2 / 1;
+  grid-area: 1 / 1;
   width: clamp(4.5rem, 9vw, 7rem);
   height: auto;
   aspect-ratio: 1;
@@ -84,58 +85,12 @@
   transition: transform var(--motion-quick) var(--ease-out);
 }
 
+.practice-page-identity .entry-cover { grid-row: 2; }
 .entry-cover { background: radial-gradient(circle, #fff 3%, #e73852 4% 24%, #151318 25% 65%, #fff2 66%); }
 .entry-cover img { width: 100%; height: 100%; object-fit: cover; }
 .practice-page-cover-trigger:active { transform: scale(.95); }
-.practice-page-tools {
-  justify-content: flex-start;
-  padding: .38rem 0;
-  border-bottom: 1px solid var(--color-line);
-  box-shadow: none;
-  background: var(--color-paper);
-}
-
-.edition-task-nav {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  min-width: 11rem;
-  max-width: 28rem;
-  flex: 1;
-  gap: 0;
-}
-
-.edition-task-nav::before {
-  position: absolute;
-  inset: 0 auto 0 0;
-  z-index: -1;
-  width: 33.333333%;
-  background: var(--color-mode);
-  border-radius: .86rem;
-  content: '';
-  transition: transform var(--motion-sheet) var(--ease-out);
-}
-.edition-task-nav[data-indicator='all']::before { transform: translateX(100%); }
-.edition-task-nav[data-indicator='explain']::before { transform: translateX(200%); }
-.edition-task-nav button {
-  min-width: 0;
-  min-height: 44px;
-  padding-inline: .2rem;
-  border: 0;
-  border-radius: .86rem;
-  font: 650 .94rem var(--font-sans);
-  letter-spacing: .015em;
-  transition: color var(--motion-quick);
-}
-.edition-task-nav button.is-active { color: white; }
-@media (prefers-color-scheme: dark) and (prefers-contrast: more) {
-  .edition-task-nav button.is-active { color: var(--color-paper); }
-}
 @media (forced-colors: active) {
-  .edition-task-nav button.is-active, .practice-dock button[aria-pressed="true"] {
-    text-decoration: underline;
-  }
+  .practice-dock button[aria-pressed="true"] { text-decoration: underline; }
 }
 .practice-workspace { margin-top: 1rem; }
 
@@ -315,14 +270,13 @@
   .practice-page-year, .practice-page-identity .practice-page-song .practice-page-meta { color: white; }
 }
 @media (max-width: 640px) {
-  .practice-page-identity { padding: .65rem .9rem .9rem; gap: .45rem .8rem; }
-  .practice-page-tools .edition-task-nav { min-width: min(100%, 11rem); max-width: none; }
+  .practice-page-identity { padding: .85rem .9rem; gap: .45rem .8rem; }
   .practice-page-identity :is(.practice-page-cover-trigger, .entry-cover) { width: clamp(3.7rem, 19vw, 4.8rem); }
   .practice-dock .practice-dock-primary { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
   .practice-controls.practice-dock { max-height: 55dvh; overflow-y: auto; overscroll-behavior: contain; }
   .practice-dock[data-more-controls-expanded='true'] { max-height: 62dvh; }
 }
-@media (max-height: 480px) and (min-width: 641px) {
+@media (min-width: 641px) {
   /* Leave the rail room above the footer even at the final lyric. */
   .app-shell:has(.practice-dock, .full-song-player) {
     --reader-rail-top: calc(var(--touch-target) + 1.25rem + env(safe-area-inset-top));
@@ -335,9 +289,9 @@
 
   .practice-workspace:has(.practice-dock) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) min(46%, 18rem);
+    grid-template-columns: minmax(0, 1fr) min(46%, 20rem);
     align-items: start;
-    gap: .8rem;
+    gap: clamp(.8rem, 2.5vw, 2rem);
   }
 
   .practice-controls.practice-dock {
@@ -357,7 +311,7 @@
 }
 
 /* Short screens need the first line and transport in the same viewport.
-   Keep the title, full credits, return action and cover in one row. */
+   Keep the title, full credits and cover in one row. */
 @media (max-height: 680px) {
   .app-shell:has(.song-edition[data-mode]) {
     padding-top: max(.25rem, env(safe-area-inset-top));
@@ -365,34 +319,16 @@
   .app-shell:has(.song-edition[data-mode]) .site-header { padding-bottom: .2rem; }
   .song-edition[data-mode] { padding-top: .35rem; }
   [data-mode] .practice-page-identity {
-    grid-template-columns: auto auto minmax(0, 1fr);
     gap: .6rem;
     padding: .5rem .7rem .5rem .4rem;
     border-radius: 1rem;
   }
-  [data-mode] .practice-page-identity .text-link {
-    grid-area: 1 / 1;
-    margin: 0;
-    min-width: var(--touch-target);
-    justify-content: center;
-    border-radius: 50%;
-    background: #ffffff14;
-  }
-  [data-mode] .practice-page-identity .return-link::before { margin-right: -.2rem; }
-  [data-mode] .practice-page-identity .return-link span {
-    position: absolute;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
   [data-mode] .practice-page-identity .practice-page-cover-trigger {
-    grid-area: 1 / 2;
     width: clamp(44px, 15vw, 4.25rem);
   }
-  [data-mode] .practice-page-identity .practice-page-song { grid-area: 1 / 3; }
   [data-mode] .practice-page-song :is(.practice-page-artist, .practice-page-meta) {
     margin-top: .15rem;
   }
-  [data-mode] .practice-page-tools { padding-block: .25rem; }
   .practice-workspace { margin-top: .3rem; }
   .practice-unit-heading { padding-bottom: .18rem; }
   .practice-current-actions .practice-lyric-context-actions { margin-bottom: .25rem; }
@@ -413,7 +349,7 @@
   }
   .practice-controls.practice-dock {
     padding-top: .3rem;
-    padding-bottom: calc(.3rem + env(safe-area-inset-bottom));
+    padding-bottom: .3rem;
     gap: .25rem;
   }
   .practice-dock .practice-player-button, .practice-dock .practice-dock-context { padding-block: .08rem; }

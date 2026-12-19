@@ -13,6 +13,7 @@ import './library/collection.css'
 import './edition/practice-reader.css'
 import './edition/full-song-reader.css'
 import './edition/explain-reader.css'
+import './edition/song-navigation.css'
 import { CatalogLibrary, type CatalogViewportState } from './library/CatalogLibrary'
 import type { Catalog } from './library/runtime-schema'
 import {

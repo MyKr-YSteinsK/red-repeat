@@ -11,6 +11,7 @@ import {
   explainArticleBlockDomId,
   getExplainArticleHeadingTargets,
 } from './explain-article-navigation'
+import { readerEdges } from './lyric-viewport'
 import { ExplainLyricQuote } from './ExplainLyricQuote'
 import { useSongEditionPlayback } from './use-song-edition-playback'
 import { useSessionViewState } from './song-playback-context'
@@ -587,8 +588,7 @@ function resolveRelatedReferenceBlockIndex(
 function explainRevealOffset(target: HTMLElement | null, minimum: number): number {
   const tools = target?.closest('.song-edition')?.querySelector<HTMLElement>('.practice-page-tools')
   if (!tools) return minimum
-  const safeTop = Number.parseFloat(getComputedStyle(tools).top) || 0
-  return Math.max(minimum, safeTop + tools.offsetHeight + 12)
+  return Math.max(minimum, readerEdges().top + 12)
 }
 
 function revealExplainTarget(target: HTMLElement): void {

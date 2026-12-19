@@ -298,9 +298,6 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
                 alt=""
                 src={thumbnail}
               />
-              <a className="text-link return-link" href={homeHref}>
-                <span>返回曲库</span>
-              </a>
               <div className="practice-page-song">
                 <h1 id="song-title">{song.title}</h1>
                 <p className="practice-page-artist">
@@ -326,7 +323,10 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
               </button>
             </div>
           </header>
-          <div className="practice-page-tools" data-source-return={tab === 'explain' && !!explainSourceMode}>
+          <div className="practice-page-tools">
+            <a className="text-link return-link" href={homeHref} aria-label="返回曲库">
+              <span>曲库</span>
+            </a>
             <SongModeNav mode={tab} onSelect={next => {
               if (next === 'practice') setPracticeNavigationRequest(undefined)
               if (next !== 'explain') {
@@ -336,8 +336,13 @@ function ReadySongEdition({ core, runtimeClient, homeHref, audioEngine, initialT
               changeTab(next)
             }} />
             {tab === 'explain' && explainSourceMode ? (
-              <button className="explain-return-source" type="button" onClick={returnToExplainSource}>
-                <span aria-hidden="true">‹</span> 返回来源位置
+              <button
+                className="explain-return-source"
+                type="button"
+                onClick={returnToExplainSource}
+                aria-label="返回来源位置"
+              >
+                回原句
               </button>
             ) : null}
           </div>
@@ -456,7 +461,7 @@ function SongModeNav({ mode, onSelect }: {
 }
 
 // On a short screen the global wordmark can take the space needed for the
-// first line. Align the song header once before paint, keeping Back visible.
+// first line. Align the song header once before paint.
 function catalogEntryTop(): number {
   const line = document.querySelector('.practice-original')?.getBoundingClientRect()
   const dock = document.querySelector('.practice-dock')?.getBoundingClientRect()
