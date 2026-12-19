@@ -143,7 +143,7 @@
   position: absolute;
   inset: 0 0 0 auto;
   display: grid;
-  background: var(--color-red);
+  background: var(--color-fill);
 }
 
 .catalog-delete-button {
@@ -160,7 +160,9 @@
 
 .catalog-delete-button:hover,
 .catalog-delete-button:focus-visible {
-  background: color-mix(in srgb, var(--color-ink) 16%, var(--color-red));
+  background: color-mix(in srgb, black 16%, var(--color-fill));
+  outline-color: white;
+  outline-offset: -3px;
 }
 
 .catalog-delete-button:disabled {
@@ -410,7 +412,7 @@
   border: 0;
   border-radius: var(--radius-control-sm);
   background: var(--color-ink);
-  color: white;
+  color: var(--color-paper);
   cursor: pointer;
   font: 650 .92rem var(--font-sans);
 }
@@ -732,11 +734,10 @@
   padding: 0.9rem;
   border: 1px solid var(--player-glass-border);
   border-radius: 1.25rem;
-  background: rgb(251 250 246 / 0.38);
   background: var(--player-glass-bg);
   box-shadow:
-    0 1rem 2.75rem color-mix(in srgb, var(--color-ink) 12%, transparent),
-    0 0.25rem 0.75rem color-mix(in srgb, var(--color-ink) 6%, transparent);
+    0 1rem 2.75rem color-mix(in srgb, var(--color-shadow) 12%, transparent),
+    0 0.25rem 0.75rem color-mix(in srgb, var(--color-shadow) 6%, transparent);
   backdrop-filter: var(--player-glass-blur);
   -webkit-backdrop-filter: var(--player-glass-blur);
 }
@@ -769,7 +770,6 @@
   border: 1px solid color-mix(in srgb, var(--color-line) 76%, transparent);
   border-radius: 0.9rem;
   color: var(--color-muted);
-  background: rgb(251 250 246 / 0.46);
   background: var(--player-glass-control-bg);
   cursor: pointer;
   font-family: var(--font-mono);
@@ -853,7 +853,6 @@
   border-color: color-mix(in srgb, var(--color-line) 82%, transparent);
   border-radius: var(--radius-control-sm);
   color: var(--color-ink);
-  background: rgb(251 250 246 / 0.46);
   background: var(--player-glass-control-bg);
   cursor: pointer;
   font-family: var(--font-mono);
@@ -1028,7 +1027,7 @@
   aspect-ratio: 1;
   border-radius: 1rem;
   background: var(--color-surface);
-  box-shadow: 0 1.5rem 4rem color-mix(in srgb, var(--color-ink) 35%, transparent);
+  box-shadow: 0 1.5rem 4rem color-mix(in srgb, var(--color-shadow) 35%, transparent);
 }
 
 .cover-viewer-close {
@@ -1040,7 +1039,7 @@
   height: var(--touch-target);
   border: 1px solid #ffffff4a;
   border-radius: 50%;
-  background: #13131cce;
+  background: #13131c;
   font: 400 1.6rem/1 var(--font-sans);
   color: white;
   cursor: pointer;
@@ -1189,7 +1188,7 @@
   padding: .35rem .75rem;
   border-radius: var(--radius-control-md);
   color: var(--color-ink);
-  background: #ebebed;
+  background: var(--color-well);
   cursor: pointer;
   list-style: none;
   font: 650 .84rem/1.4 var(--font-sans);
@@ -1237,8 +1236,8 @@
   border: 1px solid var(--color-line);
   border-radius: 0.85rem;
   color: var(--color-ink);
-  background: var(--color-surface);
-  box-shadow: 0 0.7rem 2rem color-mix(in srgb, var(--color-ink) 12%, transparent);
+  background: var(--color-raised);
+  box-shadow: 0 0.7rem 2rem color-mix(in srgb, var(--color-shadow) 12%, transparent);
 }
 
 @media (max-height: 42rem) {
@@ -1266,8 +1265,8 @@
   min-height: var(--touch-target);
   border: 0;
   border-radius: var(--radius-control-sm);
-  background: var(--color-ink);
-  color: white;
+  background: var(--color-choice);
+  color: var(--color-paper);
   font-weight: 600;
   cursor: pointer;
 }
@@ -1811,7 +1810,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(15rem, 1fr);
     column-gap: 1rem;
-    box-shadow: 0 -0.5rem 1.5rem color-mix(in srgb, var(--color-ink) 10%, transparent);
+    box-shadow: 0 -0.5rem 1.5rem color-mix(in srgb, var(--color-shadow) 10%, transparent);
   }
 
   .practice-controls.practice-dock {
@@ -1900,7 +1899,7 @@
     margin-top: 0;
     padding: 0.25rem 0;
     border-bottom: 1px solid var(--color-line);
-    box-shadow: 0 0.35rem 0.8rem color-mix(in srgb, var(--color-ink) 5%, transparent);
+    box-shadow: 0 0.35rem 0.8rem color-mix(in srgb, var(--color-shadow) 5%, transparent);
   }
 
   .edition-task-nav {
@@ -2022,7 +2021,7 @@
       calc(0.9rem + env(safe-area-inset-left));
     border-inline: 0;
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
-    box-shadow: 0 -0.5rem 1.5rem color-mix(in srgb, var(--color-ink) 10%, transparent);
+    box-shadow: 0 -0.5rem 1.5rem color-mix(in srgb, var(--color-shadow) 10%, transparent);
   }
 
   .practice-dock-topline,
@@ -2126,8 +2125,8 @@
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent);
   border-radius: 1.25rem;
-  background: var(--color-surface);
-  box-shadow: 0 1.5rem 4rem color-mix(in srgb, var(--color-ink) 24%, transparent);
+  background: var(--color-raised);
+  box-shadow: 0 1.5rem 4rem color-mix(in srgb, var(--color-shadow) 24%, transparent);
 }
 
 .practice-segment-picker-header {
@@ -2324,16 +2323,16 @@
 
 .control-button.control-button--primary,
 .control-button.control-button--toggle[aria-pressed='true'] {
-  border-color: var(--color-red);
-  color: var(--color-surface);
-  background: var(--color-red);
+  border-color: var(--color-fill);
+  color: white;
+  background: var(--color-fill);
 }
 
 .control-button.control-button:not(:disabled):hover,
 .control-button.control-button:not(:disabled):focus-visible {
   border-color: var(--color-red);
-  color: var(--color-red);
-  background: color-mix(in srgb, var(--color-surface) 82%, var(--color-red));
+  color: var(--color-accent-ink);
+  background: var(--color-selected);
 }
 
 .control-button.control-button--primary:not(:disabled):hover,

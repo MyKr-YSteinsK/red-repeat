@@ -2,7 +2,7 @@
   flex: 1;
   max-width: 76rem;
   padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(4rem, 9vw, 8rem);
-  color: #22201d;
+  color: var(--color-ink);
 }
 
 .timeline-debugger-status {
@@ -12,7 +12,7 @@
 .timeline-debugger-eyebrow,
 .timeline-debugger-badge,
 .timeline-debugger-facts dt {
-  color: #a32d2b;
+  color: var(--color-accent-ink);
   font-family: var(--font-mono);
   font-size: 0.66rem;
   letter-spacing: 0.1em;
@@ -44,7 +44,7 @@
 
 .timeline-debugger-lede {
   max-width: 38rem;
-  color: #6e6962;
+  color: var(--color-muted);
   line-height: 1.5;
 }
 
@@ -56,7 +56,7 @@
   padding: 0.45rem 0;
   border: 0;
   border-bottom: 1px solid currentColor;
-  color: #22201d;
+  color: var(--color-ink);
   background: transparent;
   cursor: pointer;
   font-family: var(--font-mono);
@@ -70,14 +70,14 @@
 .timeline-debugger-link:focus-visible,
 .timeline-debugger-actions button:hover,
 .timeline-debugger-actions button:focus-visible {
-  color: #a32d2b;
+  color: var(--color-accent-ink);
 }
 
 .timeline-debugger-panel,
 .timeline-debugger-placeholder {
   margin-top: clamp(3rem, 7vw, 6rem);
   padding-top: 1rem;
-  border-top: 1px solid #c9c3ba;
+  border-top: 1px solid var(--color-line);
 }
 
 .timeline-debugger-panel-heading h2 {
@@ -90,11 +90,11 @@
 }
 
 .timeline-debugger-panel-heading p:last-child {
-  color: #6e6962;
+  color: var(--color-muted);
 }
 
 .timeline-debugger-badge {
-  color: #22201d;
+  color: var(--color-ink);
   white-space: nowrap;
 }
 
@@ -108,11 +108,11 @@
 .timeline-debugger-facts div {
   min-width: 0;
   padding-top: 0.75rem;
-  border-top: 1px solid #c9c3ba;
+  border-top: 1px solid var(--color-line);
 }
 
 .timeline-debugger-facts dt {
-  color: #6e6962;
+  color: var(--color-muted);
 }
 
 .timeline-debugger-facts dd {
@@ -126,7 +126,7 @@
 .timeline-debugger-working-copy {
   margin-top: 2rem;
   padding-top: 1rem;
-  border-top: 1px solid #c9c3ba;
+  border-top: 1px solid var(--color-line);
 }
 
 .timeline-debugger-working-copy .timeline-debugger-actions {
@@ -136,21 +136,21 @@
 }
 
 .timeline-debugger-working-copy .timeline-debugger-actions button:disabled {
-  color: #9b958d;
+  color: var(--color-muted);
   cursor: not-allowed;
 }
 
 .timeline-debugger-working-copy-note {
   max-width: 52rem;
   margin: 1.2rem 0 0;
-  color: #6e6962;
+  color: var(--color-muted);
   font-size: 0.72rem;
   line-height: 1.6;
 }
 
 .timeline-debugger-working-copy-note code {
   margin: 0 0.25rem;
-  color: #22201d;
+  color: var(--color-ink);
   font-family: var(--font-mono);
   font-size: 0.68rem;
 }
@@ -168,7 +168,7 @@
 }
 
 .timeline-debugger-placeholder p:last-child {
-  color: #6e6962;
+  color: var(--color-muted);
   line-height: 1.5;
 }
 
@@ -209,7 +209,7 @@
 }
 
 .timeline-debugger-clock strong {
-  color: #a32d2b;
+  color: var(--color-accent-ink);
   font-family: var(--font-mono);
   font-size: clamp(1.2rem, 3vw, 2rem);
   font-weight: 400;
@@ -219,7 +219,7 @@
 .timeline-debugger-clock span,
 .timeline-debugger-live-facts dt,
 .timeline-debugger-timing-facts dt {
-  color: #6e6962;
+  color: var(--color-muted);
   font-family: var(--font-mono);
   font-size: 0.64rem;
   letter-spacing: 0.08em;
@@ -238,7 +238,7 @@
 .timeline-debugger-timing-facts div {
   min-width: 0;
   padding-top: 0.7rem;
-  border-top: 1px solid #c9c3ba;
+  border-top: 1px solid var(--color-line);
 }
 
 .timeline-debugger-live-facts dd,
@@ -253,12 +253,12 @@
 .timeline-debugger-active {
   margin-top: 2rem;
   padding-top: 1rem;
-  border-top: 1px solid #c9c3ba;
+  border-top: 1px solid var(--color-line);
 }
 
 .timeline-debugger-active h3 {
   margin: 0;
-  color: #6e6962;
+  color: var(--color-muted);
   font-family: var(--font-mono);
   font-size: 0.64rem;
   font-weight: 400;
@@ -285,8 +285,8 @@
 .timeline-debugger-transport button,
 .timeline-debugger-section-row,
 .timeline-debugger-occurrence-row {
-  border: 1px solid #c9c3ba;
-  color: #22201d;
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
   background: transparent;
   cursor: pointer;
   text-align: left;
@@ -307,7 +307,7 @@
 .timeline-debugger-active button[aria-pressed='true'],
 .timeline-debugger-section-row.is-selected,
 .timeline-debugger-occurrence-row.is-selected {
-  border-color: #a32d2b;
+  border-color: var(--color-accent-ink);
 }
 
 .timeline-debugger-active button strong,
@@ -321,7 +321,7 @@
 }
 
 .timeline-debugger-active button em {
-  color: #a32d2b;
+  color: var(--color-accent-ink);
   font-size: 0.58rem;
   font-style: normal;
   letter-spacing: 0.08em;
@@ -349,7 +349,7 @@
 .timeline-debugger-section-row:focus-visible,
 .timeline-debugger-occurrence-row:hover,
 .timeline-debugger-occurrence-row:focus-visible {
-  border-color: #a32d2b;
+  border-color: var(--color-accent-ink);
 }
 
 .timeline-debugger-transport button:disabled {
@@ -359,7 +359,7 @@
 
 .timeline-debugger-message {
   margin: 1rem 0 0;
-  color: #a32d2b;
+  color: var(--color-accent-ink);
   font-family: var(--font-mono);
   font-size: 0.68rem;
 }
@@ -371,7 +371,7 @@
 .timeline-debugger-timing-editor {
   margin-top: 2rem;
   padding-top: 1rem;
-  border-top: 1px solid #c9c3ba;
+  border-top: 1px solid var(--color-line);
 }
 
 .timeline-debugger-timing-control {
@@ -380,20 +380,20 @@
   align-items: center;
   gap: 1rem;
   padding: 0.65rem 0;
-  border-bottom: 1px solid #c9c3ba;
+  border-bottom: 1px solid var(--color-line);
 }
 
 .timeline-debugger-timing-value {
   display: flex;
   justify-content: space-between;
   gap: 0.8rem;
-  color: #6e6962;
+  color: var(--color-muted);
   font-family: var(--font-mono);
   font-size: 0.68rem;
 }
 
 .timeline-debugger-timing-value output {
-  color: #22201d;
+  color: var(--color-ink);
 }
 
 .timeline-debugger-adjustments {
@@ -405,8 +405,8 @@
 .timeline-debugger-adjustments button {
   min-width: 4.2rem;
   padding: 0.4rem 0.5rem;
-  border: 1px solid #c9c3ba;
-  color: #22201d;
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
   background: transparent;
   cursor: pointer;
   font-family: var(--font-mono);
@@ -415,15 +415,15 @@
 
 .timeline-debugger-adjustments button:hover,
 .timeline-debugger-adjustments button:focus-visible {
-  border-color: #a32d2b;
-  color: #a32d2b;
+  border-color: var(--color-accent-ink);
+  color: var(--color-accent-ink);
 }
 
 .timeline-debugger-validation {
   margin-top: 2rem;
   padding: 1rem;
-  border: 1px solid #a32d2b;
-  color: #22201d;
+  border: 1px solid var(--color-accent-ink);
+  color: var(--color-ink);
 }
 
 .timeline-debugger-validation h2 {
@@ -452,7 +452,7 @@
 }
 
 .timeline-debugger-validation code {
-  color: #a32d2b;
+  color: var(--color-accent-ink);
   font-family: var(--font-mono);
   font-size: 0.68rem;
 }
@@ -463,7 +463,7 @@
 }
 
 .timeline-debugger-list > li {
-  border-top: 1px solid #c9c3ba;
+  border-top: 1px solid var(--color-line);
 }
 
 .timeline-debugger-section-row {
@@ -486,7 +486,7 @@
 }
 
 .timeline-debugger-section-row span {
-  color: #6e6962;
+  color: var(--color-muted);
 }
 
 .timeline-debugger-occurrence-list {
@@ -506,13 +506,13 @@
 }
 
 .timeline-debugger-occurrence-row span {
-  color: #6e6962;
+  color: var(--color-muted);
 }
 
 .timeline-debugger-instrumental {
   margin: 0;
   padding: 0.8rem 0 1rem 3rem;
-  color: #6e6962;
+  color: var(--color-muted);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   text-transform: uppercase;

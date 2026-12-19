@@ -104,7 +104,7 @@
 /* The outline belongs to the action target. The voice marks follow only
    the resolver, even when a different line was tapped during an overlap. */
 .full-song-occurrence.is-selected:not(.is-primary-active) {
-  outline: 1px solid color-mix(in srgb, var(--color-accent-ink) 55%, transparent);
+  outline: 1px solid var(--color-red);
   outline-offset: -1px;
 }
 
@@ -134,7 +134,7 @@
 
 .full-song-occurrence.is-primary-active .full-song-original,
 .full-song-occurrence.is-primary-active rt {
-  color: #82172e;
+  color: var(--color-sung);
 }
 
 @media (forced-colors: active) {
@@ -172,7 +172,7 @@
 
 .full-song-translation {
   margin: .15rem 0 0;
-  color: #46464c;
+  color: var(--color-secondary);
   font-size: var(--lyric-translation-size);
   line-height: 1.65;
 }
@@ -263,7 +263,7 @@
   padding: .8rem .9rem;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-control-lg);
-  background: var(--color-surface);
+  background: var(--color-raised);
   box-shadow: 0 .6rem 1.5rem rgb(25 25 29 / .06);
 }
 
@@ -308,7 +308,7 @@
 .full-song-player-progress::-webkit-slider-runnable-track {
   height: 5px;
   border-radius: 100px;
-  background: linear-gradient(to right, var(--full-song-accent) var(--full-song-progress), var(--color-line) var(--full-song-progress));
+  background: linear-gradient(to right, var(--full-song-accent) var(--full-song-progress), var(--color-track) var(--full-song-progress));
 }
 
 .full-song-player-progress::-webkit-slider-thumb {
@@ -316,7 +316,7 @@
   width: 19px;
   height: 19px;
   margin-top: -7px;
-  border: 2px solid #fff6ec;
+  border: 2px solid var(--color-raised);
   border-radius: 50%;
   background: var(--full-song-accent);
   box-shadow: 0 0 0 1px var(--full-song-accent);
@@ -325,7 +325,7 @@
 .full-song-player-progress::-moz-range-track {
   height: 5px;
   border-radius: 100px;
-  background: var(--color-line);
+  background: var(--color-track);
 }
 
 .full-song-player-progress::-moz-range-progress {
@@ -337,7 +337,7 @@
 .full-song-player-progress::-moz-range-thumb {
   width: 16px;
   height: 16px;
-  border: 2px solid #fff6ec;
+  border: 2px solid var(--color-raised);
   border-radius: 50%;
   background: var(--full-song-accent);
 }
@@ -366,8 +366,8 @@
 }
 
 .full-song-player-speed-button[aria-pressed='true'] {
-  color: white;
-  background: var(--color-ink);
+  color: var(--color-paper);
+  background: var(--color-choice);
 }
 
 .full-song-player-toggle {
@@ -377,9 +377,9 @@
   gap: .36rem;
   min-width: 0;
   min-height: 44px;
-  color: #fff;
-  border-color: var(--full-song-accent);
-  background: var(--full-song-accent);
+  color: white;
+  border-color: var(--color-fill);
+  background: var(--color-fill);
 }
 
 .full-song-player button:disabled,
@@ -524,6 +524,10 @@
 }
 
 @media (forced-colors: active) {
+  .full-song-player-speed-button[aria-pressed='true'] {
+    border: 2px solid Highlight;
+  }
+
   .full-song-player-progress {
     appearance: auto;
   }

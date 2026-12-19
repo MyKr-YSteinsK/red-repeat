@@ -12,12 +12,14 @@ def report(stage, evidence):
     print(stage, json.dumps(evidence, ensure_ascii=False), flush=True)
 
 
-if len(sys.argv) != 2:
-    raise SystemExit("Usage: check-offline.py EXPECTED_BUILD_SHA")
+if len(sys.argv) < 2 or sys.argv[2:] not in ([], ["--dark"]):
+    raise SystemExit("Usage: check-offline.py EXPECTED_BUILD_SHA [--dark]")
+scheme = "dark" if "--dark" in sys.argv[2:] else "light"
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel="msedge")
-    ctx = browser.new_context(viewport={"width": 393, "height": 852}, has_touch=True, service_workers="allow")
+    ctx = browser.new_context(viewport={"width": 393, "height": 852}, has_touch=True,
+                              service_workers="allow", color_scheme=scheme)
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(e.message))
@@ -26,6 +28,7 @@ with sync_playwright() as pw:
       const play = HTMLMediaElement.prototype.play
       window.probe = {media:new Set(), player:null}
       HTMLMediaElement.prototype.play = function() {
+        this.muted = true
         window.probe.media.add(this)
         window.probe.player = this
         return play.call(this)
@@ -71,6 +74,14 @@ with sync_playwright() as pw:
     navigation = page.reload()
     assert navigation.ok and navigation.from_service_worker
     installed.wait_for()
+    if scheme == "dark":
+        paper = page.evaluate("getComputedStyle(document.body).backgroundColor")
+        assert page.evaluate("matchMedia('(prefers-color-scheme: dark)').matches")
+        page.emulate_media(color_scheme="light")
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") != paper
+        page.emulate_media(color_scheme="dark")
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == paper
+        report("restoredDark", paper)
     report("offline", page.evaluate("""async () => ({
       online:navigator.onLine, worker:navigator.serviceWorker.controller?.scriptURL,
       scope:(await navigator.serviceWorker.ready).scope, entries:document.querySelectorAll('.catalog-entry').length

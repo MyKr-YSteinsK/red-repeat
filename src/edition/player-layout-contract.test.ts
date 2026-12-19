@@ -48,12 +48,17 @@ describe('mobile player layout contracts', () => {
 
   it('keeps lyrics behind the Full Song and Timing controls from showing through', () => {
     const player = fullSongCss.match(/\.full-song-player\s*\{([^}]+)\}/)?.[1]
-    expect(player).toContain('background: var(--color-surface)')
+    expect(player).toContain('background: var(--color-raised)')
     expect(fullSongCss).not.toContain('backdrop-filter')
     const timingConsole = timingCss.match(/\.timing-debugger-console\s*\{([^}]+)\}/)?.[1]
-    expect(timingConsole).toContain('background: var(--color-surface)')
+    expect(timingConsole).toContain('background: var(--color-raised)')
     expect(timingConsole).not.toContain('backdrop-filter')
-    expect(indexCss).toContain('--color-surface:')
+    // An opaque alias is safe on the dock. A translucent color lets a moving lyric show through.
+    const light = indexCss.match(/:root\s*\{([^}]+)\}/)?.[1]
+    const dark = indexCss.match(/prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([^}]+)\}/)?.[1]
+    expect(light).toMatch(/--color-surface:\s*#[\da-f]{6};/i)
+    expect(light).toContain('--color-raised: var(--color-surface)')
+    expect(dark).toMatch(/--color-raised:\s*#[\da-f]{6};/i)
   })
 
   it('keeps the Practice mobile dock edge-to-edge with safe-area padding inside', () => {

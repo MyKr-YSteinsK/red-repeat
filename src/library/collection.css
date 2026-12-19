@@ -44,10 +44,17 @@
   padding: clamp(1rem, 2.4vw, 2rem) clamp(1.25rem, 4vw, 3rem);
   border-radius: 1.25rem;
   background: radial-gradient(80% 170% at 92% 115%, #ff846b, transparent 78%),
-    linear-gradient(118deg, #940f31, #cf1b40 55%, #f34251);
+    linear-gradient(118deg, #940f31, #bd1538 55%, #ed3852);
   color: white;
 }
 
+@media (prefers-color-scheme: dark) {
+  .collection-jacket:not(.catalog-continue-link) {
+    background:
+      radial-gradient(80% 170% at 92% 115%, #f36262, transparent 78%),
+      linear-gradient(118deg, #50132d, #951938 55%, #b32645);
+  }
+}
 .library-populated .collection-jacket h1 {
   margin: 0;
   color: inherit;
@@ -132,6 +139,7 @@
   border: 0; outline: 0; color: var(--color-ink); background: transparent;
   font: 400 1rem/1.4 var(--font-sans); letter-spacing: normal;
 }
+.library-search input::placeholder { color: var(--color-muted); opacity: 1; }
 .library-search input::-webkit-search-cancel-button { appearance: none; display: none; }
 @media (max-width: 23rem) {
   .library-search input::placeholder { font-size: .85rem; }
@@ -151,7 +159,7 @@
   width: 2.2rem;
   height: 1.32rem;
   border-radius: 2rem;
-  background: #888890;
+  background: #81818b;
   transition: background-color var(--motion-quick);
 }
 .catalog-offline-filter input::before {
@@ -165,7 +173,10 @@
   background: white;
   transition: transform var(--motion-sheet) var(--ease-out);
 }
-.catalog-offline-filter input:checked { background: var(--color-red); }
+.catalog-offline-filter input:checked { background: var(--color-fill); }
+@media (prefers-color-scheme: dark) {
+  .catalog-offline-filter input:checked { box-shadow: inset 0 0 0 1px var(--color-red); }
+}
 .catalog-offline-filter input:checked::before { transform: translateX(.88rem); }
 @media (forced-colors: active) {
   .catalog-offline-filter input { appearance: auto; }
@@ -184,7 +195,7 @@
   width: max-content;
   padding: .26rem .35rem .26rem 1rem;
   background: var(--color-ink);
-  color: white;
+  color: var(--color-paper);
   border-radius: 1.25rem;
   box-shadow: 0 .4rem 1.5rem #16141b25;
   font: 500 .9rem/1.4 var(--font-sans);
@@ -204,13 +215,13 @@
   border: 0;
   padding-inline: .75rem;
   border-radius: .95rem;
-  background: #ffffff21;
+  background: color-mix(in srgb, currentColor 14%, transparent);
   color: inherit;
   font: inherit;
   cursor: pointer;
   pointer-events: auto;
 }
-.catalog-opening button:focus-visible { outline: 2px solid white; }
+.catalog-opening button:focus-visible { outline: 2px solid currentColor; }
 @media (prefers-reduced-motion: no-preference) {
   /* Only the notice waits. A completed navigation unmounts it immediately. */
   .catalog-opening:not(:focus-within) {
@@ -241,13 +252,20 @@
   flex: 1; grid-template-columns: 3.8rem minmax(0, 1fr); align-items: center;
   gap: .78rem; min-height: 0; padding: .15rem 0;
 }
-.catalog-cover { width: 3.8rem; height: 3.8rem; object-fit: cover; border-radius: .65rem; }
+.catalog-cover {
+  width: 3.8rem;
+  height: 3.8rem;
+  object-fit: cover;
+  border-radius: .65rem;
+  outline: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+  outline-offset: -1px;
+}
 .catalog-entry .catalog-copy { min-height: 0; justify-content: center; gap: .15rem; }
 .catalog-entry .catalog-title {
   padding: 0; font: 680 1.05rem/1.25 var(--font-sans); letter-spacing: -.025em;
   white-space: normal; overflow-wrap: anywhere;
 }
-.catalog-entry .catalog-artist { font-size: .86rem; color: #505058; }
+.catalog-entry .catalog-artist { font-size: .86rem; color: var(--color-secondary); }
 .catalog-entry .catalog-meta { font: .75rem/1.4 var(--font-sans); letter-spacing: 0; text-transform: none; }
 .catalog-entry .catalog-download-slot { position: static; max-width: min(30%, 7.5rem); flex-shrink: 0; }
 .catalog-entry .catalog-download-button, .catalog-entry .catalog-download-state {

@@ -21,7 +21,10 @@
 }
 .catalog-continue-link::before {
   content: '';
-  background: linear-gradient(112deg, #160f1ae8, #24101eaa 60%, #21152936);
+  background: linear-gradient(112deg, #160f1ae8, #24101ebf 60%, #211529b0);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .catalog-continue-wash, .catalog-continue-link::before { display: none; }
 }
 .catalog-continue-copy {
   display: grid;
@@ -107,6 +110,10 @@
   transition: transform var(--motion-quick) var(--ease-out);
 }
 .catalog-view-switch button[aria-pressed="true"]::after { transform: scaleX(1); }
+
+@media (forced-colors: active) {
+  .catalog-view-switch button[aria-pressed="true"] { text-decoration: underline; }
+}
 
 .practice-queue-panel, .practice-queue-list {
   margin: 0;
